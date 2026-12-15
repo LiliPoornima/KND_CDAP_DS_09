@@ -1,0 +1,3 @@
+attribute,group,n,positive_support,negative_support,outcome_rate,selection_rate,true_positive_rate,false_positive_rate,precision,sample_sufficient,positive_support_sufficient,negative_support_sufficient,true_positives,false_positives,true_negatives,false_negatives
+gender,Female,9788,1424,8364,0.1454842664487127,0.7634859011033919,0.8693820224719101,0.7454567192730751,0.1656630536598421,True,True,True,1238,6235,2129,186
+gender,Male,13739,2947,10792,0.2144988718247325,0.7215226726836014,0.7774007465218866,0.7062638991845812,0.23111066276606476,True,True,True,2291,7622,3170,656
