@@ -1,9 +1,12 @@
 """Preparation and controlled baseline experiments for Home Credit."""
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import balanced_accuracy_score
 
 from backend.src.credit_risk.common.cr_evaluation import (
     cr_analyze_probability_thresholds,
@@ -91,15 +94,22 @@ def cr_run_home_credit_baselines(
     thresholds: list[float] | None = None,
     test_groups: pd.DataFrame | None = None,
     output_dir: str | Path | None = None,
+    model_trainers: dict[str, Callable[..., Any]] | None = None,
+    threshold_metric: str = "F1-score",
 ) -> dict[str, Any]:
     """Train baselines, select thresholds on validation, then test once.
 
-    Each model's threshold is selected by maximum validation F1; ties are
+    Each model's threshold is selected by maximum validation F1, or by
+    balanced accuracy when ``threshold_metric`` is "Balanced accuracy"; ties are
     broken by higher validation precision, then the higher threshold. The held-out
     test partition is used only after that threshold is fixed. If audit-group
     data are supplied, group metrics are computed on the test predictions and
-    the audit attributes are never passed to the estimators.
+    the audit attributes are never passed to the estimators. Pass
+    ``model_trainers`` to replace the two default models.
     """
+
+    if threshold_metric not in {"F1-score", "Balanced accuracy"}:
+        raise ValueError("threshold_metric must be F1-score or Balanced accuracy.")
 
     datasets = {
         "train": train_df,
@@ -125,15 +135,13 @@ def cr_run_home_credit_baselines(
                 "in the same order."
             )
 
+    trainers = model_trainers or {
+        "Logistic Regression": cr_train_home_credit_logistic_regression,
+        "Random Forest": cr_train_home_credit_random_forest,
+    }
     models = {
-        "Logistic Regression": cr_train_home_credit_logistic_regression(
-            train_df,
-            target_column=target_column,
-        ),
-        "Random Forest": cr_train_home_credit_random_forest(
-            train_df,
-            target_column=target_column,
-        ),
+        name: trainer(train_df, target_column=target_column)
+        for name, trainer in trainers.items()
     }
     validation_truth = validation_df[target_column]
     test_truth = test_df[target_column]
@@ -148,7 +156,7 @@ def cr_run_home_credit_baselines(
 
     for model_name, model in models.items():
         estimator = model.steps[-1][1] if hasattr(model, "steps") else model
-        if hasattr(estimator, "n_iter_"):
+        if isinstance(estimator, LogisticRegression):
             iterations = [int(value) for value in estimator.n_iter_]
             max_iterations = int(estimator.max_iter)
             training_diagnostics.append(
@@ -168,10 +176,17 @@ def cr_run_home_credit_baselines(
             validation_probability,
             thresholds=thresholds,
         )
+        if threshold_metric == "Balanced accuracy":
+            threshold_table[threshold_metric] = [
+                balanced_accuracy_score(
+                    validation_truth, validation_probability >= threshold
+                )
+                for threshold in threshold_table["Threshold"]
+            ]
         threshold_table.insert(0, "Model", model_name)
         threshold_tables.append(threshold_table)
         best_row = threshold_table.sort_values(
-            ["F1-score", "Precision", "Threshold"],
+            [threshold_metric, "Precision", "Threshold"],
             ascending=[False, False, False],
             kind="stable",
         ).iloc[0]
