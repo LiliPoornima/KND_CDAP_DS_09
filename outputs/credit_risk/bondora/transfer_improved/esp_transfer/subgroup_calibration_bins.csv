@@ -1,0 +1,241 @@
+Model,attribute,group,bin,count,mean_predicted_probability,observed_rate,absolute_calibration_gap
+Logistic Regression,credit_history,Has history,0,96,0.08171014082033994,0.3229166666666667,0.24120652584632674
+Logistic Regression,credit_history,Has history,1,1558,0.1540808309842341,0.4146341463414634,0.26055331535722925
+Logistic Regression,credit_history,Has history,2,280,0.21842572985150094,0.4714285714285714,0.2530028415770705
+Logistic Regression,credit_history,Has history,3,1,0.3136930654735452,0.0,0.3136930654735452
+Logistic Regression,credit_history,Has history,4,0,,,
+Logistic Regression,credit_history,Has history,5,0,,,
+Logistic Regression,credit_history,Has history,6,0,,,
+Logistic Regression,credit_history,Has history,7,0,,,
+Logistic Regression,credit_history,Has history,8,0,,,
+Logistic Regression,credit_history,Has history,9,0,,,
+Logistic Regression,credit_history,Thin-file,0,0,,,
+Logistic Regression,credit_history,Thin-file,1,2569,0.16427542319931254,0.5480731802257688,0.38379775702645624
+Logistic Regression,credit_history,Thin-file,2,1682,0.22328538173213555,0.6242568370986921,0.40097145536655654
+Logistic Regression,credit_history,Thin-file,3,8,0.32080968495225615,0.75,0.42919031504774385
+Logistic Regression,credit_history,Thin-file,4,0,,,
+Logistic Regression,credit_history,Thin-file,5,0,,,
+Logistic Regression,credit_history,Thin-file,6,0,,,
+Logistic Regression,credit_history,Thin-file,7,0,,,
+Logistic Regression,credit_history,Thin-file,8,0,,,
+Logistic Regression,credit_history,Thin-file,9,0,,,
+Logistic Regression,age,18-24,0,0,,,
+Logistic Regression,age,18-24,1,92,0.17498601039280684,0.5652173913043478,0.39023138091154097
+Logistic Regression,age,18-24,2,182,0.22442918388924546,0.6868131868131868,0.46238400292394133
+Logistic Regression,age,18-24,3,1,0.32640001179928013,1.0,0.6735999882007199
+Logistic Regression,age,18-24,4,0,,,
+Logistic Regression,age,18-24,5,0,,,
+Logistic Regression,age,18-24,6,0,,,
+Logistic Regression,age,18-24,7,0,,,
+Logistic Regression,age,18-24,8,0,,,
+Logistic Regression,age,18-24,9,0,,,
+Logistic Regression,age,25-34,0,8,0.09090475986118435,0.25,0.15909524013881565
+Logistic Regression,age,25-34,1,968,0.16916423580470094,0.5196280991735537,0.3504638633688527
+Logistic Regression,age,25-34,2,761,0.2226404436497637,0.5821287779237845,0.35948833427402077
+Logistic Regression,age,25-34,3,2,0.32209998213856317,0.5,0.17790001786143683
+Logistic Regression,age,25-34,4,0,,,
+Logistic Regression,age,25-34,5,0,,,
+Logistic Regression,age,25-34,6,0,,,
+Logistic Regression,age,25-34,7,0,,,
+Logistic Regression,age,25-34,8,0,,,
+Logistic Regression,age,25-34,9,0,,,
+Logistic Regression,age,35-44,0,18,0.08799282191088441,0.2777777777777778,0.18978495586689337
+Logistic Regression,age,35-44,1,1453,0.1608729999094677,0.5072264280798349,0.3463534281703672
+Logistic Regression,age,35-44,2,601,0.2227764124106626,0.5856905158069884,0.3629141033963258
+Logistic Regression,age,35-44,3,5,0.31390552521619597,0.6,0.286094474783804
+Logistic Regression,age,35-44,4,0,,,
+Logistic Regression,age,35-44,5,0,,,
+Logistic Regression,age,35-44,6,0,,,
+Logistic Regression,age,35-44,7,0,,,
+Logistic Regression,age,35-44,8,0,,,
+Logistic Regression,age,35-44,9,0,,,
+Logistic Regression,age,45-54,0,41,0.07501066243204092,0.24390243902439024,0.16889177659234933
+Logistic Regression,age,45-54,1,1037,0.1548989935895484,0.49083895853423337,0.335939964944685
+Logistic Regression,age,45-54,2,310,0.2214998909795399,0.6258064516129033,0.40430656063336334
+Logistic Regression,age,45-54,3,1,0.3400429429342082,1.0,0.6599570570657918
+Logistic Regression,age,45-54,4,0,,,
+Logistic Regression,age,45-54,5,0,,,
+Logistic Regression,age,45-54,6,0,,,
+Logistic Regression,age,45-54,7,0,,,
+Logistic Regression,age,45-54,8,0,,,
+Logistic Regression,age,45-54,9,0,,,
+Logistic Regression,age,55-64,0,29,0.08474577537081245,0.4827586206896552,0.39801284531884273
+Logistic Regression,age,55-64,1,484,0.151864694067974,0.4132231404958678,0.26135844642789374
+Logistic Regression,age,55-64,2,96,0.22091136183072005,0.6354166666666666,0.4145053048359466
+Logistic Regression,age,55-64,3,0,,,
+Logistic Regression,age,55-64,4,0,,,
+Logistic Regression,age,55-64,5,0,,,
+Logistic Regression,age,55-64,6,0,,,
+Logistic Regression,age,55-64,7,0,,,
+Logistic Regression,age,55-64,8,0,,,
+Logistic Regression,age,55-64,9,0,,,
+Logistic Regression,age,65+,0,0,,,
+Logistic Regression,age,65+,1,93,0.15430716674907743,0.5698924731182796,0.4155853063692022
+Logistic Regression,age,65+,2,12,0.22405387902872242,0.5833333333333334,0.35927945430461095
+Logistic Regression,age,65+,3,0,,,
+Logistic Regression,age,65+,4,0,,,
+Logistic Regression,age,65+,5,0,,,
+Logistic Regression,age,65+,6,0,,,
+Logistic Regression,age,65+,7,0,,,
+Logistic Regression,age,65+,8,0,,,
+Logistic Regression,age,65+,9,0,,,
+Random Forest,credit_history,Has history,0,232,0.07499350996791924,0.25,0.17500649003208074
+Random Forest,credit_history,Has history,1,919,0.15457880888394387,0.4211099020674646,0.26653109318352075
+Random Forest,credit_history,Has history,2,645,0.24013153897658646,0.4666666666666667,0.22653512769008022
+Random Forest,credit_history,Has history,3,128,0.3318285406395511,0.4609375,0.12910895936044892
+Random Forest,credit_history,Has history,4,9,0.43601760629347935,0.3333333333333333,0.10268427296014604
+Random Forest,credit_history,Has history,5,2,0.5583750108923456,0.5,0.05837501089234565
+Random Forest,credit_history,Has history,6,0,,,
+Random Forest,credit_history,Has history,7,0,,,
+Random Forest,credit_history,Has history,8,0,,,
+Random Forest,credit_history,Has history,9,0,,,
+Random Forest,credit_history,Thin-file,0,265,0.0759408779879638,0.4679245283018868,0.391983650313923
+Random Forest,credit_history,Thin-file,1,1692,0.15655815379597016,0.5656028368794326,0.4090446830834624
+Random Forest,credit_history,Thin-file,2,1710,0.24768122243005486,0.5871345029239766,0.33945328049392176
+Random Forest,credit_history,Thin-file,3,544,0.3333676355804353,0.6305147058823529,0.2971470703019176
+Random Forest,credit_history,Thin-file,4,48,0.4279046385855499,0.75,0.3220953614144501
+Random Forest,credit_history,Thin-file,5,0,,,
+Random Forest,credit_history,Thin-file,6,0,,,
+Random Forest,credit_history,Thin-file,7,0,,,
+Random Forest,credit_history,Thin-file,8,0,,,
+Random Forest,credit_history,Thin-file,9,0,,,
+Random Forest,age,18-24,0,9,0.07441706202078803,0.3333333333333333,0.2589162713125453
+Random Forest,age,18-24,1,117,0.16194654917692028,0.6068376068376068,0.4448910576606865
+Random Forest,age,18-24,2,109,0.254146452549055,0.6788990825688074,0.4247526300197524
+Random Forest,age,18-24,3,35,0.3357207207525646,0.7428571428571429,0.4071364221045783
+Random Forest,age,18-24,4,4,0.4349212595089023,0.75,0.3150787404910977
+Random Forest,age,18-24,5,1,0.5838257141305068,1.0,0.41617428586949323
+Random Forest,age,18-24,6,0,,,
+Random Forest,age,18-24,7,0,,,
+Random Forest,age,18-24,8,0,,,
+Random Forest,age,18-24,9,0,,,
+Random Forest,age,25-34,0,106,0.07717264425204229,0.39622641509433965,0.31905377084229736
+Random Forest,age,25-34,1,655,0.15959291195076575,0.5541984732824428,0.394605561331677
+Random Forest,age,25-34,2,716,0.24800835998010481,0.5446927374301676,0.2966843774500627
+Random Forest,age,25-34,3,239,0.33640667103166194,0.5815899581589958,0.2451832871273339
+Random Forest,age,25-34,4,22,0.42362120428857486,0.6818181818181818,0.2581969775296069
+Random Forest,age,25-34,5,1,0.5329243076541845,0.0,0.5329243076541845
+Random Forest,age,25-34,6,0,,,
+Random Forest,age,25-34,7,0,,,
+Random Forest,age,25-34,8,0,,,
+Random Forest,age,25-34,9,0,,,
+Random Forest,age,35-44,0,143,0.0762362343529118,0.40559440559440557,0.3293581712414938
+Random Forest,age,35-44,1,875,0.15550683078459102,0.5074285714285715,0.3519217406439804
+Random Forest,age,35-44,2,817,0.2448201439396033,0.5422276621787026,0.2974075182390993
+Random Forest,age,35-44,3,225,0.33229980783423946,0.6222222222222222,0.2899224143879828
+Random Forest,age,35-44,4,17,0.4332754925716533,0.7058823529411765,0.2726068603695232
+Random Forest,age,35-44,5,0,,,
+Random Forest,age,35-44,6,0,,,
+Random Forest,age,35-44,7,0,,,
+Random Forest,age,35-44,8,0,,,
+Random Forest,age,35-44,9,0,,,
+Random Forest,age,45-54,0,152,0.0753581879541247,0.34210526315789475,0.26674707520377006
+Random Forest,age,45-54,1,599,0.15372629452234554,0.48747913188647746,0.3337528373641319
+Random Forest,age,45-54,2,496,0.24342928959924934,0.5766129032258065,0.33318361362655713
+Random Forest,age,45-54,3,133,0.33181935654797184,0.5789473684210527,0.2471280118730808
+Random Forest,age,45-54,4,9,0.434725585779563,0.7777777777777778,0.3430521919982148
+Random Forest,age,45-54,5,0,,,
+Random Forest,age,45-54,6,0,,,
+Random Forest,age,45-54,7,0,,,
+Random Forest,age,45-54,8,0,,,
+Random Forest,age,45-54,9,0,,,
+Random Forest,age,55-64,0,80,0.07154761917585492,0.3125,0.24095238082414508
+Random Forest,age,55-64,1,311,0.1519420400166485,0.4565916398713826,0.30464959985473417
+Random Forest,age,55-64,2,179,0.24260312893304414,0.4972067039106145,0.25460357497757036
+Random Forest,age,55-64,3,35,0.3192211962862742,0.4857142857142857,0.1664930894280115
+Random Forest,age,55-64,4,4,0.4219024720487709,0.5,0.0780975279512291
+Random Forest,age,55-64,5,0,,,
+Random Forest,age,55-64,6,0,,,
+Random Forest,age,55-64,7,0,,,
+Random Forest,age,55-64,8,0,,,
+Random Forest,age,55-64,9,0,,,
+Random Forest,age,65+,0,7,0.08467678784319475,0.2857142857142857,0.20103749787109093
+Random Forest,age,65+,1,54,0.1494206704647207,0.5925925925925926,0.4431719221278718
+Random Forest,age,65+,2,38,0.23575891059977913,0.6052631578947368,0.3695042472949577
+Random Forest,age,65+,3,5,0.3204908602217328,0.6,0.2795091397782672
+Random Forest,age,65+,4,1,0.43840604243419706,0.0,0.43840604243419706
+Random Forest,age,65+,5,0,,,
+Random Forest,age,65+,6,0,,,
+Random Forest,age,65+,7,0,,,
+Random Forest,age,65+,8,0,,,
+Random Forest,age,65+,9,0,,,
+Gradient Boosting,credit_history,Has history,0,287,0.0730565633897372,0.2787456445993031,0.20568908120956592
+Gradient Boosting,credit_history,Has history,1,910,0.1536229446288559,0.4010989010989011,0.24747595647004522
+Gradient Boosting,credit_history,Has history,2,629,0.24081560015622064,0.49761526232114467,0.256799662164924
+Gradient Boosting,credit_history,Has history,3,94,0.33037244384440645,0.5,0.16962755615559355
+Gradient Boosting,credit_history,Has history,4,14,0.4448348086293096,0.21428571428571427,0.2305490943435953
+Gradient Boosting,credit_history,Has history,5,1,0.5368500739898922,1.0,0.46314992601010785
+Gradient Boosting,credit_history,Has history,6,0,,,
+Gradient Boosting,credit_history,Has history,7,0,,,
+Gradient Boosting,credit_history,Has history,8,0,,,
+Gradient Boosting,credit_history,Has history,9,0,,,
+Gradient Boosting,credit_history,Thin-file,0,246,0.07694256133092729,0.45121951219512196,0.37427695086419466
+Gradient Boosting,credit_history,Thin-file,1,1703,0.15773751319251017,0.544920728126835,0.38718321493432484
+Gradient Boosting,credit_history,Thin-file,2,1685,0.24759032234608847,0.6089020771513353,0.3613117548052468
+Gradient Boosting,credit_history,Thin-file,3,515,0.329234218072097,0.6174757281553398,0.2882415100832428
+Gradient Boosting,credit_history,Thin-file,4,81,0.43982955377615335,0.691358024691358,0.25152847091520464
+Gradient Boosting,credit_history,Thin-file,5,25,0.53174658295748,0.84,0.30825341704251996
+Gradient Boosting,credit_history,Thin-file,6,4,0.6191231710016757,1.0,0.3808768289983243
+Gradient Boosting,credit_history,Thin-file,7,0,,,
+Gradient Boosting,credit_history,Thin-file,8,0,,,
+Gradient Boosting,credit_history,Thin-file,9,0,,,
+Gradient Boosting,age,18-24,0,9,0.08455074627902608,0.3333333333333333,0.24878258705430722
+Gradient Boosting,age,18-24,1,98,0.15980683226148953,0.5816326530612245,0.42182582079973496
+Gradient Boosting,age,18-24,2,117,0.24808467177649088,0.6752136752136753,0.4271290034371844
+Gradient Boosting,age,18-24,3,41,0.3328610953705949,0.7560975609756098,0.4232364656050149
+Gradient Boosting,age,18-24,4,8,0.44908474934550296,0.75,0.30091525065449704
+Gradient Boosting,age,18-24,5,1,0.5773820776866916,1.0,0.4226179223133084
+Gradient Boosting,age,18-24,6,1,0.6196315994166847,1.0,0.38036840058331534
+Gradient Boosting,age,18-24,7,0,,,
+Gradient Boosting,age,18-24,8,0,,,
+Gradient Boosting,age,18-24,9,0,,,
+Gradient Boosting,age,25-34,0,96,0.07884527570149909,0.40625,0.3274047242985009
+Gradient Boosting,age,25-34,1,641,0.1593430709462651,0.5039001560062403,0.3445570850599752
+Gradient Boosting,age,25-34,2,735,0.2501925932039776,0.5768707482993197,0.32667815509534215
+Gradient Boosting,age,25-34,3,211,0.3310946431581954,0.6018957345971564,0.270801091438961
+Gradient Boosting,age,25-34,4,47,0.4409050096614389,0.5957446808510638,0.15483967118962488
+Gradient Boosting,age,25-34,5,7,0.5211459933442103,0.8571428571428571,0.3359968637986468
+Gradient Boosting,age,25-34,6,2,0.6186147425866668,1.0,0.3813852574133332
+Gradient Boosting,age,25-34,7,0,,,
+Gradient Boosting,age,25-34,8,0,,,
+Gradient Boosting,age,25-34,9,0,,,
+Gradient Boosting,age,35-44,0,147,0.0760390295484508,0.4013605442176871,0.32532151466923626
+Gradient Boosting,age,35-44,1,900,0.15628953322768593,0.49,0.3337104667723141
+Gradient Boosting,age,35-44,2,777,0.24285058542795568,0.5688545688545689,0.3260039834266132
+Gradient Boosting,age,35-44,3,218,0.3302570347481572,0.5963302752293578,0.26607324048120057
+Gradient Boosting,age,35-44,4,25,0.43377269772806615,0.72,0.2862273022719338
+Gradient Boosting,age,35-44,5,9,0.5364554549691695,0.6666666666666666,0.13021121169749716
+Gradient Boosting,age,35-44,6,1,0.6196315994166847,1.0,0.38036840058331534
+Gradient Boosting,age,35-44,7,0,,,
+Gradient Boosting,age,35-44,8,0,,,
+Gradient Boosting,age,35-44,9,0,,,
+Gradient Boosting,age,45-54,0,176,0.07206810014584279,0.3352272727272727,0.2631591725814299
+Gradient Boosting,age,45-54,1,608,0.155468900701388,0.4868421052631579,0.3313732045617699
+Gradient Boosting,age,45-54,2,486,0.24475128819792907,0.5967078189300411,0.351956530732112
+Gradient Boosting,age,45-54,3,99,0.3246392976558465,0.5656565656565656,0.24101726800071915
+Gradient Boosting,age,45-54,4,12,0.4486793332626465,0.4166666666666667,0.03201266659597979
+Gradient Boosting,age,45-54,5,8,0.5330805037353257,1.0,0.4669194962646743
+Gradient Boosting,age,45-54,6,0,,,
+Gradient Boosting,age,45-54,7,0,,,
+Gradient Boosting,age,45-54,8,0,,,
+Gradient Boosting,age,45-54,9,0,,,
+Gradient Boosting,age,55-64,0,91,0.07169618672507795,0.27472527472527475,0.2030290880001968
+Gradient Boosting,age,55-64,1,311,0.15027088038918976,0.4565916398713826,0.30632075948219284
+Gradient Boosting,age,55-64,2,174,0.24249369761412556,0.5172413793103449,0.2747476816962193
+Gradient Boosting,age,55-64,3,29,0.32215930232178996,0.5172413793103449,0.1950820769885549
+Gradient Boosting,age,55-64,4,3,0.4367327618245634,0.6666666666666666,0.22993390484210324
+Gradient Boosting,age,55-64,5,1,0.5123674922255977,1.0,0.48763250777440226
+Gradient Boosting,age,55-64,6,0,,,
+Gradient Boosting,age,55-64,7,0,,,
+Gradient Boosting,age,55-64,8,0,,,
+Gradient Boosting,age,55-64,9,0,,,
+Gradient Boosting,age,65+,0,14,0.08420890250963196,0.42857142857142855,0.34436252606179657
+Gradient Boosting,age,65+,1,55,0.15825402197313662,0.6181818181818182,0.4599277962086815
+Gradient Boosting,age,65+,2,25,0.23629234888303718,0.56,0.32370765111696287
+Gradient Boosting,age,65+,3,11,0.3294921455974171,0.5454545454545454,0.21596239985712834
+Gradient Boosting,age,65+,4,0,,,
+Gradient Boosting,age,65+,5,0,,,
+Gradient Boosting,age,65+,6,0,,,
+Gradient Boosting,age,65+,7,0,,,
+Gradient Boosting,age,65+,8,0,,,
+Gradient Boosting,age,65+,9,0,,,
