@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
@@ -18,11 +18,19 @@ import {
   Smartphone,
   Sun,
   User,
+  UserCog,
   X,
 } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
+import { apiGet } from "../api/client";
+import { stripHonorificTitle, useAuth } from "../context/AuthContext";
 import { useLoanCase } from "../context/LoanCaseContext";
 import { useTheme } from "../context/ThemeContext";
+import {
+  getLocalNotifications,
+  getReadNotificationIds,
+  NotificationRecord,
+  saveReadNotificationIds,
+} from "../context/notificationsStore";
 
 const SIDEBAR_ITEMS = [
   { to: "/dashboard", label: "Loan Approval Dashboard", icon: LayoutDashboard },
@@ -33,35 +41,11 @@ const SIDEBAR_ITEMS = [
   { to: "/market-risk", label: "Market Risk Context", icon: Globe },
 ];
 
-const INITIAL_NOTIFICATIONS = [
-  {
-    id: 1,
-    title: "Credit Risk Cutoff Active",
-    detail: "Home Credit screening threshold is calibrated at 10.0%.",
-    time: "Just now",
-    unread: true,
-  },
-  {
-    id: 2,
-    title: "Well-being Model Ready",
-    detail: "CFPB NFWBS capability classifier & SHAP explainer loaded.",
-    time: "5m ago",
-    unread: true,
-  },
-  {
-    id: 3,
-    title: "Underwriting Reminder",
-    detail: "Export PDF/CSV audit summaries for every reviewed loan file.",
-    time: "Today",
-    unread: false,
-  },
-];
-
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
-  const { loanCase } = useLoanCase();
+  const { user, isAdmin, signOut } = useAuth();
+  const { loanCase, dbStatus } = useLoanCase();
   const { isDark, toggleTheme } = useTheme();
   const completedChecks = [
     loanCase.creditRisk,
@@ -78,7 +62,32 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   });
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<NotificationRecord[]>([]);
+  const [readIds, setReadIds] = useState<number[]>(getReadNotificationIds);
+
+  const fetchNotifications = useCallback(async () => {
+    if (dbStatus?.connected && user?.authMode === "postgres") {
+      try {
+        const res = await apiGet<{ notifications: NotificationRecord[] }>(
+          `/api/banking/notifications?officer_id=${encodeURIComponent(user.officerId)}`
+        );
+        setNotifications(res.notifications || []);
+        return;
+      } catch {
+        // fallback below
+      }
+    }
+    const local = getLocalNotifications().filter(
+      (n) =>
+        n.is_active &&
+        (!n.target_officer_id || n.target_officer_id === user?.officerId)
+    );
+    setNotifications(local);
+  }, [dbStatus?.connected, user?.authMode, user?.officerId]);
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications, pathname]);
 
   function toggleCollapsed() {
     setCollapsed((prev) => {
@@ -92,15 +101,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     });
   }
 
-  const unreadCount = notifications.filter((n) => n.unread).length;
+  const unreadCount = notifications.filter((n) => !readIds.includes(n.notification_id)).length;
   const officerLabel = user?.officerId || "BO-1042";
   const officerName = user?.fullName || `Officer ${officerLabel}`;
   const officerEmail = user?.email || "officer@finsightbank.com";
-  const nameParts = officerName.trim().split(/\s+/);
+  const bareName = stripHonorificTitle(officerName) || officerName;
+  const nameParts = bareName.trim().split(/\s+/);
   const initials =
     nameParts.length >= 2
       ? (nameParts[0][0] + nameParts[1][0]).toUpperCase()
-      : officerName.slice(0, 2).toUpperCase();
+      : bareName.slice(0, 2).toUpperCase();
 
   function handleSignOut() {
     setProfileOpen(false);
@@ -109,7 +119,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }
 
   function markAllRead() {
-    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+    const allIds = notifications.map((n) => n.notification_id);
+    const merged = Array.from(new Set([...readIds, ...allIds]));
+    setReadIds(merged);
+    saveReadNotificationIds(merged);
   }
 
   const renderSidebar = (isCollapsed: boolean) => (
@@ -169,8 +182,60 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
         {/* Navigation Links */}
         <nav className={`space-y-2 ${isCollapsed ? "w-full flex flex-col items-center" : ""}`}>
+          {isAdmin && (
+            <>
+              {!isCollapsed && (
+                <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-sky-300/80">
+                  Administration
+                </div>
+              )}
+              <Link
+                to="/admin/users"
+                title="User Management"
+                onClick={() => setSidebarOpen(false)}
+                className={`flex items-center transition ${
+                  isCollapsed
+                    ? "h-11 w-11 justify-center rounded-xl"
+                    : "gap-3 rounded-xl px-3 py-2.5 text-sm font-medium"
+                } ${
+                  pathname === "/admin/users"
+                    ? "bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-bold shadow-md shadow-sky-500/20"
+                    : "text-sky-100/90 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <UserCog
+                  className={`h-4 w-4 shrink-0 ${
+                    pathname === "/admin/users" ? "text-slate-950" : "text-sky-300"
+                  }`}
+                />
+                {!isCollapsed && <span className="truncate">User Management</span>}
+              </Link>
+              <Link
+                to="/admin/notifications"
+                title="Notification Management"
+                onClick={() => setSidebarOpen(false)}
+                className={`flex items-center transition ${
+                  isCollapsed
+                    ? "h-11 w-11 justify-center rounded-xl"
+                    : "gap-3 rounded-xl px-3 py-2.5 text-sm font-medium"
+                } ${
+                  pathname === "/admin/notifications"
+                    ? "bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-bold shadow-md shadow-sky-500/20"
+                    : "text-sky-100/90 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <Bell
+                  className={`h-4 w-4 shrink-0 ${
+                    pathname === "/admin/notifications" ? "text-slate-950" : "text-sky-300"
+                  }`}
+                />
+                {!isCollapsed && <span className="truncate">Notifications</span>}
+              </Link>
+            </>
+          )}
+
           {!isCollapsed && (
-            <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-sky-300/80">
+            <div className="px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-sky-300/80">
               Loan Decision Modules
             </div>
           )}
@@ -292,7 +357,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 Bank Officer Portal
               </span>
               <div className="text-sm font-bold text-slate-900 dark:text-white">
-                {SIDEBAR_ITEMS.find((i) => i.to === pathname)?.label || "Officer Workspace"}
+                {pathname === "/admin/users"
+                  ? "User Management"
+                  : pathname === "/admin/notifications"
+                  ? "Notification Management"
+                  : SIDEBAR_ITEMS.find((i) => i.to === pathname)?.label || "Officer Workspace"}
               </div>
             </div>
           </div>
@@ -349,32 +418,56 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     <span className="text-xs font-bold text-slate-900 dark:text-white">
                       Notifications ({unreadCount} unread)
                     </span>
-                    <button
-                      type="button"
-                      onClick={markAllRead}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-sky-400 hover:underline"
-                    >
-                      <CheckCheck className="h-3.5 w-3.5" />
-                      Mark read
-                    </button>
+                    <div className="flex items-center gap-2">
+                      {isAdmin && (
+                        <Link
+                          to="/admin/notifications"
+                          onClick={() => setNotifOpen(false)}
+                          className="text-[11px] font-semibold text-blue-600 dark:text-sky-400 hover:underline"
+                        >
+                          Manage
+                        </Link>
+                      )}
+                      <button
+                        type="button"
+                        onClick={markAllRead}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-sky-400 hover:underline"
+                      >
+                        <CheckCheck className="h-3.5 w-3.5" />
+                        Mark read
+                      </button>
+                    </div>
                   </div>
                   <div className="mt-2 space-y-2 max-h-64 overflow-y-auto">
-                    {notifications.map((n) => (
-                      <div
-                        key={n.id}
-                        className={`rounded-xl p-2.5 text-xs ${
-                          n.unread
-                            ? "bg-sky-50 border border-sky-100 dark:bg-sky-950/60 dark:border-sky-400/20"
-                            : "bg-slate-50/70 dark:bg-navy-800/60"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between font-bold text-slate-900 dark:text-white">
-                          <span>{n.title}</span>
-                          <span className="text-[10px] font-normal text-slate-400">{n.time}</span>
-                        </div>
-                        <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">{n.detail}</p>
+                    {notifications.length === 0 ? (
+                      <div className="p-3 text-center text-xs text-slate-400">
+                        No active notifications.
                       </div>
-                    ))}
+                    ) : (
+                      notifications.map((n) => {
+                        const isUnread = !readIds.includes(n.notification_id);
+                        return (
+                          <div
+                            key={n.notification_id}
+                            className={`rounded-xl p-2.5 text-xs ${
+                              isUnread
+                                ? "bg-sky-50 border border-sky-100 dark:bg-sky-950/60 dark:border-sky-400/20"
+                                : "bg-slate-50/70 dark:bg-navy-800/60"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 font-bold text-slate-900 dark:text-white">
+                              <span className="truncate">{n.title}</span>
+                              <span className="text-[10px] font-semibold uppercase text-sky-600 dark:text-sky-300">
+                                {n.priority}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">
+                              {n.detail}
+                            </p>
+                          </div>
+                        );
+                      })
+                    )}
                   </div>
                 </div>
               )}
