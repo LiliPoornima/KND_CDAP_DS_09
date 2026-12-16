@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -6,11 +6,15 @@ import {
   Briefcase,
   CheckCircle2,
   ClipboardCheck,
+  Database,
   FileCheck2,
   Globe,
+  History,
   Landmark,
+  RefreshCw,
   RotateCcw,
   Scale,
+  Search,
   ShieldCheck,
   Sliders,
   Smartphone,
@@ -106,13 +110,30 @@ const APPROVAL_CHECKLIST = [
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const { loanCase, setApplicantReference, saveOfficerDecision, resetLoanCase } = useLoanCase();
+  const {
+    loanCase,
+    dbStatus,
+    casesList,
+    refreshDatabaseState,
+    setApplicantReference,
+    selectCase,
+    saveOfficerDecision,
+    resetLoanCase,
+  } = useLoanCase();
   const [refInput, setRefInput] = useState(loanCase.applicantReference);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [decisionStatus, setDecisionStatus] = useState<OfficerDecisionRecord["status"]>(
     loanCase.officerDecision?.status || "Pending"
   );
   const [decisionNotes, setDecisionNotes] = useState(loanCase.officerDecision?.notes || "");
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    setRefInput(loanCase.applicantReference);
+    setDecisionStatus(loanCase.officerDecision?.status || "Pending");
+    setDecisionNotes(loanCase.officerDecision?.notes || "");
+  }, [loanCase.applicantReference, loanCase.officerDecision]);
 
   const completedCount = [
     loanCase.creditRisk,
@@ -120,30 +141,45 @@ export default function DashboardPage() {
     loanCase.financialWellbeing,
   ].filter(Boolean).length;
 
-  function handleSaveDecision(e: React.FormEvent) {
+  const hour = new Date().getHours();
+  const timeGreeting =
+    hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
+  const officerName =
+    user?.fullName?.trim() ||
+    (user?.officerId ? `Officer ${user.officerId}` : "Bank Officer");
+
+  const filteredCases = casesList.filter((c) => {
+    const matchesStatus = statusFilter === "All" || c.status === statusFilter;
+    const q = searchQuery.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      c.applicant_reference.toLowerCase().includes(q) ||
+      (c.applicant_name || "").toLowerCase().includes(q);
+    return matchesStatus && matchesQuery;
+  });
+
+  async function handleSaveDecision(e: React.FormEvent) {
     e.preventDefault();
-    saveOfficerDecision(decisionStatus, decisionNotes);
+    await saveOfficerDecision(decisionStatus, decisionNotes);
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 3000);
   }
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-      {/* Hero Banner - Light Blue Airy Gradient */}
-      <div className="relative overflow-hidden rounded-3xl border border-sky-200/80 bg-gradient-to-r from-white via-sky-50 to-blue-100/75 px-6 py-7 shadow-sm sm:px-8">
+      {/* Greeting Banner */}
+      <div className="dashboard-banner relative overflow-hidden rounded-3xl border border-sky-200/80 bg-gradient-to-r from-white via-sky-50 to-blue-100/75 px-6 py-7 shadow-sm sm:px-8">
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-3xl space-y-2.5">
+          <div className="max-w-3xl space-y-2">
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-100/80 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-800">
               <Landmark className="h-3.5 w-3.5 text-blue-600" />
-              Loan Approval Decision-Support Dashboard
+              Loan Approval Decision-Support Desk
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-              Welcome{user?.officerId ? `, Officer ${user.officerId}` : " to the Officer Workspace"}
+              {timeGreeting}, {officerName} <span aria-hidden="true">👋</span>
             </h1>
             <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
-              Use this workspace to evaluate loan applications across credit risk, financial
-              inclusion, financial well-being, and governance benchmarks—supporting transparent,
-              policy-aligned lending decisions.
+              Here&apos;s what&apos;s happening with your loan approval workspace today.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
@@ -175,11 +211,15 @@ export default function DashboardPage() {
           icon={<Sparkles className="h-4 w-4" />}
         />
         <MetricCard
-          label="Integrated Modules"
-          value="4 Perspectives"
-          subtext="Credit · Inclusion · Market · Well-being"
-          tone="blue"
-          icon={<BarChart3 className="h-4 w-4" />}
+          label="PostgreSQL Storage"
+          value={dbStatus?.connected ? "Connected" : "Local Mode"}
+          subtext={
+            dbStatus?.connected
+              ? `${dbStatus.counts.loan_cases} cases · ${dbStatus.counts.assessments} assessments`
+              : "Set FINSIGHT_DATABASE_URL in frontend/api/.env"
+          }
+          tone={dbStatus?.connected ? "emerald" : "amber"}
+          icon={<Database className="h-4 w-4" />}
         />
         <MetricCard
           label="Decision Policy"
@@ -189,6 +229,28 @@ export default function DashboardPage() {
           icon={<ShieldCheck className="h-4 w-4" />}
         />
       </div>
+
+      {/* POSTGRESQL STATUS NOTICE IF OFFLINE */}
+      {dbStatus && !dbStatus.connected && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-xs text-amber-900">
+          <div>
+            <strong>PostgreSQL Connection Pending:</strong> Create{" "}
+            <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">frontend/api/.env</code>{" "}
+            from <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">.env.example</code>{" "}
+            with your PostgreSQL 17 password and database{" "}
+            <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">finsight_banking</code>{" "}
+            ({dbStatus.error}).
+          </div>
+          <button
+            type="button"
+            onClick={() => refreshDatabaseState()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-bold text-amber-900 hover:bg-amber-100"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Retry Connection
+          </button>
+        </div>
+      )}
 
       {/* UNIFIED LOAN APPROVAL CASE DOSSIER */}
       <Reveal>
@@ -241,7 +303,7 @@ export default function DashboardPage() {
           {/* 4-Component Live Status Grid */}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {/* 01 Credit Risk */}
-            <div className="flex flex-col justify-between rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50/70 p-4">
+            <div className="bg-card-ice flex flex-col justify-between rounded-2xl border border-sky-100 p-4">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
@@ -293,7 +355,7 @@ export default function DashboardPage() {
             </div>
 
             {/* 02 Financial Inclusion */}
-            <div className="flex flex-col justify-between rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50/70 p-4">
+            <div className="bg-card-ice flex flex-col justify-between rounded-2xl border border-sky-100 p-4">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
@@ -338,7 +400,7 @@ export default function DashboardPage() {
             </div>
 
             {/* 03 Market Risk */}
-            <div className="flex flex-col justify-between rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50/70 p-4">
+            <div className="bg-card-ice flex flex-col justify-between rounded-2xl border border-sky-100 p-4">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
@@ -365,7 +427,7 @@ export default function DashboardPage() {
             </div>
 
             {/* 04 Financial Well-being */}
-            <div className="flex flex-col justify-between rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50/70 p-4">
+            <div className="bg-card-ice flex flex-col justify-between rounded-2xl border border-sky-100 p-4">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
@@ -467,8 +529,184 @@ export default function DashboardPage() {
               </p>
             )}
           </form>
+
+          {/* Decision History & Audit Trail */}
+          {(loanCase.decisionHistory.length > 0 || loanCase.auditLogs.length > 0) && (
+            <div className="grid gap-4 pt-2 lg:grid-cols-2">
+              <div className="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-800">
+                  <History className="h-3.5 w-3.5" />
+                  Underwriting Decision History
+                </div>
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {loanCase.decisionHistory.map((d) => (
+                    <div
+                      key={d.decision_id}
+                      className="rounded-xl border border-sky-100 bg-white px-3 py-2 text-xs"
+                    >
+                      <div className="flex items-center justify-between font-bold text-slate-900">
+                        <span>{d.decision}</span>
+                        <span className="text-[10px] font-normal text-slate-400">
+                          {new Date(d.decided_at).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-slate-600">{d.notes || "No remarks added."}</p>
+                      <div className="mt-0.5 text-[10px] text-blue-700">
+                        Officer: {d.officer_id || "System"}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-800">
+                  <Database className="h-3.5 w-3.5" />
+                  PostgreSQL Case Audit Log
+                </div>
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {loanCase.auditLogs.map((log) => (
+                    <div
+                      key={log.log_id}
+                      className="rounded-xl border border-sky-100 bg-white px-3 py-2 text-xs"
+                    >
+                      <div className="flex items-center justify-between font-semibold text-slate-800">
+                        <span>{log.action}</span>
+                        <span className="text-[10px] text-slate-400">
+                          {new Date(log.created_at).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-slate-600">{log.details}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </section>
       </Reveal>
+
+      {/* POSTGRESQL LOAN APPLICATIONS QUEUE */}
+      {dbStatus?.connected && (
+        <Reveal>
+          <section className="rounded-3xl border border-sky-200 bg-white p-6 shadow-sm space-y-4 sm:p-7">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-900">
+                  Bank Loan Applications Queue (PostgreSQL)
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Select any loan case to load its saved AI assessments and audit history.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                  <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search case ref..."
+                    className="rounded-xl border border-sky-200 bg-sky-50/40 pl-8 pr-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-1.5 text-xs font-semibold text-slate-700"
+                >
+                  {["All", "Pending", "In Review", "Approved", "Restructured", "Declined"].map(
+                    (s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    )
+                  )}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => refreshDatabaseState()}
+                  className="rounded-xl border border-sky-200 bg-white p-2 text-blue-700 hover:bg-sky-50"
+                  title="Refresh queue"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-sky-100">
+              <table className="min-w-full divide-y divide-sky-100 text-left text-xs">
+                <thead className="bg-sky-50/80 text-slate-700">
+                  <tr>
+                    <th className="px-4 py-3 font-bold">Case Ref</th>
+                    <th className="px-4 py-3 font-bold">Status</th>
+                    <th className="px-4 py-3 font-bold">Requested Loan</th>
+                    <th className="px-4 py-3 font-bold">01 Credit Risk</th>
+                    <th className="px-4 py-3 font-bold">02 Inclusion</th>
+                    <th className="px-4 py-3 font-bold">04 Well-being</th>
+                    <th className="px-4 py-3 font-bold">Updated</th>
+                    <th className="px-4 py-3 font-bold text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {filteredCases.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="px-4 py-6 text-center text-slate-400">
+                        No loan cases match this filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredCases.map((c) => {
+                      const active = c.applicant_reference === loanCase.applicantReference;
+                      return (
+                        <tr
+                          key={c.case_id}
+                          className={active ? "bg-sky-50/70" : "hover:bg-slate-50"}
+                        >
+                          <td className="px-4 py-3 font-bold text-slate-900">
+                            {c.applicant_reference}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
+                              {c.status}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-slate-700">
+                            {c.requested_amount !== null
+                              ? c.requested_amount.toLocaleString()
+                              : "—"}
+                          </td>
+                          <td className="px-4 py-3 text-slate-700">
+                            {c.assessments?.CR_01?.summary_label || "—"}
+                          </td>
+                          <td className="px-4 py-3 text-slate-700">
+                            {c.assessments?.FI_02?.summary_label || "—"}
+                          </td>
+                          <td className="px-4 py-3 text-slate-700">
+                            {c.assessments?.FC_04?.summary_label || "—"}
+                          </td>
+                          <td className="px-4 py-3 text-slate-500">
+                            {new Date(c.updated_at).toLocaleDateString()}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => selectCase(c.applicant_reference)}
+                              className="rounded-lg bg-blue-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-blue-700"
+                            >
+                              {active ? "Active" : "Open Case"}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </Reveal>
+      )}
 
       {/* Main Purposes of Loan Approval */}
       <section className="space-y-4">
@@ -539,7 +777,7 @@ export default function DashboardPage() {
 
       {/* Officer Loan Approval Checklist */}
       <Reveal direction="scale">
-      <section className="rounded-3xl border border-sky-200/80 bg-gradient-to-br from-white via-sky-50/90 to-blue-100/60 p-6 shadow-sm sm:p-8">
+      <section className="dashboard-banner rounded-3xl border border-sky-200/80 bg-gradient-to-br from-white via-sky-50/90 to-blue-100/60 p-6 shadow-sm sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl space-y-3">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-800">

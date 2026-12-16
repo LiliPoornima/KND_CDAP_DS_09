@@ -272,7 +272,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Floating Card Top-Right: Credit Screening */}
-                <div className="animate-float-slow absolute -top-1 -right-2 sm:right-0 rounded-2xl border border-sky-100/90 bg-white/95 px-4 py-3 text-slate-900 shadow-2xl shadow-blue-950/25 backdrop-blur-md max-w-[225px] transition duration-300 hover:scale-105 hover:border-sky-300">
+                <div className="hero-float-card animate-float-slow absolute -top-1 -right-2 sm:right-0 rounded-2xl border px-4 py-3 text-slate-900 shadow-2xl shadow-blue-950/25 backdrop-blur-md max-w-[225px] transition duration-300 hover:scale-105 hover:border-sky-300">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-100 text-blue-700">
@@ -295,7 +295,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Floating Card Bottom-Right: Financial Well-being */}
-                <div className="animate-float-delayed absolute bottom-8 -right-3 sm:-right-5 rounded-2xl border border-sky-100/90 bg-white/95 px-4 py-3 text-slate-900 shadow-2xl shadow-blue-950/25 backdrop-blur-md max-w-[225px] transition duration-300 hover:scale-105 hover:border-sky-300">
+                <div className="hero-float-card animate-float-delayed absolute bottom-8 -right-3 sm:-right-5 rounded-2xl border px-4 py-3 text-slate-900 shadow-2xl shadow-blue-950/25 backdrop-blur-md max-w-[225px] transition duration-300 hover:scale-105 hover:border-sky-300">
                   <div className="flex items-center gap-2">
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-100 text-blue-700">
                       <Briefcase className="h-4 w-4" />
@@ -310,7 +310,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Floating Card Bottom-Left: Inclusion Profile */}
-                <div className="animate-float-delayed-2 absolute -bottom-1 -left-2 sm:-left-1 rounded-2xl border border-sky-100/90 bg-white/95 px-4 py-3 text-slate-900 shadow-2xl shadow-blue-950/25 backdrop-blur-md max-w-[220px] transition duration-300 hover:scale-105 hover:border-sky-300">
+                <div className="hero-float-card animate-float-delayed-2 absolute -bottom-1 -left-2 sm:-left-1 rounded-2xl border px-4 py-3 text-slate-900 shadow-2xl shadow-blue-950/25 backdrop-blur-md max-w-[220px] transition duration-300 hover:scale-105 hover:border-sky-300">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-100 text-sky-700">
@@ -338,7 +338,7 @@ export default function HomePage() {
         <div className="absolute bottom-0 left-0 right-0 overflow-hidden leading-none">
           <svg
             viewBox="0 0 1440 70"
-            className="h-10 w-full fill-sky-50 sm:h-14"
+            className="wave-divider-fill h-10 w-full sm:h-14"
             preserveAspectRatio="none"
           >
             <path d="M0,32 C360,74 1080,0 1440,38 L1440,70 L0,70 Z" />
@@ -347,7 +347,7 @@ export default function HomePage() {
       </section>
 
       {/* MODULES OVERVIEW / DASHBOARD */}
-      <section id="modules" className="bg-gradient-to-b from-sky-50 via-white to-blue-50/70 py-16 px-4 sm:px-6 lg:px-8 scroll-mt-20">
+      <section id="modules" className="bg-band-sky-to-white py-16 px-4 sm:px-6 lg:px-8 scroll-mt-20">
         <div className="mx-auto max-w-7xl">
           <Reveal>
             <div className="max-w-2xl">
@@ -463,7 +463,7 @@ export default function HomePage() {
       </section>
 
       {/* DATA SOURCES & GOVERNANCE LIMITS */}
-      <section className="bg-gradient-to-b from-white to-sky-50 py-16 px-4 sm:px-6 lg:px-8">
+      <section className="bg-band-white-to-sky py-16 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
           <Reveal>
             <div className="max-w-2xl">
@@ -513,7 +513,7 @@ export default function HomePage() {
             <div className="lg:col-span-5 flex flex-col justify-between gap-4">
               {TRANSPARENCY_CARDS.map((card, idx) => (
                 <Reveal key={card.title} direction="left" delay={idx * 100}>
-                  <div className="rounded-2xl border border-sky-100 bg-gradient-to-br from-white to-sky-50/70 p-5 shadow-sm">
+                  <div className="bg-card-ice rounded-2xl border border-sky-100 p-5 shadow-sm">
                     <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                       <Database className="h-4 w-4 text-blue-600" />
                       {card.title}
@@ -528,7 +528,7 @@ export default function HomePage() {
       </section>
 
       {/* FAQ SECTION */}
-      <section id="faq" className="bg-gradient-to-b from-sky-50 to-white py-16 px-4 sm:px-6 lg:px-8 scroll-mt-20">
+      <section id="faq" className="bg-band-sky-to-white py-16 px-4 sm:px-6 lg:px-8 scroll-mt-20">
         <div className="mx-auto max-w-4xl">
           <Reveal>
             <div className="text-center">
@@ -576,7 +576,7 @@ export default function HomePage() {
       </section>
 
       {/* CONTACT SECTION */}
-      <section id="contact" className="bg-gradient-to-b from-white to-sky-50 py-16 px-4 sm:px-6 lg:px-8 scroll-mt-20">
+      <section id="contact" className="bg-band-white-to-sky py-16 px-4 sm:px-6 lg:px-8 scroll-mt-20">
         <div className="mx-auto max-w-7xl">
           <Reveal direction="scale">
           <div className="grid gap-8 rounded-3xl bg-section-blue p-8 text-white shadow-xl lg:grid-cols-12 sm:p-10">

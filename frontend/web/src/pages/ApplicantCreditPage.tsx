@@ -724,7 +724,7 @@ export default function ApplicantCreditPage() {
                 {result.counterfactuals.slice(0, 3).map((cf: any, idx: number) => (
                   <div
                     key={idx}
-                    className="rounded-2xl border border-sky-200 bg-gradient-to-br from-white to-sky-50 p-4 space-y-2"
+                    className="bg-card-ice rounded-2xl border border-sky-200 p-4 space-y-2"
                   >
                     <div className="text-xs font-bold text-blue-700">
                       Option {idx + 1}: {cf.parameter}

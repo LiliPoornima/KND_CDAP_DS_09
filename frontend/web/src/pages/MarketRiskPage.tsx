@@ -24,7 +24,7 @@ export default function MarketRiskPage() {
         subtitle="External market and macroeconomic risk indicators for institutional lending context."
       />
 
-      <div className="rounded-3xl border border-sky-200 bg-gradient-to-br from-white to-sky-50 p-8 shadow-sm">
+      <div className="bg-card-ice rounded-3xl border border-sky-200 p-8 shadow-sm">
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-100 text-blue-700">
             <Globe className="h-6 w-6" />
