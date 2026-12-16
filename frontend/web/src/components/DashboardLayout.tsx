@@ -481,16 +481,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                   setProfileOpen((v) => !v);
                   setNotifOpen(false);
                 }}
-                className="flex items-center gap-2 rounded-full border border-sky-200 bg-white p-1 pr-3 shadow-sm transition hover:border-sky-300 hover:bg-sky-50/70 dark:border-sky-400/25 dark:bg-navy-900 dark:hover:bg-navy-800"
+                title={officerName}
+                className="flex items-center justify-center rounded-full border border-sky-200 bg-white p-1 shadow-sm transition hover:border-sky-300 hover:bg-sky-50/70 dark:border-sky-400/25 dark:bg-navy-900 dark:hover:bg-navy-800"
                 aria-label="User profile"
               >
                 <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-blue-700 via-blue-600 to-sky-400 text-xs font-extrabold text-white shadow-inner">
                   {initials}
                   <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-navy-900" />
                 </div>
-                <span className="hidden md:inline text-xs font-semibold text-slate-700 dark:text-slate-200">
-                  {officerName}
-                </span>
               </button>
 
               {profileOpen && (
