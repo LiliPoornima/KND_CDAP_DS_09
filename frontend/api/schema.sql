@@ -58,3 +58,14 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     details         TEXT NOT NULL DEFAULT '',
     created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS notifications (
+    notification_id   SERIAL PRIMARY KEY,
+    title             VARCHAR(160) NOT NULL,
+    detail            TEXT NOT NULL,
+    target_officer_id VARCHAR(40),
+    priority          VARCHAR(24) NOT NULL DEFAULT 'info',
+    created_by        VARCHAR(40) REFERENCES officers(officer_id) ON DELETE SET NULL,
+    is_active         BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

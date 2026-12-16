@@ -170,6 +170,23 @@ class AuditLog(Base):
     )
 
 
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    notification_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    detail: Mapped[str] = mapped_column(Text, nullable=False)
+    target_officer_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    priority: Mapped[str] = mapped_column(String(24), default="info", nullable=False)
+    created_by: Mapped[str | None] = mapped_column(
+        String(40), ForeignKey("officers.officer_id", ondelete="SET NULL"), nullable=True
+    )
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+
+
 _ENGINE: Engine | None = None
 _SESSION_FACTORY: sessionmaker[Session] | None = None
 _DB_STATE: dict[str, Any] = {
@@ -207,6 +224,21 @@ def init_db() -> dict[str, Any]:
         factory = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
 
         with factory() as session:
+            default_admin = session.get(Officer, "ADMIN-01")
+            if default_admin is None:
+                session.add(
+                    Officer(
+                        officer_id="ADMIN-01",
+                        email="admin@finsightbank.com",
+                        full_name="System Administrator",
+                        branch_code="HQ-000",
+                        role="Admin",
+                        password_hash=hash_password("finsight-admin"),
+                        is_active=True,
+                    )
+                )
+                session.commit()
+
             default_officer = session.get(Officer, "BO-1042")
             if default_officer is None:
                 session.add(
@@ -245,6 +277,29 @@ def init_db() -> dict[str, Any]:
                         action="CASE_INITIALIZED",
                         details="Starter loan case initialized in PostgreSQL.",
                     )
+                )
+                session.commit()
+
+            if session.query(Notification).count() == 0:
+                session.add_all(
+                    [
+                        Notification(
+                            title="Credit Risk Cutoff Active",
+                            detail="Home Credit screening threshold is calibrated at 10.0%.",
+                            target_officer_id=None,
+                            priority="info",
+                            created_by="ADMIN-01",
+                            is_active=True,
+                        ),
+                        Notification(
+                            title="Underwriting Audit Reminder",
+                            detail="Export PDF/CSV summaries for every finalized loan application.",
+                            target_officer_id=None,
+                            priority="important",
+                            created_by="ADMIN-01",
+                            is_active=True,
+                        ),
+                    ]
                 )
                 session.commit()
 

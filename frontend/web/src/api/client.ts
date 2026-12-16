@@ -1,7 +1,7 @@
 /** Shared fetch & download helpers for the FinSight AI FastAPI bridge. */
 
-export async function apiGet<T>(path: string): Promise<T> {
-  const res = await fetch(path);
+export async function apiGet<T>(path: string, headers?: Record<string, string>): Promise<T> {
+  const res = await fetch(path, { headers });
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {
@@ -17,10 +17,14 @@ export async function apiGet<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+export async function apiPost<T>(
+  path: string,
+  body: unknown,
+  headers?: Record<string, string>
+): Promise<T> {
   const res = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(headers || {}) },
     body: JSON.stringify(body),
   });
   if (!res.ok) {
@@ -35,6 +39,54 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
         } else {
           message = JSON.stringify(data.detail);
         }
+      }
+    } catch {
+      // ignore
+    }
+    throw new Error(message);
+  }
+  return res.json() as Promise<T>;
+}
+
+export async function apiPatch<T>(
+  path: string,
+  body: unknown,
+  headers?: Record<string, string>
+): Promise<T> {
+  const res = await fetch(path, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...(headers || {}) },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let message = `Request failed (${res.status})`;
+    try {
+      const data = await res.json();
+      if (data?.detail) {
+        message = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
+      }
+    } catch {
+      // ignore
+    }
+    throw new Error(message);
+  }
+  return res.json() as Promise<T>;
+}
+
+export async function apiDelete<T>(
+  path: string,
+  headers?: Record<string, string>
+): Promise<T> {
+  const res = await fetch(path, {
+    method: "DELETE",
+    headers,
+  });
+  if (!res.ok) {
+    let message = `Request failed (${res.status})`;
+    try {
+      const data = await res.json();
+      if (data?.detail) {
+        message = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
       }
     } catch {
       // ignore
