@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   BarChart,
   Bar,
@@ -11,6 +12,7 @@ import {
 } from "recharts";
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   Download,
   FileText,
@@ -19,6 +21,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { apiDownload, apiGet, apiPost } from "../api/client";
+import { useLoanCase } from "../context/LoanCaseContext";
 import PageHeader from "../components/PageHeader";
 import MetricCard from "../components/MetricCard";
 import DataTable from "../components/DataTable";
@@ -76,8 +79,12 @@ const INITIAL_FORM: FormState = {
 };
 
 export default function ApplicantCreditPage() {
+  const { loanCase, recordCreditRisk } = useLoanCase();
   const [schema, setSchema] = useState<SchemaOptions["options"] | null>(null);
-  const [form, setForm] = useState<FormState>(INITIAL_FORM);
+  const [form, setForm] = useState<FormState>(() => ({
+    ...INITIAL_FORM,
+    applicant_reference: loanCase.applicantReference || "",
+  }));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<any | null>(null);
@@ -196,6 +203,19 @@ export default function ApplicantCreditPage() {
     try {
       const data = await apiPost<any>("/api/credit-risk/applicant/assess", buildPayload());
       setResult(data);
+      recordCreditRisk(
+        {
+          probability: data.probability,
+          threshold: data.threshold,
+          recommendation: data.recommendation,
+          riskCategory: data.risk_category,
+          requestedCredit: Number(form.requested_credit),
+          income: Number(form.income),
+          annuity: Number(form.annuity),
+          affordabilityConcerns: data.affordability?.concerns || [],
+        },
+        form.applicant_reference || loanCase.applicantReference
+      );
       setSimCredit(Number(form.requested_credit));
       setSimAnnuity(Number(form.annuity));
       setSimIncome(Number(form.income));
@@ -581,6 +601,36 @@ export default function ApplicantCreditPage() {
                 First-Line Screening: {result.recommendation === "YES" ? "Recommended" : "Not Recommended"}
               </p>
               <p className="mt-1 text-sm">{result.recommendation_text}</p>
+            </div>
+          </div>
+
+          {/* Connected Loan Case Workflow Banner */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-5 py-3.5 text-xs">
+            <span className="font-semibold text-blue-900">
+              Saved to Loan Case <strong>{result.applicant_reference}</strong>. Continue the
+              multi-component review:
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                to="/financial-inclusion"
+                className="inline-flex items-center gap-1 rounded-lg bg-white border border-sky-200 px-3 py-1.5 font-semibold text-blue-700 hover:bg-sky-100"
+              >
+                02 · Financial Inclusion
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+              <Link
+                to="/financial-wellbeing"
+                className="inline-flex items-center gap-1 rounded-lg bg-white border border-sky-200 px-3 py-1.5 font-semibold text-blue-700 hover:bg-sky-100"
+              >
+                04 · Financial Well-being
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+              <Link
+                to="/dashboard"
+                className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800"
+              >
+                Combined Dossier
+              </Link>
             </div>
           </div>
 

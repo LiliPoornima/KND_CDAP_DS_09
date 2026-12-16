@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   BarChart,
   Bar,
@@ -10,6 +11,7 @@ import {
   Cell,
 } from "recharts";
 import {
+  ArrowRight,
   Briefcase,
   CheckCircle2,
   Download,
@@ -19,6 +21,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { apiDownload, apiGet, apiPost } from "../api/client";
+import { useLoanCase } from "../context/LoanCaseContext";
 import PageHeader from "../components/PageHeader";
 import MetricCard from "../components/MetricCard";
 import DataTable from "../components/DataTable";
@@ -35,6 +38,7 @@ const SECTIONS = [
 ] as const;
 
 export default function FinancialWellbeingPage() {
+  const { loanCase, recordFinancialWellbeing } = useLoanCase();
   const [activeSection, setActiveSection] = useState<(typeof SECTIONS)[number]>("Individual Assessment");
   const [overview, setOverview] = useState<any | null>(null);
   const [dataQuality, setDataQuality] = useState<any | null>(null);
@@ -96,6 +100,21 @@ export default function FinancialWellbeingPage() {
     try {
       const res = await apiPost<any>("/api/financial-capability/assess", { response: answers });
       setAssessResult(res);
+      const qList = Array.isArray(res.questions)
+        ? res.questions.slice(0, 3).map((q: any) => (typeof q === "string" ? q : q.question || JSON.stringify(q)))
+        : [];
+      const gapArr = Array.isArray(res.gaps) ? res.gaps : [];
+      const strengthCount = res.strengths
+        ? Object.values(res.strengths).reduce((acc: number, v: any) => acc + (Array.isArray(v) ? v.length : 0), 0)
+        : 0;
+      recordFinancialWellbeing({
+        predictedClass: res.prediction?.predicted_class || "—",
+        confidence: res.prediction?.confidence || 0,
+        lowConfidence: Boolean(res.prediction?.low_confidence),
+        gapCount: gapArr.filter((g: any) => String(g.status || "").toLowerCase().includes("gap")).length,
+        strengthCount,
+        topQuestions: qList,
+      });
     } catch (err: any) {
       setError(err.message || "Assessment failed.");
     } finally {
@@ -410,6 +429,21 @@ export default function FinancialWellbeingPage() {
                     </ResponsiveContainer>
                   </div>
                 </div>
+              </div>
+
+              {/* Connected Loan Case Workflow Banner */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-5 py-3.5 text-xs">
+                <span className="font-semibold text-blue-900">
+                  Financial Well-being saved to Loan Case{" "}
+                  <strong>{loanCase.applicantReference}</strong>.
+                </span>
+                <Link
+                  to="/dashboard"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-1.5 font-semibold text-white hover:bg-blue-800"
+                >
+                  Open Combined Loan Decision Dossier
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
 
               {/* Officer Guidance & Questions */}

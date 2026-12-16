@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useLoanCase } from "../context/LoanCaseContext";
 
 const SIDEBAR_ITEMS = [
   { to: "/dashboard", label: "Loan Approval Dashboard", icon: LayoutDashboard },
@@ -55,6 +56,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+  const { loanCase } = useLoanCase();
+  const completedChecks = [
+    loanCase.creditRisk,
+    loanCase.financialInclusion,
+    loanCase.financialWellbeing,
+  ].filter(Boolean).length;
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -208,6 +215,16 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-3">
+            <Link
+              to="/dashboard"
+              className="hidden md:inline-flex items-center gap-2 rounded-xl border border-sky-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-sky-300 hover:bg-sky-50"
+            >
+              <span className="h-2 w-2 rounded-full bg-sky-500" />
+              Case: <span className="text-blue-700 font-bold">{loanCase.applicantReference}</span>
+              <span className="rounded-md bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-blue-800">
+                {completedChecks}/3
+              </span>
+            </Link>
             <Link
               to="/applicant-assessment"
               className="hidden sm:inline-flex items-center rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2 text-xs font-semibold text-blue-800 transition hover:bg-sky-100"

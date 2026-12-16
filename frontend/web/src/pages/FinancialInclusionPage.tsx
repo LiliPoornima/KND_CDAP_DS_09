@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   BarChart,
   Bar,
@@ -9,8 +10,9 @@ import {
   CartesianGrid,
   Legend,
 } from "recharts";
-import { FileText, Globe, Smartphone, Sparkles, Users } from "lucide-react";
+import { ArrowRight, FileText, Globe, Smartphone, Sparkles, Users } from "lucide-react";
 import { apiDownload, apiGet, apiPost } from "../api/client";
+import { useLoanCase } from "../context/LoanCaseContext";
 import PageHeader from "../components/PageHeader";
 import MetricCard from "../components/MetricCard";
 import DataTable from "../components/DataTable";
@@ -33,6 +35,7 @@ const RESEARCH_TABS = [
 ] as const;
 
 export default function FinancialInclusionPage() {
+  const { loanCase, recordFinancialInclusion } = useLoanCase();
   const [audience, setAudience] = useState<"stakeholder" | "research">("stakeholder");
   const [sTab, setSTab] = useState<(typeof STAKEHOLDER_TABS)[number]>("Overview");
   const [rTab, setRTab] = useState<(typeof RESEARCH_TABS)[number]>("Dataset & Quality");
@@ -122,6 +125,14 @@ export default function FinancialInclusionPage() {
     try {
       const res = await apiPost<any>("/api/financial-inclusion/individual/assess", formValues);
       setIndResult(res);
+      if (res?.result?.status === "success") {
+        recordFinancialInclusion({
+          profileName: res.result.profile?.profile_name || "Profile Assigned",
+          clusterId: res.result.profile?.cluster_id ?? "—",
+          dimensionScores: res.result.dimension_scores || {},
+          suggestedActionsCount: res.result.explanation?.suggested_actions?.length || 0,
+        });
+      }
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -391,6 +402,28 @@ export default function FinancialInclusionPage() {
                               <Bar dataKey="score" fill="#0284c7" radius={[0, 6, 6, 0]} />
                             </BarChart>
                           </ResponsiveContainer>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-5 py-3.5 text-xs">
+                        <span className="font-semibold text-blue-900">
+                          Inclusion profile saved to Loan Case{" "}
+                          <strong>{loanCase.applicantReference}</strong>.
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          <Link
+                            to="/financial-wellbeing"
+                            className="inline-flex items-center gap-1 rounded-lg bg-white border border-sky-200 px-3 py-1.5 font-semibold text-blue-700 hover:bg-sky-100"
+                          >
+                            04 · Financial Well-being
+                            <ArrowRight className="h-3 w-3" />
+                          </Link>
+                          <Link
+                            to="/dashboard"
+                            className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800"
+                          >
+                            Combined Dossier
+                          </Link>
                         </div>
                       </div>
 
