@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Landmark, LogIn, Menu, Moon, ShieldCheck, Sun, UserCog, X } from "lucide-react";
-import { OfficerTitle, useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
+import PasswordInput from "./PasswordInput";
 
 const NAV_LINKS = [
   { label: "Home", to: "/", hash: "" },
@@ -33,8 +34,6 @@ export default function Navbar() {
 
   const [officerId, setOfficerId] = useState("BO-1042");
   const [officerEmail, setOfficerEmail] = useState("officer@finsightbank.com");
-  const [title, setTitle] = useState<OfficerTitle>("");
-  const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("finsight-officer");
   const [authError, setAuthError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -46,14 +45,10 @@ export default function Navbar() {
       setOfficerId("ADMIN-01");
       setOfficerEmail("admin@finsightbank.com");
       setPassword("finsight-admin");
-      setTitle("");
-      setFullName("");
     } else {
       setOfficerId("BO-1042");
       setOfficerEmail("officer@finsightbank.com");
       setPassword("finsight-officer");
-      setTitle("");
-      setFullName("");
     }
   }
 
@@ -91,7 +86,7 @@ export default function Navbar() {
     setAuthError(null);
     setSubmitting(true);
     try {
-      const signedIn = await signIn(officerId, officerEmail, password, portalTab, fullName, title);
+      const signedIn = await signIn(officerId, officerEmail, password, portalTab);
       setSignInOpen(false);
       setRedirectNotice(false);
       if (signedIn.role === "Admin") {
@@ -346,33 +341,6 @@ export default function Navbar() {
                 />
               </div>
 
-              {portalTab === "officer" && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                    Title &amp; Display Name (optional)
-                  </label>
-                  <div className="flex gap-2">
-                    <select
-                      aria-label="Title"
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value as OfficerTitle)}
-                      className="w-24 shrink-0 rounded-xl border border-sky-200 bg-sky-50/40 px-2.5 py-2 text-sm font-semibold text-slate-700 focus:border-blue-500 focus:outline-none dark:border-sky-400/25 dark:bg-navy-800 dark:text-white"
-                    >
-                      <option value="">Title</option>
-                      <option value="Mr.">Mr.</option>
-                      <option value="Ms.">Ms.</option>
-                    </select>
-                    <input
-                      type="text"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="e.g. John (or leave blank)"
-                      className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-sky-400/25 dark:bg-navy-800 dark:text-white"
-                    />
-                  </div>
-                </div>
-              )}
-
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Bank Email
@@ -390,12 +358,11 @@ export default function Navbar() {
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Password
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-sky-400/25 dark:bg-navy-800 dark:text-white"
+                  inputClassName="rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-sky-400/25 dark:bg-navy-800 dark:text-white"
                 />
               </div>
 

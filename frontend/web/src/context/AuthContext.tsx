@@ -16,6 +16,16 @@ export function formatNameWithTitle(title: string | undefined, name: string): st
   return base ? `${cleanTitle} ${base}` : cleanTitle;
 }
 
+export function formatGreetingName(fullName: string | undefined): string {
+  const clean = (fullName || "").trim();
+  if (!clean) return "";
+  const match = clean.match(/^(Mr\.|Ms\.|Mrs\.|Dr\.)\s+(.+)$/i);
+  if (!match) return clean;
+  const title = match[1];
+  const firstWord = match[2].trim().split(/\s+/)[0];
+  return firstWord ? `${title} ${firstWord}` : clean;
+}
+
 function resolveSignedInName(
   title: OfficerTitle | undefined,
   customName: string | undefined,

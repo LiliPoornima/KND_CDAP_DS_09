@@ -20,10 +20,11 @@ import {
   Smartphone,
   Sparkles,
 } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
+import { formatGreetingName, useAuth } from "../context/AuthContext";
 import { OfficerDecisionRecord, useLoanCase } from "../context/LoanCaseContext";
 import { apiPost } from "../api/client";
 import MetricCard from "../components/MetricCard";
+import PasswordInput from "../components/PasswordInput";
 import Reveal from "../components/Reveal";
 
 const LOAN_APPROVAL_PURPOSES = [
@@ -176,7 +177,7 @@ export default function DashboardPage() {
   const timeGreeting =
     hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
   const officerName =
-    user?.fullName?.trim() ||
+    formatGreetingName(user?.fullName) ||
     (user?.officerId ? `Officer ${user.officerId}` : "Bank Officer");
 
   const filteredCases = casesList.filter((c) => {
@@ -319,13 +320,12 @@ export default function DashboardPage() {
               placeholder="Username"
               className="rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-900"
             />
-            <input
-              type="password"
+            <PasswordInput
               required
               value={pgPassword}
               onChange={(e) => setPgPassword(e.target.value)}
               placeholder="PostgreSQL password"
-              className="rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-900"
+              inputClassName="rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-900"
             />
             <button
               type="submit"

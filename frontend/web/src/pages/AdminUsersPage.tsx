@@ -461,7 +461,7 @@ export default function AdminUsersPage() {
                       setEmailUser(slugifyEmailUser(val));
                     }
                   }}
-                  placeholder="e.g. John (greeting: Mr. John)"
+                  placeholder="e.g. John Silva (greeting: Mr. John)"
                   className="w-full rounded-xl border border-sky-200 bg-sky-50/30 px-3 py-2 text-sm"
                 />
               </div>
