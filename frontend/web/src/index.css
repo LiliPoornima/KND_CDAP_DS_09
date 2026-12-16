@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(180deg, #f0f7ff 0%, #f8fbff 45%, #eef6ff 100%);
+    min-height: 100vh;
+    color: #0f172a;
+  }
+}
+
+.bg-hero-blue {
+  background: radial-gradient(circle at 78% 32%, rgba(56, 189, 248, 0.24) 0%, transparent 45%),
+    radial-gradient(circle at 18% 82%, rgba(14, 165, 233, 0.18) 0%, transparent 42%),
+    linear-gradient(135deg, #07162c 0%, #0d2b52 44%, #154c8a 80%, #0284c7 100%);
+}
+
+.bg-section-blue {
+  background: radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+    linear-gradient(135deg, #091d3a 0%, #0f3363 55%, #164e8c 100%);
+}
+
+.bg-card-ice {
+  background: linear-gradient(160deg, #ffffff 0%, #f0f7ff 65%, #e6f2ff 100%);
+}
+
+.bg-grid-pattern {
+  background-image: linear-gradient(to right, rgba(148, 197, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 197, 255, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatSlow 6s ease-in-out 1.2s infinite;
+}
+
+.animate-float-delayed-2 {
+  animation: floatSlow 5.5s ease-in-out 2.4s infinite;
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinReverseSlow {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes eqPulse {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-spin-slow {
+  animation: spinSlow 28s linear infinite;
+}
+
+.animate-spin-reverse-slow {
+  animation: spinReverseSlow 20s linear infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 4.5s ease-in-out infinite;
+}
+
+.animate-shimmer-bar {
+  animation: shimmerSweep 2.6s ease-in-out infinite;
+}
+
+.animate-eq-1 {
+  animation: eqPulse 1.6s ease-in-out infinite;
+}
+.animate-eq-2 {
+  animation: eqPulse 1.6s ease-in-out 0.25s infinite;
+}
+.animate-eq-3 {
+  animation: eqPulse 1.6s ease-in-out 0.5s infinite;
+}
+.animate-eq-4 {
+  animation: eqPulse 1.6s ease-in-out 0.75s infinite;
+}
+.animate-eq-5 {
+  animation: eqPulse 1.6s ease-in-out 1s infinite;
+}
