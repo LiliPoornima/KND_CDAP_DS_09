@@ -837,3 +837,29 @@ def save_case_decision(applicant_reference: str, payload: SaveDecisionPayload) -
         )
         session.commit()
         return {"case": _serialize_case_summary(session, case)}
+
+
+@router.delete("/cases/{applicant_reference}")
+def cancel_loan_case(
+    applicant_reference: str,
+    x_officer_id: str | None = Header(default=None),
+) -> dict[str, Any]:
+    ref = applicant_reference.strip()
+    with _require_session() as session:
+        case = session.query(LoanCase).filter(LoanCase.applicant_reference == ref).first()
+        if case is None:
+            return {"deleted": ref, "status": "not_found"}
+        officer_id = x_officer_id.strip() if x_officer_id else None
+        if officer_id and session.get(Officer, officer_id) is None:
+            officer_id = None
+        session.delete(case)
+        session.add(
+            AuditLog(
+                case_id=None,
+                officer_id=officer_id,
+                action="CANCEL_LOAN_CASE",
+                details=f"Cancelled incomplete loan case {ref}.",
+            )
+        )
+        session.commit()
+        return {"deleted": ref, "status": "deleted"}

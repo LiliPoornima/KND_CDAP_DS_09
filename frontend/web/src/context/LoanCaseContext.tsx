@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
-import { apiGet, apiPost } from "../api/client";
+import { apiDelete, apiGet, apiPost } from "../api/client";
 import { useAuth } from "./AuthContext";
 
 export interface CreditRiskCaseSummary {
@@ -101,6 +101,7 @@ interface LoanCaseContextValue {
   recordFinancialInclusion: (summary: Omit<FinancialInclusionCaseSummary, "updatedAt">) => Promise<void>;
   recordFinancialWellbeing: (summary: Omit<FinancialWellbeingCaseSummary, "updatedAt">) => Promise<void>;
   saveOfficerDecision: (status: OfficerDecisionRecord["status"], notes: string) => Promise<void>;
+  cancelLoanCase: (ref?: string) => Promise<void>;
   resetLoanCase: () => void;
 }
 
@@ -186,7 +187,7 @@ export function LoanCaseProvider({ children }: { children: ReactNode }) {
       const listRes = await apiGet<{ cases: LoanCaseListItem[] }>("/api/banking/cases");
       setCasesList(listRes.cases || []);
 
-      const targetRef = refOverride || loanCase.applicantReference;
+      const targetRef = refOverride !== undefined ? refOverride : loanCase.applicantReference;
       if (targetRef) {
         try {
           const detail = await apiGet<{ case: any }>(
@@ -343,6 +344,29 @@ export function LoanCaseProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function cancelLoanCase(ref?: string) {
+    const targetRef = (ref || loanCase.applicantReference).trim();
+    if (dbStatus?.connected && targetRef) {
+      try {
+        await apiDelete(
+          `/api/banking/cases/${encodeURIComponent(targetRef)}`,
+          user?.officerId ? { "X-Officer-Id": user.officerId } : undefined
+        );
+      } catch {
+        // Proceed with clearing local state even if case was not yet persisted
+      }
+    }
+
+    if (!ref || targetRef === loanCase.applicantReference) {
+      setLoanCase(DEFAULT_STATE);
+      saveState(DEFAULT_STATE);
+    }
+
+    if (dbStatus?.connected) {
+      await refreshDatabaseState("");
+    }
+  }
+
   function resetLoanCase() {
     setLoanCase(DEFAULT_STATE);
     saveState(DEFAULT_STATE);
@@ -362,6 +386,7 @@ export function LoanCaseProvider({ children }: { children: ReactNode }) {
         recordFinancialInclusion,
         recordFinancialWellbeing,
         saveOfficerDecision,
+        cancelLoanCase,
         resetLoanCase,
       }}
     >
