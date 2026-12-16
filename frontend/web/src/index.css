@@ -12,6 +12,12 @@
     background: linear-gradient(180deg, #f0f7ff 0%, #f8fbff 45%, #eef6ff 100%);
     min-height: 100vh;
     color: #0f172a;
+    transition: background-color 250ms ease, color 250ms ease;
+  }
+
+  html.dark body {
+    background: linear-gradient(180deg, #050d1a 0%, #09172c 50%, #0b1c36 100%);
+    color: #e2e8f0;
   }
 }
 
@@ -28,6 +34,221 @@
 
 .bg-card-ice {
   background: linear-gradient(160deg, #ffffff 0%, #f0f7ff 65%, #e6f2ff 100%);
+}
+
+html.dark .bg-card-ice {
+  background: linear-gradient(160deg, #0d1d36 0%, #102544 65%, #132c52 100%) !important;
+  border-color: rgba(56, 189, 248, 0.22) !important;
+}
+
+html.dark .metric-card {
+  background: linear-gradient(145deg, #0b1f3a 0%, #102a50 100%) !important;
+  border-color: rgba(56, 189, 248, 0.24) !important;
+}
+
+html.dark .dark-popover {
+  background-color: #0d1c33 !important;
+  border-color: rgba(56, 189, 248, 0.25) !important;
+  color: #f1f5f9 !important;
+}
+
+.navbar-glass {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: #e0f2fe;
+}
+
+html.dark .navbar-glass {
+  background-color: rgba(7, 20, 38, 0.94) !important;
+  border-color: rgba(56, 189, 248, 0.2) !important;
+  color: #f1f5f9;
+}
+
+html.dark .navbar-glass .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+html.dark .navbar-glass .text-slate-600,
+html.dark .navbar-glass .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .navbar-glass .bg-white {
+  background-color: #0b1f3a !important;
+  border-color: rgba(56, 189, 248, 0.25) !important;
+  color: #e2e8f0 !important;
+}
+
+.wave-divider-fill {
+  fill: #f0f9ff;
+}
+
+html.dark .wave-divider-fill {
+  fill: #071326 !important;
+}
+
+.bg-band-sky-to-white {
+  background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 55%, rgba(239, 246, 255, 0.7) 100%);
+}
+
+html.dark .bg-band-sky-to-white {
+  background: linear-gradient(180deg, #071326 0%, #091830 55%, #0b1d38 100%) !important;
+}
+
+.bg-band-white-to-sky {
+  background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+}
+
+html.dark .bg-band-white-to-sky {
+  background: linear-gradient(180deg, #091830 0%, #071326 100%) !important;
+}
+
+.hero-float-card {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-color: rgba(224, 242, 254, 0.9);
+}
+
+html.dark .hero-float-card {
+  background-color: rgba(11, 29, 56, 0.94) !important;
+  border-color: rgba(56, 189, 248, 0.3) !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark .hero-float-card .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+html.dark .hero-float-card .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .hero-float-card .bg-sky-50,
+html.dark .hero-float-card .bg-sky-100,
+html.dark .hero-float-card .bg-blue-100 {
+  background-color: rgba(14, 165, 233, 0.18) !important;
+  color: #7dd3fc !important;
+}
+
+/* Global dark-mode polish for module forms, cards, and tables */
+html.dark .dashboard-shell {
+  background: linear-gradient(135deg, #050d1a 0%, #081529 50%, #0b1c36 100%) !important;
+}
+
+html.dark .dark-surface,
+html.dark main .bg-white:not(.keep-light),
+html.dark main .bg-white\/95:not(.keep-light) {
+  background-color: #0d1c33 !important;
+  color: #e2e8f0;
+}
+
+html.dark .dashboard-banner {
+  background: linear-gradient(90deg, #0b1f3a 0%, #102a50 55%, #123666 100%) !important;
+  border-color: rgba(56, 189, 248, 0.25) !important;
+}
+
+html.dark main .border-sky-100,
+html.dark main .border-sky-200,
+html.dark main .border-sky-200\/80 {
+  border-color: rgba(56, 189, 248, 0.2) !important;
+}
+
+html.dark main .text-slate-900 {
+  color: #f1f5f9 !important;
+}
+
+html.dark main .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+html.dark main .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark main .text-slate-600,
+html.dark main .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark main .text-blue-700,
+html.dark main .text-blue-800,
+html.dark main .text-blue-900 {
+  color: #7dd3fc !important;
+}
+
+html.dark main input:not([type="checkbox"]):not([type="range"]),
+html.dark main select,
+html.dark main textarea {
+  background-color: #091426 !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark main input::placeholder,
+html.dark main textarea::placeholder {
+  color: #64748b !important;
+}
+
+html.dark main .bg-sky-50,
+html.dark main .bg-sky-50\/30,
+html.dark main .bg-sky-50\/40,
+html.dark main .bg-sky-50\/50,
+html.dark main .bg-sky-50\/60,
+html.dark main .bg-sky-50\/70,
+html.dark main .bg-sky-50\/80,
+html.dark main .bg-sky-50\/90,
+html.dark main .bg-sky-100,
+html.dark main .bg-sky-100\/80,
+html.dark main .bg-slate-50,
+html.dark main .bg-slate-100,
+html.dark main .bg-blue-50,
+html.dark main .bg-blue-100 {
+  background-color: rgba(14, 165, 233, 0.14) !important;
+}
+
+html.dark main .from-white,
+html.dark main .from-sky-50 {
+  --tw-gradient-from: #0d1d36 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: #102a4e var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+html.dark main .to-sky-50,
+html.dark main .to-sky-50\/70,
+html.dark main .to-blue-50,
+html.dark main .to-blue-50\/70 {
+  --tw-gradient-to: #132c52 var(--tw-gradient-to-position) !important;
+}
+
+html.dark main .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.2) !important;
+  color: #6ee7b7 !important;
+}
+
+html.dark main .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.2) !important;
+  color: #fda4af !important;
+}
+
+html.dark main .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #fde68a !important;
+}
+
+html.dark main .bg-amber-50 code {
+  background-color: rgba(245, 158, 11, 0.22) !important;
+  color: #fef3c7 !important;
+}
+
+html.dark main .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+  color: #a7f3d0 !important;
+}
+
+html.dark main .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.14) !important;
+  border-color: rgba(244, 63, 94, 0.35) !important;
+  color: #fecdd3 !important;
 }
 
 .bg-grid-pattern {

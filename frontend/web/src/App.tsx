@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { LoanCaseProvider } from "./context/LoanCaseContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import Navbar from "./components/Navbar";
 import DashboardLayout from "./components/DashboardLayout";
 import HomePage from "./pages/HomePage";
@@ -33,8 +34,9 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <LoanCaseProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <LoanCaseProvider>
         <BrowserRouter>
         <Routes>
           <Route
@@ -97,5 +99,6 @@ export default function App() {
       </BrowserRouter>
       </LoanCaseProvider>
     </AuthProvider>
+    </ThemeProvider>
   );
 }
