@@ -21,6 +21,8 @@ PROJECT_ROOT = FRONTEND_DIR.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from frontend.api.db import init_db
+from frontend.api.routes_banking import router as banking_router
 from frontend.api.routes_credit_risk import router as credit_risk_router
 from frontend.api.routes_financial_capability import router as financial_capability_router
 from frontend.api.routes_financial_inclusion import router as financial_inclusion_router
@@ -39,9 +41,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(banking_router)
 app.include_router(credit_risk_router)
 app.include_router(financial_inclusion_router)
 app.include_router(financial_capability_router)
+
+
+@app.on_event("startup")
+def _startup_db() -> None:
+    init_db()
 
 ASSETS_DIR = FRONTEND_DIR / "assets"
 if ASSETS_DIR.is_dir():
