@@ -6,13 +6,24 @@
   html {
     scroll-behavior: smooth;
     font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-variant-numeric: tabular-nums;
     background: linear-gradient(180deg, #f0f7ff 0%, #f8fbff 45%, #eef6ff 100%);
     min-height: 100vh;
     color: #0f172a;
     transition: background-color 250ms ease, color 250ms ease;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+    word-spacing: normal;
   }
 
   html.dark body {
@@ -52,6 +63,72 @@ html.dark .dark-popover {
   color: #f1f5f9 !important;
 }
 
+html.dark .dark-popover .border-sky-100,
+html.dark .dark-popover .border-sky-200 {
+  border-color: rgba(56, 189, 248, 0.22) !important;
+}
+
+html.dark .dark-popover .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+html.dark .dark-popover .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+html.dark .dark-popover .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .dark-popover .text-slate-600,
+html.dark .dark-popover .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .dark-popover .text-blue-600,
+html.dark .dark-popover .text-blue-700,
+html.dark .dark-popover .text-blue-800 {
+  color: #7dd3fc !important;
+}
+
+html.dark .dark-popover .bg-sky-50,
+html.dark .dark-popover .bg-sky-50\/40,
+html.dark .dark-popover .bg-slate-50,
+html.dark .dark-popover .bg-slate-50\/70 {
+  background-color: #091426 !important;
+  border-color: rgba(56, 189, 248, 0.25) !important;
+}
+
+html.dark .dark-popover .bg-white {
+  background-color: #102a50 !important;
+  color: #7dd3fc !important;
+}
+
+html.dark .dark-popover .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.14) !important;
+  border-color: rgba(244, 63, 94, 0.35) !important;
+  color: #fecdd3 !important;
+}
+
+html.dark .dark-popover input:not([type="checkbox"]):not([type="range"]),
+html.dark .dark-popover select,
+html.dark .dark-popover textarea {
+  background-color: #091426 !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  color: #f8fafc !important;
+}
+
+html.dark .dark-popover input::placeholder,
+html.dark .dark-popover textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+html.dark .dark-popover select option,
+html.dark main select option {
+  background-color: #091426;
+  color: #f8fafc;
+}
+
 .navbar-glass {
   background-color: rgba(255, 255, 255, 0.95);
   border-color: #e0f2fe;
@@ -76,6 +153,28 @@ html.dark .navbar-glass .bg-white {
   background-color: #0b1f3a !important;
   border-color: rgba(56, 189, 248, 0.25) !important;
   color: #e2e8f0 !important;
+}
+
+html.dark .navbar-glass .text-blue-700,
+html.dark .navbar-glass .text-blue-800 {
+  color: #7dd3fc !important;
+}
+
+html.dark .navbar-glass .bg-sky-100 {
+  background-color: rgba(14, 165, 233, 0.2) !important;
+  color: #bae6fd !important;
+}
+
+html.dark .navbar-glass .bg-sky-50,
+html.dark .navbar-glass .bg-sky-50\/70 {
+  background-color: #102a50 !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  color: #bae6fd !important;
+}
+
+html.dark .navbar-glass .hover\:bg-sky-100:hover,
+html.dark .navbar-glass .hover\:bg-sky-50:hover {
+  background-color: #153869 !important;
 }
 
 .wave-divider-fill {
