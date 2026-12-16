@@ -30,6 +30,12 @@
     background: linear-gradient(180deg, #050d1a 0%, #09172c 50%, #0b1c36 100%);
     color: #e2e8f0;
   }
+
+  /* Hide browser-native Edge/IE password reveal so only the custom toggle shows */
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+    display: none;
+  }
 }
 
 .bg-hero-blue {
