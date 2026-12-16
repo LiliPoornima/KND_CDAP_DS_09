@@ -1,4 +1,6 @@
-import { createContext, ReactNode, useContext, useState } from "react";
+import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import { apiGet, apiPost } from "../api/client";
+import { useAuth } from "./AuthContext";
 
 export interface CreditRiskCaseSummary {
   probability: number;
@@ -36,24 +38,69 @@ export interface OfficerDecisionRecord {
   updatedAt: string;
 }
 
+export interface AuditLogEntry {
+  log_id: number;
+  officer_id: string | null;
+  action: string;
+  details: string;
+  created_at: string;
+}
+
+export interface DecisionHistoryEntry {
+  decision_id: number;
+  officer_id: string | null;
+  decision: string;
+  notes: string;
+  decided_at: string;
+}
+
+export interface LoanCaseListItem {
+  case_id: number;
+  applicant_reference: string;
+  applicant_name: string | null;
+  requested_amount: number | null;
+  annual_income: number | null;
+  status: string;
+  assigned_officer_id: string | null;
+  updated_at: string;
+  assessments: Record<string, any>;
+  latest_decision: any;
+}
+
+export interface DbStatus {
+  connected: boolean;
+  error: string | null;
+  database_url_masked: string;
+  counts: {
+    officers: number;
+    loan_cases: number;
+    assessments: number;
+    decisions: number;
+  };
+}
+
 export interface LoanCaseState {
   applicantReference: string;
   creditRisk: CreditRiskCaseSummary | null;
   financialInclusion: FinancialInclusionCaseSummary | null;
   financialWellbeing: FinancialWellbeingCaseSummary | null;
   officerDecision: OfficerDecisionRecord | null;
+  decisionHistory: DecisionHistoryEntry[];
+  auditLogs: AuditLogEntry[];
 }
 
 interface LoanCaseContextValue {
   loanCase: LoanCaseState;
-  setApplicantReference: (ref: string) => void;
-  recordCreditRisk: (summary: Omit<CreditRiskCaseSummary, "updatedAt">, ref?: string) => void;
-  recordFinancialInclusion: (summary: Omit<FinancialInclusionCaseSummary, "updatedAt">) => void;
-  recordFinancialWellbeing: (summary: Omit<FinancialWellbeingCaseSummary, "updatedAt">) => void;
-  saveOfficerDecision: (
-    status: OfficerDecisionRecord["status"],
-    notes: string
-  ) => void;
+  dbStatus: DbStatus | null;
+  casesList: LoanCaseListItem[];
+  refreshDatabaseState: (refOverride?: string) => Promise<void>;
+  setApplicantReference: (ref: string) => Promise<void>;
+  createNewCase: (ref: string, applicantName?: string) => Promise<void>;
+  selectCase: (ref: string) => Promise<void>;
+  recordCreditRisk: (summary: Omit<CreditRiskCaseSummary, "updatedAt">, ref?: string) => Promise<void>;
+  recordFinancialInclusion: (summary: Omit<FinancialInclusionCaseSummary, "updatedAt">) => Promise<void>;
+  recordFinancialWellbeing: (summary: Omit<FinancialWellbeingCaseSummary, "updatedAt">) => Promise<void>;
+  saveOfficerDecision: (status: OfficerDecisionRecord["status"], notes: string) => Promise<void>;
   resetLoanCase: () => void;
 }
 
@@ -65,6 +112,8 @@ const DEFAULT_STATE: LoanCaseState = {
   financialInclusion: null,
   financialWellbeing: null,
   officerDecision: null,
+  decisionHistory: [],
+  auditLogs: [],
 };
 
 const LoanCaseContext = createContext<LoanCaseContextValue | null>(null);
@@ -77,7 +126,40 @@ function saveState(next: LoanCaseState) {
   }
 }
 
+function hydrateFromBackendCase(c: any): LoanCaseState {
+  const assessments = c.assessments || {};
+  const cr = assessments.CR_01?.payload || null;
+  const fi = assessments.FI_02?.payload || null;
+  const fc = assessments.FC_04?.payload || null;
+  const lastDec = c.latest_decision;
+
+  return {
+    applicantReference: c.applicant_reference,
+    creditRisk: cr
+      ? { ...cr, updatedAt: new Date(assessments.CR_01.created_at).toLocaleTimeString() }
+      : null,
+    financialInclusion: fi
+      ? { ...fi, updatedAt: new Date(assessments.FI_02.created_at).toLocaleTimeString() }
+      : null,
+    financialWellbeing: fc
+      ? { ...fc, updatedAt: new Date(assessments.FC_04.created_at).toLocaleTimeString() }
+      : null,
+    officerDecision: lastDec
+      ? {
+          status: lastDec.decision,
+          notes: lastDec.notes,
+          updatedAt: new Date(lastDec.decided_at).toLocaleTimeString(),
+        }
+      : null,
+    decisionHistory: c.decision_history || [],
+    auditLogs: c.audit_logs || [],
+  };
+}
+
 export function LoanCaseProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  const [dbStatus, setDbStatus] = useState<DbStatus | null>(null);
+  const [casesList, setCasesList] = useState<LoanCaseListItem[]>([]);
   const [loanCase, setLoanCase] = useState<LoanCaseState>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -87,7 +169,7 @@ export function LoanCaseProvider({ children }: { children: ReactNode }) {
     }
   });
 
-  function update(updater: (prev: LoanCaseState) => LoanCaseState) {
+  function updateLocal(updater: (prev: LoanCaseState) => LoanCaseState) {
     setLoanCase((prev) => {
       const next = updater(prev);
       saveState(next);
@@ -95,40 +177,170 @@ export function LoanCaseProvider({ children }: { children: ReactNode }) {
     });
   }
 
-  function setApplicantReference(ref: string) {
-    update((prev) => ({
-      ...prev,
-      applicantReference: ref.trim() || "APP-2026-0418",
-    }));
+  const refreshDatabaseState = useCallback(async (refOverride?: string) => {
+    try {
+      const status = await apiGet<DbStatus>("/api/banking/status");
+      setDbStatus(status);
+      if (!status.connected) return;
+
+      const listRes = await apiGet<{ cases: LoanCaseListItem[] }>("/api/banking/cases");
+      setCasesList(listRes.cases || []);
+
+      const targetRef = refOverride || loanCase.applicantReference;
+      if (targetRef) {
+        try {
+          const detail = await apiGet<{ case: any }>(
+            `/api/banking/cases/${encodeURIComponent(targetRef)}`
+          );
+          const hydrated = hydrateFromBackendCase(detail.case);
+          setLoanCase(hydrated);
+          saveState(hydrated);
+        } catch {
+          // Case may not exist in DB yet until first save
+        }
+      }
+    } catch {
+      // ignore offline DB probe failure
+    }
+  }, [loanCase.applicantReference]);
+
+  useEffect(() => {
+    refreshDatabaseState();
+  }, []);
+
+  async function selectCase(ref: string) {
+    const cleanRef = ref.trim() || "APP-2026-0418";
+    if (dbStatus?.connected) {
+      try {
+        const detail = await apiGet<{ case: any }>(
+          `/api/banking/cases/${encodeURIComponent(cleanRef)}`
+        );
+        const hydrated = hydrateFromBackendCase(detail.case);
+        setLoanCase(hydrated);
+        saveState(hydrated);
+        return;
+      } catch {
+        // create if missing
+      }
+    }
+    updateLocal((prev) => ({ ...prev, applicantReference: cleanRef }));
   }
 
-  function recordCreditRisk(summary: Omit<CreditRiskCaseSummary, "updatedAt">, ref?: string) {
-    update((prev) => ({
+  async function createNewCase(ref: string, applicantName?: string) {
+    const cleanRef = ref.trim() || `APP-${Date.now()}`;
+    if (dbStatus?.connected) {
+      try {
+        await apiPost("/api/banking/cases", {
+          applicant_reference: cleanRef,
+          applicant_name: applicantName || null,
+          officer_id: user?.officerId || null,
+        });
+        await refreshDatabaseState(cleanRef);
+        return;
+      } catch {
+        // fallback to local
+      }
+    }
+    const fresh = { ...DEFAULT_STATE, applicantReference: cleanRef };
+    setLoanCase(fresh);
+    saveState(fresh);
+  }
+
+  async function setApplicantReference(ref: string) {
+    await createNewCase(ref);
+  }
+
+  async function recordCreditRisk(summary: Omit<CreditRiskCaseSummary, "updatedAt">, ref?: string) {
+    const targetRef = (ref && ref.trim()) || loanCase.applicantReference;
+    updateLocal((prev) => ({
       ...prev,
-      applicantReference: ref && ref.trim() ? ref.trim() : prev.applicantReference,
+      applicantReference: targetRef,
       creditRisk: { ...summary, updatedAt: new Date().toLocaleTimeString() },
     }));
+
+    if (dbStatus?.connected) {
+      try {
+        await apiPost(`/api/banking/cases/${encodeURIComponent(targetRef)}/assessments`, {
+          component_code: "CR_01",
+          summary_label: `${summary.recommendation} (${summary.riskCategory})`,
+          score_numeric: summary.probability,
+          payload_json: summary,
+          officer_id: user?.officerId || null,
+          requested_amount: summary.requestedCredit,
+          annual_income: summary.income,
+        });
+        await refreshDatabaseState(targetRef);
+      } catch {
+        // keep local state if DB unreachable
+      }
+    }
   }
 
-  function recordFinancialInclusion(summary: Omit<FinancialInclusionCaseSummary, "updatedAt">) {
-    update((prev) => ({
+  async function recordFinancialInclusion(summary: Omit<FinancialInclusionCaseSummary, "updatedAt">) {
+    const targetRef = loanCase.applicantReference;
+    updateLocal((prev) => ({
       ...prev,
       financialInclusion: { ...summary, updatedAt: new Date().toLocaleTimeString() },
     }));
+
+    if (dbStatus?.connected) {
+      try {
+        await apiPost(`/api/banking/cases/${encodeURIComponent(targetRef)}/assessments`, {
+          component_code: "FI_02",
+          summary_label: summary.profileName,
+          score_numeric: typeof summary.clusterId === "number" ? summary.clusterId : null,
+          payload_json: summary,
+          officer_id: user?.officerId || null,
+        });
+        await refreshDatabaseState(targetRef);
+      } catch {
+        // keep local state
+      }
+    }
   }
 
-  function recordFinancialWellbeing(summary: Omit<FinancialWellbeingCaseSummary, "updatedAt">) {
-    update((prev) => ({
+  async function recordFinancialWellbeing(summary: Omit<FinancialWellbeingCaseSummary, "updatedAt">) {
+    const targetRef = loanCase.applicantReference;
+    updateLocal((prev) => ({
       ...prev,
       financialWellbeing: { ...summary, updatedAt: new Date().toLocaleTimeString() },
     }));
+
+    if (dbStatus?.connected) {
+      try {
+        await apiPost(`/api/banking/cases/${encodeURIComponent(targetRef)}/assessments`, {
+          component_code: "FC_04",
+          summary_label: summary.predictedClass,
+          score_numeric: summary.confidence,
+          payload_json: summary,
+          officer_id: user?.officerId || null,
+        });
+        await refreshDatabaseState(targetRef);
+      } catch {
+        // keep local state
+      }
+    }
   }
 
-  function saveOfficerDecision(status: OfficerDecisionRecord["status"], notes: string) {
-    update((prev) => ({
+  async function saveOfficerDecision(status: OfficerDecisionRecord["status"], notes: string) {
+    const targetRef = loanCase.applicantReference;
+    updateLocal((prev) => ({
       ...prev,
       officerDecision: { status, notes, updatedAt: new Date().toLocaleTimeString() },
     }));
+
+    if (dbStatus?.connected) {
+      try {
+        await apiPost(`/api/banking/cases/${encodeURIComponent(targetRef)}/decision`, {
+          decision: status,
+          notes,
+          officer_id: user?.officerId || null,
+        });
+        await refreshDatabaseState(targetRef);
+      } catch {
+        // keep local state
+      }
+    }
   }
 
   function resetLoanCase() {
@@ -140,7 +352,12 @@ export function LoanCaseProvider({ children }: { children: ReactNode }) {
     <LoanCaseContext.Provider
       value={{
         loanCase,
+        dbStatus,
+        casesList,
+        refreshDatabaseState,
         setApplicantReference,
+        createNewCase,
+        selectCase,
         recordCreditRisk,
         recordFinancialInclusion,
         recordFinancialWellbeing,
