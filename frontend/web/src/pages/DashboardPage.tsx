@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { OfficerDecisionRecord, useLoanCase } from "../context/LoanCaseContext";
+import { apiPost } from "../api/client";
 import MetricCard from "../components/MetricCard";
 import Reveal from "../components/Reveal";
 
@@ -129,6 +130,36 @@ export default function DashboardPage() {
   const [decisionNotes, setDecisionNotes] = useState(loanCase.officerDecision?.notes || "");
   const [savedNotice, setSavedNotice] = useState(false);
 
+  // PostgreSQL quick-connect form state
+  const [pgHost, setPgHost] = useState("127.0.0.1");
+  const [pgPort, setPgPort] = useState("5433");
+  const [pgDb, setPgDb] = useState("finsight_banking");
+  const [pgUser, setPgUser] = useState("postgres");
+  const [pgPassword, setPgPassword] = useState("");
+  const [pgError, setPgError] = useState<string | null>(null);
+  const [pgConnecting, setPgConnecting] = useState(false);
+
+  async function handleConnectPostgres(e: React.FormEvent) {
+    e.preventDefault();
+    setPgError(null);
+    setPgConnecting(true);
+    try {
+      await apiPost("/api/banking/configure", {
+        host: pgHost,
+        port: Number(pgPort),
+        database: pgDb,
+        username: pgUser,
+        password: pgPassword,
+      });
+      setPgPassword("");
+      await refreshDatabaseState();
+    } catch (err: any) {
+      setPgError(err.message || "Could not connect to PostgreSQL.");
+    } finally {
+      setPgConnecting(false);
+    }
+  }
+
   useEffect(() => {
     setRefInput(loanCase.applicantReference);
     setDecisionStatus(loanCase.officerDecision?.status || "Pending");
@@ -170,17 +201,13 @@ export default function DashboardPage() {
       {/* Greeting Banner */}
       <div className="dashboard-banner relative overflow-hidden rounded-3xl border border-sky-200/80 bg-gradient-to-r from-white via-sky-50 to-blue-100/75 px-6 py-7 shadow-sm sm:px-8">
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-3xl space-y-2">
-            <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-100/80 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-800">
-              <Landmark className="h-3.5 w-3.5 text-blue-600" />
-              Loan Approval Decision-Support Desk
-            </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          <div className="max-w-3xl space-y-1.5">
+            <p className="text-sm font-medium text-slate-500">
+              Take control of your loan portfolio with real-time decision insights
+            </p>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
               {timeGreeting}, {officerName} <span aria-hidden="true">👋</span>
             </h1>
-            <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
-              Here&apos;s what&apos;s happening with your loan approval workspace today.
-            </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link
@@ -230,26 +257,85 @@ export default function DashboardPage() {
         />
       </div>
 
-      {/* POSTGRESQL STATUS NOTICE IF OFFLINE */}
+      {/* POSTGRESQL QUICK-CONNECT PANEL IF OFFLINE */}
       {dbStatus && !dbStatus.connected && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-xs text-amber-900">
-          <div>
-            <strong>PostgreSQL Connection Pending:</strong> Create{" "}
-            <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">frontend/api/.env</code>{" "}
-            from <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">.env.example</code>{" "}
-            with your PostgreSQL 17 password and database{" "}
-            <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">finsight_banking</code>{" "}
-            ({dbStatus.error}).
+        <form
+          onSubmit={handleConnectPostgres}
+          className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-xs text-amber-900 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong>Connect Local PostgreSQL (`finsight_banking`):</strong> Enter your PostgreSQL
+              17 password below to save credentials to{" "}
+              <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">frontend/api/.env</code>{" "}
+              and auto-create all 5 banking tables.
+            </div>
+            <button
+              type="button"
+              onClick={() => refreshDatabaseState()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-bold text-amber-900 hover:bg-amber-100"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Retry Connection
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => refreshDatabaseState()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-bold text-amber-900 hover:bg-amber-100"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Retry Connection
-          </button>
-        </div>
+
+          {pgError && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-rose-800">
+              {pgError}
+            </div>
+          )}
+
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
+            <input
+              type="text"
+              required
+              value={pgHost}
+              onChange={(e) => setPgHost(e.target.value)}
+              placeholder="Host"
+              className="rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-900"
+            />
+            <input
+              type="number"
+              required
+              value={pgPort}
+              onChange={(e) => setPgPort(e.target.value)}
+              placeholder="Port"
+              className="rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-900"
+            />
+            <input
+              type="text"
+              required
+              value={pgDb}
+              onChange={(e) => setPgDb(e.target.value)}
+              placeholder="Database"
+              className="rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-900"
+            />
+            <input
+              type="text"
+              required
+              value={pgUser}
+              onChange={(e) => setPgUser(e.target.value)}
+              placeholder="Username"
+              className="rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-900"
+            />
+            <input
+              type="password"
+              required
+              value={pgPassword}
+              onChange={(e) => setPgPassword(e.target.value)}
+              placeholder="PostgreSQL password"
+              className="rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-900"
+            />
+            <button
+              type="submit"
+              disabled={pgConnecting}
+              className="rounded-xl bg-blue-700 px-4 py-2 font-bold text-white hover:bg-blue-800 disabled:opacity-60"
+            >
+              {pgConnecting ? "Connecting..." : "Connect PostgreSQL"}
+            </button>
+          </div>
+        </form>
       )}
 
       {/* UNIFIED LOAN APPROVAL CASE DOSSIER */}

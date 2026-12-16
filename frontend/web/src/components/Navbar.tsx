@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ArrowRight, Landmark, LogIn, Menu, Moon, ShieldCheck, Sun, X } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
+import { ArrowRight, Landmark, LogIn, Menu, Moon, ShieldCheck, Sun, UserCog, X } from "lucide-react";
+import { OfficerTitle, useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 
 const NAV_LINKS = [
@@ -13,27 +13,59 @@ const NAV_LINKS = [
 ];
 
 export default function Navbar() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, search } = useLocation();
   const navigate = useNavigate();
-  const { user, signIn, register } = useAuth();
+  const { user, isAdmin, signIn } = useAuth();
   const { isDark, toggleTheme } = useTheme();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
-  const [authTab, setAuthTab] = useState<"login" | "register">("login");
+  const [portalTab, setPortalTab] = useState<"officer" | "admin">("officer");
+  const [redirectNotice, setRedirectNotice] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    if (params.get("signin") === "1" && !user) {
+      setRedirectNotice(true);
+      setSignInOpen(true);
+    }
+  }, [search, user]);
 
   const [officerId, setOfficerId] = useState("BO-1042");
   const [officerEmail, setOfficerEmail] = useState("officer@finsightbank.com");
-  const [fullName, setFullName] = useState("Sohan Talukder");
-  const [branchCode, setBranchCode] = useState("HQ-001");
+  const [title, setTitle] = useState<OfficerTitle>("");
+  const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("finsight-officer");
   const [authError, setAuthError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  function switchPortalTab(next: "officer" | "admin") {
+    setPortalTab(next);
+    setAuthError(null);
+    if (next === "admin") {
+      setOfficerId("ADMIN-01");
+      setOfficerEmail("admin@finsightbank.com");
+      setPassword("finsight-admin");
+      setTitle("");
+      setFullName("");
+    } else {
+      setOfficerId("BO-1042");
+      setOfficerEmail("officer@finsightbank.com");
+      setPassword("finsight-officer");
+      setTitle("");
+      setFullName("");
+    }
+  }
+
   function handleNavClick(link: (typeof NAV_LINKS)[number]) {
     setMobileOpen(false);
     if (link.to === "/dashboard") {
-      navigate("/dashboard");
+      if (!user) {
+        setRedirectNotice(true);
+        setSignInOpen(true);
+        return;
+      }
+      navigate(isAdmin ? "/admin/users" : "/dashboard");
       return;
     }
     if (!link.hash) {
@@ -59,19 +91,14 @@ export default function Navbar() {
     setAuthError(null);
     setSubmitting(true);
     try {
-      if (authTab === "login") {
-        await signIn(officerId, officerEmail, password, fullName);
-      } else {
-        await register({
-          officer_id: officerId,
-          email: officerEmail,
-          full_name: fullName || officerId,
-          branch_code: branchCode,
-          password,
-        });
-      }
+      const signedIn = await signIn(officerId, officerEmail, password, portalTab, fullName, title);
       setSignInOpen(false);
-      navigate("/dashboard");
+      setRedirectNotice(false);
+      if (signedIn.role === "Admin") {
+        navigate("/admin/users");
+      } else {
+        navigate("/dashboard");
+      }
     } catch (err: any) {
       setAuthError(err.message || "Authentication failed.");
     } finally {
@@ -82,11 +109,13 @@ export default function Navbar() {
   function handleGetStarted() {
     setMobileOpen(false);
     if (user) {
-      navigate("/dashboard");
+      navigate(isAdmin ? "/admin/users" : "/dashboard");
     } else {
       setSignInOpen(true);
     }
   }
+
+  const destinationPath = isAdmin ? "/admin/users" : "/dashboard";
 
   return (
     <>
@@ -113,7 +142,7 @@ export default function Navbar() {
             {NAV_LINKS.map((link) => {
               const isActive =
                 link.to === "/dashboard"
-                  ? pathname === "/dashboard"
+                  ? pathname === "/dashboard" || pathname === "/admin/users"
                   : pathname === "/" &&
                     ((!link.hash && !hash) || (link.hash && hash === link.hash));
               return (
@@ -149,11 +178,15 @@ export default function Navbar() {
             </button>
             {user ? (
               <Link
-                to="/dashboard"
+                to={destinationPath}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-blue-800 whitespace-nowrap hover:bg-sky-100 dark:border-sky-400/25 dark:bg-navy-800 dark:text-sky-200"
               >
-                <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-                {user.fullName || `Officer ${user.officerId}`}
+                {isAdmin ? (
+                  <UserCog className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                ) : (
+                  <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+                )}
+                {user.fullName || user.officerId}
               </Link>
             ) : (
               <button
@@ -170,7 +203,7 @@ export default function Navbar() {
               onClick={handleGetStarted}
               className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-700 to-sky-500 px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shadow-md shadow-blue-600/20 transition hover:from-blue-800 hover:to-sky-600"
             >
-              {user ? "Open Dashboard" : "Get Started"}
+              {user ? (isAdmin ? "User Management" : "Open Dashboard") : "Get Started"}
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -202,11 +235,11 @@ export default function Navbar() {
             <div className="flex gap-2 pt-2 border-t border-sky-100">
               {user ? (
                 <Link
-                  to="/dashboard"
+                  to={destinationPath}
                   onClick={() => setMobileOpen(false)}
                   className="flex-1 text-center rounded-xl bg-gradient-to-r from-blue-700 to-sky-500 px-3 py-2 text-xs font-semibold text-white"
                 >
-                  Open Dashboard
+                  {isAdmin ? "User Management" : "Open Dashboard"}
                 </Link>
               ) : (
                 <>
@@ -234,52 +267,64 @@ export default function Navbar() {
         )}
       </header>
 
-      {/* Bank Officer Sign-In / Registration Modal */}
+      {/* Bank Officer & Admin Sign-In Modal (No Public Self-Registration) */}
       {signInOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
           <div className="dark-popover w-full max-w-md rounded-3xl border border-sky-100 bg-white p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-sky-100 pb-3">
+            <div className="flex items-center justify-between border-b border-sky-100 pb-3 dark:border-sky-400/20">
               <div className="flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-700 to-sky-400 text-white">
                   <Landmark className="h-4 w-4" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900">Bank Officer Portal</h3>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  FinSight Banking Sign In
+                </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSignInOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-navy-800 dark:hover:text-slate-200"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-sky-50 p-1">
+            <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-sky-50 p-1 dark:bg-navy-800">
               <button
                 type="button"
-                onClick={() => {
-                  setAuthTab("login");
-                  setAuthError(null);
-                }}
+                onClick={() => switchPortalTab("officer")}
                 className={`rounded-lg py-1.5 text-xs font-bold transition ${
-                  authTab === "login" ? "bg-white text-blue-700 shadow-sm" : "text-slate-500"
+                  portalTab === "officer"
+                    ? "bg-white text-blue-700 shadow-sm dark:bg-navy-900 dark:text-sky-300"
+                    : "text-slate-500 dark:text-slate-400"
                 }`}
               >
-                Sign In
+                Bank Officer Login
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setAuthTab("register");
-                  setAuthError(null);
-                }}
+                onClick={() => switchPortalTab("admin")}
                 className={`rounded-lg py-1.5 text-xs font-bold transition ${
-                  authTab === "register" ? "bg-white text-blue-700 shadow-sm" : "text-slate-500"
+                  portalTab === "admin"
+                    ? "bg-white text-blue-700 shadow-sm dark:bg-navy-900 dark:text-sky-300"
+                    : "text-slate-500 dark:text-slate-400"
                 }`}
               >
-                Register Officer
+                Admin Login
               </button>
             </div>
+
+            <p className="mt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
+              {portalTab === "admin"
+                ? "Sign in as System Administrator to create and manage Bank Officer accounts."
+                : "Bank Officer accounts are provisioned by your System Administrator."}
+            </p>
+
+            {redirectNotice && (
+              <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-blue-800 dark:border-sky-400/25 dark:bg-sky-950/60 dark:text-sky-200">
+                Please sign in to access the dashboard and loan assessment tools.
+              </div>
+            )}
 
             {authError && (
               <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
@@ -287,52 +332,49 @@ export default function Navbar() {
               </div>
             )}
 
-            <form onSubmit={handleAuthSubmit} className="mt-4 space-y-3.5">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Officer ID
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={officerId}
-                    onChange={(e) => setOfficerId(e.target.value)}
-                    className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                  />
-                </div>
-                {authTab === "register" && (
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Branch Code
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={branchCode}
-                      onChange={(e) => setBranchCode(e.target.value)}
-                      className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                    />
-                  </div>
-                )}
-              </div>
-
+            <form onSubmit={handleAuthSubmit} className="mt-3.5 space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Officer Full Name
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  {portalTab === "admin" ? "Admin ID" : "Officer ID"}
                 </label>
                 <input
                   type="text"
                   required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Nimali Perera"
-                  className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  value={officerId}
+                  onChange={(e) => setOfficerId(e.target.value)}
+                  className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-sky-400/25 dark:bg-navy-800 dark:text-white"
                 />
               </div>
 
+              {portalTab === "officer" && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Title &amp; Display Name (optional)
+                  </label>
+                  <div className="flex gap-2">
+                    <select
+                      aria-label="Title"
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value as OfficerTitle)}
+                      className="w-24 shrink-0 rounded-xl border border-sky-200 bg-sky-50/40 px-2.5 py-2 text-sm font-semibold text-slate-700 focus:border-blue-500 focus:outline-none dark:border-sky-400/25 dark:bg-navy-800 dark:text-white"
+                    >
+                      <option value="">Title</option>
+                      <option value="Mr.">Mr.</option>
+                      <option value="Ms.">Ms.</option>
+                    </select>
+                    <input
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="e.g. John (or leave blank)"
+                      className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-sky-400/25 dark:bg-navy-800 dark:text-white"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Bank Email
                 </label>
                 <input
@@ -340,12 +382,12 @@ export default function Navbar() {
                   required
                   value={officerEmail}
                   onChange={(e) => setOfficerEmail(e.target.value)}
-                  className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-sky-400/25 dark:bg-navy-800 dark:text-white"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   Password
                 </label>
                 <input
@@ -353,7 +395,7 @@ export default function Navbar() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="w-full rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-sky-400/25 dark:bg-navy-800 dark:text-white"
                 />
               </div>
 
@@ -363,10 +405,10 @@ export default function Navbar() {
                 className="w-full rounded-xl bg-gradient-to-r from-blue-700 to-sky-500 py-2.5 text-sm font-bold text-white shadow-md hover:from-blue-800 hover:to-sky-600 disabled:opacity-60"
               >
                 {submitting
-                  ? "Authenticating..."
-                  : authTab === "login"
-                  ? "Sign In to Officer Dashboard"
-                  : "Create Officer Account"}
+                  ? "Signing in..."
+                  : portalTab === "admin"
+                  ? "Sign In to User Management"
+                  : "Sign In to Officer Dashboard"}
               </button>
             </form>
           </div>

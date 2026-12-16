@@ -1,29 +1,111 @@
 import { createContext, ReactNode, useContext, useState } from "react";
 import { apiPost } from "../api/client";
 
+export type OfficerTitle = "" | "Mr." | "Ms.";
+
+export function stripHonorificTitle(name: string): string {
+  return name.trim().replace(/^(mr|ms|mrs|dr)(?:\.\s*|\s+)/i, "").trim();
+}
+
+export function formatNameWithTitle(title: string | undefined, name: string): string {
+  const cleanName = name.trim();
+  if (!cleanName) return "";
+  const cleanTitle = (title || "").trim();
+  if (!cleanTitle) return cleanName;
+  const base = stripHonorificTitle(cleanName);
+  return base ? `${cleanTitle} ${base}` : cleanTitle;
+}
+
+function resolveSignedInName(
+  title: OfficerTitle | undefined,
+  customName: string | undefined,
+  assignedName: string
+): string {
+  const preferred = customName?.trim() || assignedName;
+  return title ? formatNameWithTitle(title, preferred) : preferred;
+}
+
 export interface OfficerUser {
   officerId: string;
   email: string;
   fullName?: string;
   branchCode?: string;
-  role?: string;
+  role: string;
   authMode?: "postgres" | "local";
+}
+
+export interface LocalAccountRecord {
+  officer_id: string;
+  email: string;
+  full_name: string;
+  branch_code: string;
+  role: string;
+  password: string;
+  is_active: boolean;
+  created_at: string;
 }
 
 interface AuthContextValue {
   user: OfficerUser | null;
-  signIn: (officerId: string, email: string, password: string, fullName?: string) => Promise<void>;
-  register: (payload: {
-    officer_id: string;
-    email: string;
-    full_name: string;
-    branch_code: string;
-    password: string;
-  }) => Promise<void>;
+  isAdmin: boolean;
+  signIn: (
+    officerId: string,
+    email: string,
+    password: string,
+    portal: "officer" | "admin",
+    fullName?: string,
+    title?: OfficerTitle
+  ) => Promise<OfficerUser>;
   signOut: () => void;
 }
 
 const STORAGE_KEY = "finsight_officer_session";
+export const LOCAL_ACCOUNTS_KEY = "finsight_local_accounts";
+
+const DEFAULT_LOCAL_ACCOUNTS: LocalAccountRecord[] = [
+  {
+    officer_id: "ADMIN-01",
+    email: "admin@finsightbank.com",
+    full_name: "System Administrator",
+    branch_code: "HQ-000",
+    role: "Admin",
+    password: "finsight-admin",
+    is_active: true,
+    created_at: new Date().toISOString(),
+  },
+  {
+    officer_id: "BO-1042",
+    email: "officer@finsightbank.com",
+    full_name: "Senior Credit Officer",
+    branch_code: "HQ-001",
+    role: "Credit Decision Officer",
+    password: "finsight-officer",
+    is_active: true,
+    created_at: new Date().toISOString(),
+  },
+];
+
+export function getLocalAccounts(): LocalAccountRecord[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_ACCOUNTS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  saveLocalAccounts(DEFAULT_LOCAL_ACCOUNTS);
+  return DEFAULT_LOCAL_ACCOUNTS;
+}
+
+export function saveLocalAccounts(accounts: LocalAccountRecord[]): void {
+  try {
+    localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
+  } catch {
+    // ignore
+  }
+}
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -50,56 +132,68 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function signIn(officerId: string, email: string, password: string, fullName?: string) {
+  async function signIn(
+    officerId: string,
+    email: string,
+    password: string,
+    portal: "officer" | "admin",
+    fullName?: string,
+    title?: OfficerTitle
+  ): Promise<OfficerUser> {
     const cleanName = fullName?.trim();
     try {
       const res = await apiPost<{ officer: any }>("/api/banking/auth/login", {
         officer_id: officerId,
         email,
         password,
+        portal,
       });
-      persist({
+      const signedIn: OfficerUser = {
         officerId: res.officer.officer_id,
         email: res.officer.email,
-        fullName: cleanName || res.officer.full_name,
+        fullName: resolveSignedInName(title, cleanName, res.officer.full_name),
         branchCode: res.officer.branch_code,
         role: res.officer.role,
         authMode: "postgres",
-      });
+      };
+      persist(signedIn);
+      return signedIn;
     } catch (err: any) {
       const msg = String(err?.message || "");
-      // If PostgreSQL is offline/unconfigured (503), allow local session fallback
+      // When PostgreSQL is offline/unconfigured (503), validate against local role-based accounts
       if (msg.includes("PostgreSQL unavailable") || msg.includes("503")) {
-        persist({
-          officerId: officerId.trim() || "BO-1042",
-          email: email.trim(),
-          fullName: cleanName || officerId.trim() || "Bank Officer",
-          branchCode: "HQ-001",
-          role: "Credit Decision Officer",
+        const accounts = getLocalAccounts();
+        const match = accounts.find(
+          (a) =>
+            a.officer_id.toLowerCase() === officerId.trim().toLowerCase() &&
+            a.email.toLowerCase() === email.trim().toLowerCase()
+        );
+        if (!match || match.password !== password) {
+          throw new Error("Invalid ID, email, or password.");
+        }
+        if (!match.is_active) {
+          throw new Error("Account is disabled by administrator.");
+        }
+        if (portal === "admin" && match.role !== "Admin") {
+          throw new Error("Admin privileges required for Admin portal.");
+        }
+        if (portal === "officer" && match.role === "Admin") {
+          throw new Error("This is an Admin account. Please sign in via the Admin Login tab.");
+        }
+
+        const signedIn: OfficerUser = {
+          officerId: match.officer_id,
+          email: match.email,
+          fullName: resolveSignedInName(title, cleanName, match.full_name),
+          branchCode: match.branch_code,
+          role: match.role,
           authMode: "local",
-        });
-        return;
+        };
+        persist(signedIn);
+        return signedIn;
       }
       throw err;
     }
-  }
-
-  async function register(payload: {
-    officer_id: string;
-    email: string;
-    full_name: string;
-    branch_code: string;
-    password: string;
-  }) {
-    const res = await apiPost<{ officer: any }>("/api/banking/auth/register", payload);
-    persist({
-      officerId: res.officer.officer_id,
-      email: res.officer.email,
-      fullName: res.officer.full_name,
-      branchCode: res.officer.branch_code,
-      role: res.officer.role,
-      authMode: "postgres",
-    });
   }
 
   function signOut() {
@@ -107,7 +201,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, signIn, register, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAdmin: user?.role === "Admin",
+        signIn,
+        signOut,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

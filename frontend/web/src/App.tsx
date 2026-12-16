@@ -1,5 +1,5 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { AuthProvider } from "./context/AuthContext";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { LoanCaseProvider } from "./context/LoanCaseContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import Navbar from "./components/Navbar";
@@ -11,6 +11,8 @@ import CreditRiskPage from "./pages/CreditRiskPage";
 import FinancialInclusionPage from "./pages/FinancialInclusionPage";
 import FinancialWellbeingPage from "./pages/FinancialWellbeingPage";
 import MarketRiskPage from "./pages/MarketRiskPage";
+import AdminUsersPage from "./pages/AdminUsersPage";
+import AdminNotificationsPage from "./pages/AdminNotificationsPage";
 
 function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -32,73 +34,97 @@ function PublicLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
+function RequireAuth({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  if (!user) {
+    return <Navigate to="/?signin=1" replace />;
+  }
+  return <DashboardLayout>{children}</DashboardLayout>;
+}
+
 export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
         <LoanCaseProvider>
-        <BrowserRouter>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <PublicLayout>
-                <HomePage />
-              </PublicLayout>
-            }
-          />
-          <Route
-            path="/dashboard"
-            element={
-              <DashboardLayout>
-                <DashboardPage />
-              </DashboardLayout>
-            }
-          />
-          <Route
-            path="/applicant-assessment"
-            element={
-              <DashboardLayout>
-                <ApplicantCreditPage />
-              </DashboardLayout>
-            }
-          />
-          <Route
-            path="/credit-risk"
-            element={
-              <DashboardLayout>
-                <CreditRiskPage />
-              </DashboardLayout>
-            }
-          />
-          <Route
-            path="/financial-inclusion"
-            element={
-              <DashboardLayout>
-                <FinancialInclusionPage />
-              </DashboardLayout>
-            }
-          />
-          <Route
-            path="/financial-wellbeing"
-            element={
-              <DashboardLayout>
-                <FinancialWellbeingPage />
-              </DashboardLayout>
-            }
-          />
-          <Route
-            path="/market-risk"
-            element={
-              <DashboardLayout>
-                <MarketRiskPage />
-              </DashboardLayout>
-            }
-          />
-        </Routes>
-      </BrowserRouter>
-      </LoanCaseProvider>
-    </AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <PublicLayout>
+                    <HomePage />
+                  </PublicLayout>
+                }
+              />
+              <Route
+                path="/dashboard"
+                element={
+                  <RequireAuth>
+                    <DashboardPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/applicant-assessment"
+                element={
+                  <RequireAuth>
+                    <ApplicantCreditPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/credit-risk"
+                element={
+                  <RequireAuth>
+                    <CreditRiskPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/financial-inclusion"
+                element={
+                  <RequireAuth>
+                    <FinancialInclusionPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/financial-wellbeing"
+                element={
+                  <RequireAuth>
+                    <FinancialWellbeingPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/market-risk"
+                element={
+                  <RequireAuth>
+                    <MarketRiskPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/admin/users"
+                element={
+                  <RequireAuth>
+                    <AdminUsersPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/admin/notifications"
+                element={
+                  <RequireAuth>
+                    <AdminNotificationsPage />
+                  </RequireAuth>
+                }
+              />
+            </Routes>
+          </BrowserRouter>
+        </LoanCaseProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }
