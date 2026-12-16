@@ -1,0 +1,5 @@
+attribute,metric,estimate,confidence_level,lower,upper,valid_replicates
+credit_history,selection_rate_difference,0.5146020010520358,0.95,0.4927610052704927,0.5346189040020434,1000
+credit_history,true_positive_rate_difference,0.5136697742924566,0.95,0.48067567245867043,0.5468212959696883,1000
+credit_history,false_positive_rate_difference,0.4879223420098259,0.95,0.4561268309698764,0.5160291810047369,1000
+credit_history,equalized_odds_difference,0.5136697742924566,0.95,0.4863391468952407,0.5468212959696883,1000

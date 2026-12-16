@@ -1,0 +1,16 @@
+attribute,group,metric,estimate,confidence_level,lower,upper,valid_replicates,n
+credit_history,Has history,outcome_rate,0.13451947055438326,0.95,0.13010742374832152,0.1391713025129484,1000,20852
+credit_history,Has history,selection_rate,0.4983694609629772,0.95,0.4912190677153271,0.5053232303855745,1000,20852
+credit_history,Has history,true_positive_rate,0.6680926916221034,0.95,0.6505999212366708,0.6862965767978446,1000,20852
+credit_history,Has history,false_positive_rate,0.4719898043996232,0.95,0.46475909839114815,0.47927779787336244,1000,20852
+credit_history,Has history,precision,0.18033102386451116,0.95,0.1733812376150426,0.18793959880332384,1000,20852
+credit_history,Thin-file,outcome_rate,0.17797243884200406,0.95,0.17006195919239397,0.18555976925542145,1000,9361
+credit_history,Thin-file,selection_rate,0.7267385963038137,0.95,0.7174447174447175,0.7357146672364064,1000,9361
+credit_history,Thin-file,true_positive_rate,0.8487394957983193,0.95,0.8321227081175356,0.8655988207313714,1000,9361
+credit_history,Thin-file,false_positive_rate,0.7003248862897986,0.95,0.690038066947338,0.7100779929709116,1000,9361
+credit_history,Thin-file,precision,0.20784947817139499,0.95,0.19856413624644886,0.21757598564673822,1000,9361
+credit_history,[missing],outcome_rate,0.0,0.95,0.0,0.0,1000,2
+credit_history,[missing],selection_rate,1.0,0.95,1.0,1.0,1000,2
+credit_history,[missing],true_positive_rate,,0.95,,,0,2
+credit_history,[missing],false_positive_rate,1.0,0.95,1.0,1.0,1000,2
+credit_history,[missing],precision,0.0,0.95,0.0,0.0,1000,2

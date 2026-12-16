@@ -1,18 +1,26 @@
 # Component 1: Credit Risk Research Report
 
-**Status:** Completed analysis of the three supplied public datasets  
+**Status:** Completed analysis of three single-population datasets and one cross-country dataset  
 **Branch:** `feature/c1-data-loader`  
 **Interpretation:** Dataset-specific research evidence; not a production lending model or a worldwide validation study.
 
 ## Executive summary
 
-This study evaluates Logistic Regression and Random Forest baselines on three datasets with different populations and default definitions: Give Me Some Credit, Taiwan Default of Credit Card Clients, and Home Credit Default Risk. The datasets were split and evaluated separately. Thresholds were chosen on validation data and frozen for the held-out test results.
+This study has two parts. The first evaluates Logistic Regression and Random Forest baselines on three datasets with different populations and default definitions: Give Me Some Credit, Taiwan Default of Credit Card Clients, and Home Credit Default Risk. The datasets were split and evaluated separately. Thresholds were chosen on validation data and frozen for the held-out test results.
 
-Random Forest had higher test F1 and ROC-AUC on Give Me Some Credit and Taiwan. On Home Credit, Random Forest had higher F1 and lower Brier score and expected calibration error, while Logistic Regression had higher ROC-AUC and PR-AUC. These differences are descriptive for these splits; the confidence intervals below are not paired tests of model differences.
+The second part tests whether models work in a country they were not trained on, using 299,236 Bondora loans from Estonia, Finland, and Spain. The main findings are:
 
-The public datasets do not contain genuine mobile-wallet, telecom, or utility-payment records, and they do not identify thin-file borrowers. Engineered repayment-history features are proxies for behavior available in these datasets. Taiwan is the only geography established by the supplied dataset documentation. The findings therefore do not establish global or thin-file performance.
+- **Models did not transfer well.** In an unseen country, ROC-AUC fell by 0.03 to 0.15 and stayed below 0.60, and predicted risks were far from actual default rates.
+- **Thin-file borrowers were wrongly flagged more often** than borrowers with a credit history in every test, and transfer greatly widened this gap in Finland.
+- **About 500 local loans corrected most of the error in predicted risk**, but better ranking needed roughly 500 to 10,000 local loans depending on the country, and neither approach reliably improved fairness.
+
+In the first part, Random Forest had higher test F1 and ROC-AUC on Give Me Some Credit and Taiwan. On Home Credit, Random Forest had higher F1 and lower Brier score and expected calibration error, while Logistic Regression had higher ROC-AUC and PR-AUC. These differences are descriptive for these splits; the confidence intervals below are not paired tests of model differences.
+
+None of the datasets contains genuine mobile-wallet, telecom, or utility-payment records. Engineered repayment-history features are proxies for behavior available in these datasets. The first three datasets do not identify thin-file borrowers, and Taiwan is the only geography their documentation establishes. Bondora adds three known countries and identifies borrowers who are new to its platform, although their credit history elsewhere is unknown. The findings therefore do not establish global performance.
 
 ## Research questions and findings
+
+RQ1 to RQ6 cover the first three datasets. RQ7 and RQ8 are answered in the [cross-country study](#cross-country-study-bondora-loans).
 
 ### RQ1 — Do behavior-derived features add predictive value?
 
@@ -45,7 +53,7 @@ For Home Credit, removing prior-repayment history increased the gender selection
 
 ### RQ3 — Are predicted probabilities calibrated?
 
-Calibration was assessed with Brier score, log loss, expected calibration error (ECE), and reliability bins. Random Forest had lower Brier and ECE than Logistic Regression on all three test sets. ECE used 10 equal-width probability bins. No post-hoc calibration method was fitted, and the reported metrics do not by themselves establish that probabilities are calibrated for future populations.
+Calibration was assessed with Brier score, log loss, expected calibration error (ECE), and reliability bins. Random Forest had lower Brier and ECE than Logistic Regression on all three test sets. ECE used 10 equal-width probability bins. No post-hoc calibration method was fitted to these baselines, and the reported metrics do not by themselves establish that probabilities are calibrated for future populations.
 
 #### Calibration within observed groups
 
@@ -126,7 +134,119 @@ The model uses 20 application predictors and the existing 215,257-row training p
 
 The application-only model's held-out gender selection-rate, TPR, and FPR gaps were 0.067 (95% CI 0.059–0.074), 0.091 (0.065–0.117), and 0.058 (0.050–0.064). Its age-group gaps were 0.315 (0.292–0.340), 0.440 (0.357–0.530), and 0.298 (0.273–0.323), respectively. These use 1,000 within-group bootstrap replicates (seed 42) and condition on this fitted model, the selected threshold, and observed group outcomes. The age-group TPR gap is substantial. The applicant form's probability, YES/NO classification, and local SHAP explanation are descriptive outputs from this research model. Its F1-selected threshold is not a lending-policy cutoff, and no safe loan-amount policy is learned from the supplied dataset. Local, time-relevant repayment outcomes and an explicit lender policy would be needed before drawing lending conclusions.
 
-## Data and evaluation protocol
+## Cross-country study: Bondora loans
+
+### Purpose
+
+The three datasets above each describe one population, so they cannot show whether a credit model still works in a country it was not trained on. Bondora, a peer-to-peer lending platform, publishes loans from several countries in one format with one default definition. This study uses them to answer two further questions:
+
+- **RQ7:** How well do credit-risk models work in a country absent from their training data, and are thin-file borrowers treated differently there?
+- **RQ8:** How many local loans are needed to adapt such a model?
+
+### Data and method
+
+| Item | Choice |
+|---|---|
+| Loans | 299,236 loans issued from 2014 to 2023: Estonia 151,997, Finland 116,422, Spain 30,817 |
+| Target | Default within 12 months of the loan date. Only loans with a full 12 months of follow-up before 23 May 2024 are kept |
+| Default rate | Estonia 14.9%, Finland 18.7%, Spain 53.6% |
+| Predictors | 10 features known at application, with money amounts expressed relative to the borrower's income or to the previous year's national income per person (World Bank) |
+| Never used as predictors | Country, age, gender, education, Bondora's own rating and interest rate, and anything recorded after the loan started |
+| Split | 60/20/20 train/validation/test by borrower, because 75.3% of loans come from borrowers with more than one loan |
+| Thin-file borrower | A new Bondora customer with no earlier Bondora loan. Credit history at other lenders is unknown |
+
+The file holds 389,970 loans. Excluded were 84,179 without full follow-up, 5,242 issued before 2014, and 1,313 from outside the three countries or without a recognised country code.
+
+Each country was tested in two ways on the same held-out loans. The **home-country** model was trained on that country. The **unseen-country** model was trained, tuned, and calibrated only on the other two. Four model types were compared, with settings chosen by validation ROC-AUC and probabilities calibrated on validation data.
+
+### RQ7 — Do models work in an unseen country?
+
+**Performance fell in every country and for every model type.** ROC-AUC measures ranking (0.50 is chance). ECE measures the error in predicted probabilities (0 is ideal).
+
+| Country | Model | ROC-AUC, home | ROC-AUC, unseen | Difference (95% CI) | ECE, home | ECE, unseen |
+|---|---|---:|---:|---:|---:|---:|
+| Estonia | Logistic Regression | 0.614 | 0.585 | −0.029 (−0.035 to −0.023) | 0.005 | 0.115 |
+| Estonia | Random Forest | 0.644 | 0.591 | −0.053 (−0.062 to −0.045) | 0.006 | 0.162 |
+| Estonia | XGBoost | 0.649 | 0.593 | −0.056 (−0.065 to −0.048) | 0.004 | 0.177 |
+| Estonia | LightGBM | 0.652 | 0.591 | −0.060 (−0.069 to −0.052) | 0.004 | 0.178 |
+| Finland | Logistic Regression | 0.629 | 0.570 | −0.059 (−0.067 to −0.051) | 0.019 | 0.067 |
+| Finland | Random Forest | 0.719 | 0.593 | −0.125 (−0.135 to −0.116) | 0.011 | 0.069 |
+| Finland | XGBoost | 0.729 | 0.594 | −0.135 (−0.145 to −0.126) | 0.009 | 0.073 |
+| Finland | LightGBM | 0.728 | 0.581 | −0.147 (−0.157 to −0.137) | 0.008 | 0.066 |
+| Spain | Logistic Regression | 0.610 | 0.564 | −0.046 (−0.057 to −0.034) | 0.012 | 0.342 |
+| Spain | Random Forest | 0.633 | 0.562 | −0.071 (−0.087 to −0.056) | 0.017 | 0.316 |
+| Spain | XGBoost | 0.628 | 0.571 | −0.057 (−0.073 to −0.042) | 0.010 | 0.317 |
+| Spain | LightGBM | 0.628 | 0.570 | −0.058 (−0.075 to −0.044) | 0.013 | 0.319 |
+
+- **Ranking was weak.** No unseen-country model reached a ROC-AUC of 0.60. Home-country models were also modest, from 0.61 to 0.73.
+- **Predicted risk was badly wrong.** In Spain, unseen-country models predicted an average risk of 19% to 21%, against an actual default rate of 53% in the test loans. In Estonia they predicted 26% to 33%, against 15%.
+- **More complex models did not transfer better.** They gained most at home and lost that advantage abroad.
+
+#### What the models learned
+
+SHAP values were compared for the home-country LightGBM models, using 2,000 test loans per country. The table gives the rank correlation between each feature and its SHAP value: positive means that higher values raise predicted risk.
+
+| Feature | Estonia | Finland | Spain |
+|---|---:|---:|---:|
+| Income relative to national average | −0.24 | +0.61 | −0.67 |
+| Previous loan amounts relative to income | −0.46 | +0.62 | −0.78 |
+| Loan amount relative to income | +0.63 | +0.83 | +0.02 |
+| Number of previous loans | −0.90 | −0.84 | −0.80 |
+| Years with current employer | −0.92 | −0.86 | −0.89 |
+| Home ownership | −0.87 | −0.86 | −0.83 |
+
+Three features pointed the same way everywhere, but income and previous borrowing reversed direction between countries. Feature-importance rankings also agreed only weakly between home-country models (rank correlations 0.26 to 0.48). Together with the different default rates, this is a plausible reason for the poor transfer. SHAP describes what the models learned and does not show what causes default.
+
+#### Thin-file borrowers
+
+The table shows LightGBM false-positive rates: the share of borrowers who did **not** default but were flagged as high risk. Here the threshold maximises balanced accuracy on validation data.
+
+| Country | Model | Has history | Thin-file | Gap (95% CI) |
+|---|---|---:|---:|---:|
+| Estonia | Home | 0.383 | 0.619 | 0.237 (0.223–0.249) |
+| Estonia | Unseen | 0.495 | 0.752 | 0.257 (0.245–0.270) |
+| Finland | Home | 0.269 | 0.389 | 0.120 (0.107–0.132) |
+| Finland | Unseen | 0.306 | 0.704 | 0.398 (0.385–0.410) |
+| Spain | Home | 0.118 | 0.560 | 0.442 (0.411–0.471) |
+| Spain | Unseen | 0.538 | 0.691 | 0.153 (0.115–0.189) |
+
+- **Thin-file borrowers were wrongly flagged more often in all 24 combinations** of country, model type, and training setup.
+- **The effect of transfer differed by country.** The gap more than tripled in Finland and changed little in Estonia. It narrowed in Spain only because many more borrowers with a history were wrongly flagged, which is not an improvement.
+- **Part of the gap reflects real differences in default rates.** Thin-file borrowers defaulted more often in each country (Estonia 17.8% against 13.5%, Finland 20.0% against 16.7%, Spain 57.9% against 41.8%).
+- **Age and gender:** age-band false-positive gaps reached 0.566 (Spain, home-country Logistic Regression). Gender gaps were at most 0.046 in Estonia and Finland. Gender was not assessed for Spain, where it is known for only 46.6% of loans.
+
+### RQ8 — How many local loans are needed?
+
+Random samples of 500 to 10,000 local loans were used in different ways, with five repeats per sample size. Two approaches are shown below. **Recalibration** keeps the foreign model and only corrects its probabilities. **Combined training** refits LightGBM on foreign and local loans, giving each group equal total weight.
+
+| Measure | Country | No local loans | 500 | 2,000 | 10,000 | All local loans |
+|---|---|---:|---:|---:|---:|---:|
+| ECE, recalibrated | Estonia | 0.181 | 0.028 | 0.008 | 0.004 | 0.003 |
+| ECE, recalibrated | Finland | 0.072 | 0.014 | 0.011 | 0.005 | 0.010 |
+| ECE, recalibrated | Spain | 0.315 | 0.041 | 0.018 | 0.014 | 0.011 |
+| ROC-AUC, combined | Estonia | 0.594 | 0.563 | 0.574 | 0.604 | 0.655 |
+| ROC-AUC, combined | Finland | 0.590 | 0.634 | 0.658 | 0.690 | 0.729 |
+| ROC-AUC, combined | Spain | 0.576 | 0.577 | 0.603 | 0.617 | 0.624 |
+
+The last column is a LightGBM model trained and calibrated only on all available local loans: 121,782 in Estonia, 92,895 in Finland, and 24,623 in Spain.
+
+- **Correct average risk levels need little local data.** Recalibration on 500 loans removed 80% to 87% of the calibration error. It cannot improve ranking.
+- **Better ranking needs much more.** Combined training helped from 500 loans in Finland and about 1,000 in Spain. In Estonia it was worse than the foreign model until between 5,000 and 10,000 loans.
+- **Foreign loans added little once local data grew.** From 5,000 local loans, LightGBM trained on local loans alone came within about 0.015 ROC-AUC of combined training.
+- **Neither approach reliably reduced the thin-file gap.** Recalibration left it almost unchanged. With 10,000 local loans, combined training narrowed it in Finland (0.437 to 0.243) but widened it in Estonia (0.270 to 0.412) and Spain (0.146 to 0.352). These figures use the sample default rate as the threshold, so they differ slightly from the RQ7 table.
+
+**Practical reading:** a lender entering a new country should not use a foreign model unadjusted. A few hundred local outcomes can correct the overall risk level, but reliable ranking needs thousands, and fairness must be checked separately at each stage.
+
+### Limits of the cross-country study
+
+- The evidence covers three European countries and one lending platform. It does not establish how models transfer to other regions or lenders.
+- Only accepted and funded loans are observed, so results may not apply to rejected applicants.
+- The split is by borrower, not by time. Performance on future loans was not tested, and the RQ8 samples come from all years. A real lender would also wait 12 months to observe each outcome.
+- Confidence intervals resample individual loans. Many borrowers have several loans, so the true uncertainty is larger. The intervals also exclude model refitting and have no adjustment for multiple comparisons.
+- Earlier exploratory models were scored on a similar held-out split before the final analysis. Model settings were still chosen on validation data only.
+- With small samples, the fitted probability correction sometimes reversed the risk ranking by chance. In those runs, only the average risk level was corrected. This rule was added after a first run revealed the problem.
+
+## Data and evaluation protocol: first three datasets
 
 | Dataset | Observations and target | Geography supported by the supplied source | Split and predictors |
 |---|---|---|---|
@@ -202,10 +322,12 @@ Sampled per-row SHAP contributions are saved under each dataset's `completion_ru
 
 ## Answers and scope limits
 
-- The models can rank risk signals in these three historical datasets, with performance differences across datasets and metrics.
-- Behavior-history features improved some held-out metrics in the tested ablations, particularly Home Credit and Taiwan; the evidence does not validate mobile-wallet, telecom, utility, or thin-file data.
+- The models can rank risk signals in these historical datasets, with performance differences across datasets and metrics.
+- Behavior-history features improved some held-out metrics in the tested ablations, particularly Home Credit and Taiwan; the evidence does not validate mobile-wallet, telecom, or utility data.
 - Subgroup gaps were assessed for the full baselines, predefined Random Forest ablations, and the application-only prototype. Only observed attributes were available and sparse groups remain limited. Home Credit prototype and prior-history-ablation gap intervals are conditional on the fixed fitted models and held-out sample; they do not establish fairness for future applicants.
-- Overall and group-level calibration were measured, but no post-hoc calibration was applied. Subgroup calibration summaries have no confidence intervals, and future-population calibration is unknown.
+- Overall and group-level calibration were measured for the first three datasets. No post-hoc calibration was applied to their baselines; the Home Credit prototype and the Bondora models were calibrated on validation data. Future-population calibration is unknown.
+- Models trained on other countries performed clearly worse in Estonia, Finland, and Spain. Local outcome data are needed before a model is used in a new country.
+- Thin-file borrowers, defined as new Bondora customers, had higher false-positive rates in every cross-country test. This was measured on one platform and was not resolved by recalibration or local retraining.
 - Random Forest explanation stability was checked across three estimator seeds and five stratified training-row resamples. The resampling analysis holds the estimator seed and preprocessing fixed; it does not measure new split, time-period, population, or model-class variability.
 - Results are not pooled across datasets and do not support worldwide coverage, causal claims, a lending-policy recommendation, or production deployment.
 
@@ -214,4 +336,7 @@ Sampled per-row SHAP contributions are saved under each dataset's `completion_ru
 - Give Me Some Credit target and competition context: [Kaggle competition data page](https://www.kaggle.com/c/GiveMeSomeCredit/data).
 - Taiwan dataset population, target, and dataset details: [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default%2Bof%2Bcredit%2Bcard%2Bclients%2Bdataset).
 - Home Credit competition and source tables: [Kaggle Home Credit Default Risk](https://www.kaggle.com/competitions/home-credit-default-risk).
-- Model comparisons, bootstrap intervals, subgroup fairness and calibration summaries, feature-ablation results, SHAP tables, three-seed stability outputs, five-resample explanation-stability outputs, and run manifests are stored in `outputs/credit_risk/` under each dataset's `completion_run/` folder. The source archives remain outside the repository.
+- Bondora loans: public Bondora loan data file (`LoanData.csv`) obtained from Kaggle, with defaults recorded until 23 May 2024. The raw file remains outside the repository.
+- National income: [World Bank GNI per capita in current local currency, NY.GNP.PCAP.CN](https://data.worldbank.org/indicator/NY.GNP.PCAP.CN).
+- Bondora results are stored in `outputs/credit_risk/bondora/`: `audit/` (data checks), `country_transfer/` (RQ7 performance), `transfer_fairness_shap/` (RQ7 fairness and SHAP), and `local_adaptation/` (RQ8). They are reproduced with the `bondora.audit`, `experiments.cr_country_transfer`, `experiments.cr_transfer_fairness_shap`, and `experiments.cr_local_adaptation` modules of `backend.src.credit_risk`, run with `python -m`.
+- For the first three datasets, model comparisons, bootstrap intervals, subgroup fairness and calibration summaries, feature-ablation results, SHAP tables, three-seed stability outputs, five-resample explanation-stability outputs, and run manifests are stored in `outputs/credit_risk/` under each dataset's `completion_run/` folder. The source archives remain outside the repository.

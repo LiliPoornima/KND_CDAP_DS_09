@@ -15,6 +15,9 @@ from backend.src.credit_risk.home_credit.prediction import (
     cr_prepare_home_credit_application,
     cr_predict_home_credit_application,
 )
+from frontend.components.credit_risk_cross_country import (
+    render_cross_country_results,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -118,7 +121,7 @@ def _render_borrower_prediction() -> None:
         "a loan amount, and does not predict a universal default horizon."
     )
     st.warning(
-        "The three research datasets have different labels and populations, so they "
+        "The research datasets have different labels and populations, so they "
         "are evaluated separately rather than blended into one score. This form uses "
         "a Home Credit application-only model and excludes prior-history predictors. "
         "Use the amount units represented in that source dataset; no LKR conversion "
@@ -290,7 +293,7 @@ def _render_borrower_prediction() -> None:
             title="Held-out reliability curve", xaxis_title="Mean predicted probability",
             yaxis_title="Observed payment-difficulty rate", xaxis={"range": [0, 1]}, yaxis={"range": [0, 1]},
         )
-        st.plotly_chart(curve, width="stretch")
+        st.plotly_chart(curve)
 
     st.markdown("**Population fairness audit for this application-only model**")
     st.caption(
@@ -412,7 +415,7 @@ def _render_borrower_prediction() -> None:
             color="SHAP value", color_continuous_scale="RdBu_r",
         )
         figure.update_layout(coloraxis_showscale=False, xaxis_title="SHAP contribution to model probability")
-        st.plotly_chart(figure, width="stretch")
+        st.plotly_chart(figure)
         st.caption(
             "Positive SHAP contributions push the estimate toward payment difficulty; "
             "negative contributions push it away. Values are approximate percentage- "
@@ -1199,7 +1202,8 @@ def _render_ablation(dataset: dict[str, str]) -> None:
 
 st.title("Credit Risk")
 st.caption(
-    "Component 1 research results across independent public datasets, plus a "
+    "Component 1 research results across independent public datasets, a "
+    "cross-country study of loans from Estonia, Finland, and Spain, and a "
     "Home Credit application-only risk-estimate prototype for applicants without "
     "prior repayment inputs."
 )
@@ -1278,13 +1282,14 @@ if comparison is not None and not comparison.empty:
         help=f"Selected for {best_row['Model']} on the validation split.",
     )
 
-prediction_tab, performance_tab, fairness_tab, explanation_tab, ablation_tab, report_tab = st.tabs(
+prediction_tab, performance_tab, fairness_tab, explanation_tab, ablation_tab, country_tab, report_tab = st.tabs(
     [
         "Thin-file assessment",
         "Performance & calibration",
         "Fairness",
         "Explainability",
         "Feature ablation",
+        "Cross-country study",
         "Research report",
     ]
 )
@@ -1318,6 +1323,9 @@ with explanation_tab:
 with ablation_tab:
     st.subheader("Controlled feature-group ablation")
     _render_ablation(dataset)
+
+with country_tab:
+    render_cross_country_results()
 
 with report_tab:
     st.subheader("Component 1 final research report")
