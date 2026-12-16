@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from pathlib import Path
+import re
 from typing import Any
 from urllib.parse import quote_plus
 
@@ -191,6 +192,27 @@ def login_officer(payload: LoginPayload) -> dict[str, Any]:
         }
 
 
+@router.get("/auth/me")
+def get_current_officer(x_officer_id: str | None = Header(default=None)) -> dict[str, Any]:
+    if not x_officer_id:
+        raise HTTPException(status_code=401, detail="Officer authentication header missing.")
+    with _require_session() as session:
+        officer = session.get(Officer, x_officer_id.strip())
+        if officer is None:
+            raise HTTPException(status_code=404, detail="Officer account not found.")
+        if not officer.is_active:
+            raise HTTPException(status_code=403, detail="Account is disabled by administrator.")
+        return {
+            "officer": {
+                "officer_id": officer.officer_id,
+                "email": officer.email,
+                "full_name": officer.full_name,
+                "branch_code": officer.branch_code,
+                "role": officer.role,
+            }
+        }
+
+
 def _require_admin(session, x_officer_id: str | None) -> Officer:
     if not x_officer_id:
         raise HTTPException(status_code=401, detail="Admin authentication header missing.")
@@ -355,6 +377,38 @@ def admin_toggle_officer_status(
         )
         session.commit()
         return {"officer_id": target.officer_id, "is_active": target.is_active}
+
+
+class UpdateTitlePayload(BaseModel):
+    title: str = ""
+
+
+@router.patch("/admin/officers/{officer_id}/title")
+def admin_update_officer_title(
+    officer_id: str,
+    payload: UpdateTitlePayload,
+    x_officer_id: str | None = Header(default=None),
+) -> dict[str, Any]:
+    clean_title = payload.title.strip()
+    if clean_title not in {"", "Mr.", "Ms."}:
+        raise HTTPException(status_code=422, detail="Title must be 'Mr.', 'Ms.', or empty.")
+    with _require_session() as session:
+        admin = _require_admin(session, x_officer_id)
+        target = session.get(Officer, officer_id.strip())
+        if target is None:
+            raise HTTPException(status_code=404, detail="Officer not found.")
+        base_name = re.sub(r"^(mr|ms|mrs|dr)(?:\.\s*|\s+)", "", target.full_name.strip(), flags=re.IGNORECASE).strip()
+        target.full_name = f"{clean_title} {base_name}".strip() if clean_title else base_name
+        session.add(
+            AuditLog(
+                case_id=None,
+                officer_id=admin.officer_id,
+                action="ADMIN_UPDATE_TITLE",
+                details=f"Updated {target.officer_id} name to '{target.full_name}'.",
+            )
+        )
+        session.commit()
+        return {"officer_id": target.officer_id, "full_name": target.full_name}
 
 
 class ResetPasswordPayload(BaseModel):

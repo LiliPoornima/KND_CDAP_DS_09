@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { apiDelete, apiGet, apiPatch, apiPost } from "../api/client";
 import {
+  extractHonorificTitle,
   formatNameWithTitle,
   getLocalAccounts,
   LocalAccountRecord,
@@ -81,7 +82,7 @@ export default function AdminUsersPage() {
 
   // Create officer form state
   const [officerId, setOfficerId] = useState("BO-1043");
-  const [title, setTitle] = useState<OfficerTitle>("");
+  const [title, setTitle] = useState<OfficerTitle>("Mr.");
   const [fullName, setFullName] = useState("");
   const [emailUser, setEmailUser] = useState("");
   const [emailEditedManually, setEmailEditedManually] = useState(false);
@@ -235,7 +236,7 @@ export default function AdminUsersPage() {
       });
       setCopied(false);
 
-      setTitle("");
+      setTitle("Mr.");
       setFullName("");
       setEmailUser("");
       setEmailEditedManually(false);
@@ -267,6 +268,31 @@ export default function AdminUsersPage() {
       await loadOfficers();
     } catch (err: any) {
       setError(err.message);
+    }
+  }
+
+  async function handleUpdateTitle(row: OfficerRow, nextTitle: OfficerTitle) {
+    if (!user) return;
+    setError(null);
+    const updatedName = nextTitle
+      ? formatNameWithTitle(nextTitle, row.full_name)
+      : stripHonorificTitle(row.full_name);
+    try {
+      if (usingPostgres) {
+        await apiPatch(
+          `/api/banking/admin/officers/${encodeURIComponent(row.officer_id)}/title`,
+          { title: nextTitle },
+          { "X-Officer-Id": user.officerId }
+        );
+      } else {
+        const updated = getLocalAccounts().map((a) =>
+          a.officer_id === row.officer_id ? { ...a, full_name: updatedName } : a
+        );
+        saveLocalAccounts(updated);
+      }
+      await loadOfficers();
+    } catch (err: any) {
+      setError(err.message || "Could not update officer title.");
     }
   }
 
@@ -446,9 +472,9 @@ export default function AdminUsersPage() {
                   onChange={(e) => setTitle(e.target.value as OfficerTitle)}
                   className="w-24 shrink-0 rounded-xl border border-sky-200 bg-sky-50/50 px-2.5 py-2 text-sm font-semibold text-slate-700"
                 >
-                  <option value="">Title</option>
                   <option value="Mr.">Mr.</option>
                   <option value="Ms.">Ms.</option>
+                  <option value="">None</option>
                 </select>
                 <input
                   type="text"
@@ -625,7 +651,23 @@ export default function AdminUsersPage() {
                   <td className="px-4 py-3 font-mono font-bold text-slate-900">
                     {row.officer_id}
                   </td>
-                  <td className="px-4 py-3 font-semibold text-slate-800">{row.full_name}</td>
+                  <td className="px-4 py-3 font-semibold text-slate-800">
+                    <div className="flex items-center gap-2">
+                      {row.role !== "Admin" && (
+                        <select
+                          aria-label={`Title for ${row.full_name}`}
+                          value={extractHonorificTitle(row.full_name)}
+                          onChange={(e) => handleUpdateTitle(row, e.target.value as OfficerTitle)}
+                          className="rounded-lg border border-sky-200 bg-sky-50/70 px-1.5 py-0.5 text-[11px] font-bold text-blue-800"
+                        >
+                          <option value="">—</option>
+                          <option value="Mr.">Mr.</option>
+                          <option value="Ms.">Ms.</option>
+                        </select>
+                      )}
+                      <span>{row.full_name}</span>
+                    </div>
+                  </td>
                   <td className="px-4 py-3 text-slate-600">{row.email}</td>
                   <td className="px-4 py-3 text-slate-600">{row.branch_code}</td>
                   <td className="px-4 py-3">

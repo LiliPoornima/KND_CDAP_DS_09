@@ -1,5 +1,5 @@
-import { createContext, ReactNode, useContext, useState } from "react";
-import { apiPost } from "../api/client";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { apiGet, apiPost } from "../api/client";
 
 export type OfficerTitle = "" | "Mr." | "Ms.";
 
@@ -16,10 +16,16 @@ export function formatNameWithTitle(title: string | undefined, name: string): st
   return base ? `${cleanTitle} ${base}` : cleanTitle;
 }
 
+export function extractHonorificTitle(name: string): OfficerTitle {
+  const m = name.trim().match(/^(mr|ms)\.?\s+/i);
+  if (!m) return "";
+  return m[1].toLowerCase() === "ms" ? "Ms." : "Mr.";
+}
+
 export function formatGreetingName(fullName: string | undefined): string {
   const clean = (fullName || "").trim();
   if (!clean) return "";
-  const match = clean.match(/^(Mr\.|Ms\.|Mrs\.|Dr\.)\s+(.+)$/i);
+  const match = clean.match(/^(Mr\.?|Ms\.?|Mrs\.?|Dr\.?)\s+(.+)$/i);
   if (!match) return clean;
   const title = match[1];
   const firstWord = match[2].trim().split(/\s+/)[0];
@@ -141,6 +147,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // ignore storage errors
     }
   }
+
+  useEffect(() => {
+    const activeUser = user;
+    if (!activeUser?.officerId) return;
+    const activeId = activeUser.officerId;
+    let cancelled = false;
+
+    async function syncSessionProfile() {
+      if (activeUser?.authMode === "local") {
+        const match = getLocalAccounts().find((a) => a.officer_id === activeId);
+        if (match && match.is_active && match.full_name !== activeUser.fullName) {
+          persist({
+            ...activeUser,
+            email: match.email,
+            fullName: match.full_name,
+            branchCode: match.branch_code,
+            role: match.role,
+          });
+        }
+        return;
+      }
+      try {
+        const res = await apiGet<{ officer: any }>("/api/banking/auth/me", {
+          "X-Officer-Id": activeId,
+        });
+        if (cancelled || !res?.officer) return;
+        const nextName = res.officer.full_name;
+        if (
+          nextName !== activeUser?.fullName ||
+          res.officer.email !== activeUser?.email ||
+          res.officer.branch_code !== activeUser?.branchCode
+        ) {
+          persist({
+            officerId: res.officer.officer_id,
+            email: res.officer.email,
+            fullName: nextName,
+            branchCode: res.officer.branch_code,
+            role: res.officer.role,
+            authMode: "postgres",
+          });
+        }
+      } catch {
+        // Keep current session when DB/API is temporarily unreachable
+      }
+    }
+
+    syncSessionProfile();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.officerId, user?.authMode]);
 
   async function signIn(
     officerId: string,
