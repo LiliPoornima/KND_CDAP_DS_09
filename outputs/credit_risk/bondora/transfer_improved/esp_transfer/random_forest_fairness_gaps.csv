@@ -1,0 +1,3 @@
+attribute,min_group_size,min_class_count,selection_rate_groups,true_positive_rate_groups,false_positive_rate_groups,selection_rate_difference,true_positive_rate_difference,false_positive_rate_difference,equalized_odds_difference
+credit_history,30,5,2,2,2,0.12091373003695471,0.08310825453903325,0.13399021358915875,0.13399021358915875
+age,30,5,6,6,6,0.21225257501119565,0.1951378958120531,0.24517547184112787,0.24517547184112787
