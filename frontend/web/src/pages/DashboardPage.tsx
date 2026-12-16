@@ -18,7 +18,6 @@ import {
   ShieldCheck,
   Sliders,
   Smartphone,
-  Sparkles,
 } from "lucide-react";
 import { formatGreetingName, useAuth } from "../context/AuthContext";
 import { OfficerDecisionRecord, useLoanCase } from "../context/LoanCaseContext";
@@ -111,7 +110,7 @@ const APPROVAL_CHECKLIST = [
 ];
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const {
     loanCase,
     dbStatus,
@@ -173,6 +172,33 @@ export default function DashboardPage() {
     loanCase.financialWellbeing,
   ].filter(Boolean).length;
 
+  const pendingCasesCount = casesList.filter(
+    (c) => c.status === "Pending" || c.status === "In Review"
+  ).length;
+  const approvedCasesCount = casesList.filter((c) => c.status === "Approved").length;
+  const adjustedCasesCount = casesList.filter((c) => c.status === "Restructured").length;
+  const declinedCasesCount = casesList.filter((c) => c.status === "Declined").length;
+
+  const completedLabels = [
+    loanCase.creditRisk ? "Credit Risk" : null,
+    loanCase.financialInclusion ? "Inclusion" : null,
+    loanCase.financialWellbeing ? "Well-being" : null,
+  ].filter((x): x is string => Boolean(x));
+
+  const riskCategory = loanCase.creditRisk?.riskCategory || "";
+  const riskTone: "blue" | "emerald" | "amber" | "rose" = !loanCase.creditRisk
+    ? "blue"
+    : /high/i.test(riskCategory)
+    ? "rose"
+    : /moderate|medium/i.test(riskCategory)
+    ? "amber"
+    : "emerald";
+
+  function jumpToPendingQueue() {
+    setStatusFilter("Pending");
+    document.getElementById("loan-queue")?.scrollIntoView({ behavior: "smooth" });
+  }
+
   const hour = new Date().getHours();
   const timeGreeting =
     hour < 12 ? "Good Morning" : hour < 17 ? "Good Afternoon" : "Good Evening";
@@ -222,44 +248,67 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Strip */}
+      {/* Officer KPI Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
-          label="Core Objective"
-          value="Loan Approval Support"
-          subtext="Evidence-backed officer screening"
-          tone="blue"
+          label={casesList.length > 0 ? "Pending Reviews" : "Current Application"}
+          value={casesList.length > 0 ? `${pendingCasesCount} Pending` : loanCase.applicantReference}
+          subtext={
+            casesList.length > 0
+              ? `Out of ${casesList.length} total applications`
+              : `Decision status: ${decisionStatus}`
+          }
+          tone={pendingCasesCount > 0 ? "amber" : "blue"}
+          icon={<ClipboardCheck className="h-4 w-4" />}
+          onClick={dbStatus?.connected ? jumpToPendingQueue : undefined}
+        />
+        <MetricCard
+          label="Decisions Recorded"
+          value={
+            casesList.length > 0
+              ? `${approvedCasesCount} Approved`
+              : dbStatus?.connected
+              ? "0 Decided"
+              : "Active Case"
+          }
+          subtext={
+            casesList.length > 0
+              ? `${adjustedCasesCount} Adjusted · ${declinedCasesCount} Declined`
+              : "Submit a case decision to track outcomes"
+          }
+          tone="emerald"
+          icon={<CheckCircle2 className="h-4 w-4" />}
+        />
+        <MetricCard
+          label="Active Case Progress"
+          value={`${completedCount} / 3 Checks`}
+          subtext={
+            completedCount === 0
+              ? `No checks run yet for ${loanCase.applicantReference}`
+              : completedCount === 3
+              ? "All 3 checks complete — Ready to decide"
+              : `${completedLabels.join(", ")} completed · ${3 - completedCount} left`
+          }
+          tone={completedCount === 3 ? "emerald" : "sky"}
           icon={<FileCheck2 className="h-4 w-4" />}
         />
         <MetricCard
-          label="Explainability"
-          value="SHAP + Recourse"
-          subtext="Clear drivers for every decision"
-          tone="sky"
-          icon={<Sparkles className="h-4 w-4" />}
-        />
-        <MetricCard
-          label="PostgreSQL Storage"
-          value={dbStatus?.connected ? "Connected" : "Local Mode"}
+          label="Active Case Risk"
+          value={loanCase.creditRisk ? loanCase.creditRisk.riskCategory : "Not Screened"}
           subtext={
-            dbStatus?.connected
-              ? `${dbStatus.counts.loan_cases} cases · ${dbStatus.counts.assessments} assessments`
-              : "Set FINSIGHT_DATABASE_URL in frontend/api/.env"
+            loanCase.creditRisk
+              ? `Default risk ${(loanCase.creditRisk.probability * 100).toFixed(1)}% · ${
+                  loanCase.creditRisk.recommendation
+                }`
+              : "Run Credit Screening to view default risk"
           }
-          tone={dbStatus?.connected ? "emerald" : "amber"}
-          icon={<Database className="h-4 w-4" />}
-        />
-        <MetricCard
-          label="Decision Policy"
-          value="Human-Led"
-          subtext="No automated approvals or rejections"
-          tone="sky"
+          tone={riskTone}
           icon={<ShieldCheck className="h-4 w-4" />}
         />
       </div>
 
-      {/* POSTGRESQL QUICK-CONNECT PANEL IF OFFLINE */}
-      {dbStatus && !dbStatus.connected && (
+      {/* POSTGRESQL QUICK-CONNECT PANEL IF OFFLINE (ADMIN ONLY) */}
+      {isAdmin && dbStatus && !dbStatus.connected && (
         <form
           onSubmit={handleConnectPostgres}
           className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-xs text-amber-900 space-y-3"
@@ -675,7 +724,10 @@ export default function DashboardPage() {
       {/* POSTGRESQL LOAN APPLICATIONS QUEUE */}
       {dbStatus?.connected && (
         <Reveal>
-          <section className="rounded-3xl border border-sky-200 bg-white p-6 shadow-sm space-y-4 sm:p-7">
+          <section
+            id="loan-queue"
+            className="rounded-3xl border border-sky-200 bg-white p-6 shadow-sm space-y-4 sm:p-7"
+          >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-lg font-extrabold text-slate-900">

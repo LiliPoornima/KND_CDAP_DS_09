@@ -6,6 +6,7 @@ interface MetricCardProps {
   subtext?: string;
   tone?: "blue" | "sky" | "emerald" | "amber" | "rose";
   icon?: ReactNode;
+  onClick?: () => void;
 }
 
 const TONE_MAP = {
@@ -22,10 +23,26 @@ export default function MetricCard({
   subtext,
   tone = "blue",
   icon,
+  onClick,
 }: MetricCardProps) {
   return (
     <div
-      className={`metric-card rounded-2xl border bg-gradient-to-br p-4 shadow-sm transition hover:shadow-md ${TONE_MAP[tone]}`}
+      onClick={onClick}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      className={`metric-card rounded-2xl border bg-gradient-to-br p-4 shadow-sm transition hover:shadow-md ${
+        onClick ? "cursor-pointer" : ""
+      } ${TONE_MAP[tone]}`}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
