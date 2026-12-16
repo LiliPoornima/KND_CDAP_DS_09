@@ -112,12 +112,15 @@ Save outputs under the existing `outputs/credit_risk/` structure. Record seeds, 
 - **Completed:** added the final report to the existing Credit Risk page and exposed a selectable local Random Forest SHAP contribution plot for the saved example rows. The shared app navigation and other members' files were not changed.
 - **Added dataset-specific tests:** `tests/credit_risk/credit_card_default/test_credit_card_default.py` covers Taiwan workbook normalization, repayment-summary features, audit-group separation, stratified preparation, baseline thresholds, and saved metrics. `tests/credit_risk/home_credit/test_home_credit.py` covers ZIP/chunk loading, application features, group separation, synthetic application-time-safe history aggregation, mixed-type model prediction, and baseline outputs. The history fixture includes future-dated records and verifies that they are excluded.
 - **Verification:** all 52 collected Credit Risk tests passed (one existing NumPy warning for an entirely missing feature). After the training-resampling output files were present, Streamlit AppTest rendered all five tabs with no exceptions. The latest repository-wide run collected 188 tests: 165 passed, 1 was skipped, and 22 failed. Failures were confined to Financial Inclusion and Fraud Detection tests; no files in those components were changed. The project's `.venv` is Python 3.12; pytest 9.1.1 was loaded from the system Python's pure-Python test packages, and Matplotlib was installed only in the ignored `.venv` to allow full-suite collection. The initial system-Python run was not valid because it mixed Python 3.11 with Python 3.12 binary packages.
+- **Completed:** added the Bondora cross-country study (Estonia, Finland, Spain; 299,236 loans). It covers the data audit, home-country versus unseen-country models, thin-file, age, and gender fairness, SHAP comparison, and adaptation with 500 to 10,000 local loans. Bondora identifies customers who are new to its platform, which partly addresses the missing thin-file label noted above. Results are in `outputs/credit_risk/bondora/` and in the final report under RQ7 and RQ8.
 
 ## Ownership and change boundary
 
 Implementation changes are limited to the user's `backend/src/credit_risk/` package, its credit-risk tests when test coverage is requested or needed, credit-risk data/output folders, and credit-risk research documentation. Do not modify other members' domain packages or files. Keep raw dataset archives outside Git unless the user confirms redistribution rights and a specific need to add data.
 
 ## Next implementation items
+
+The Bondora cross-country results are shown in the Credit Risk page's **Cross-country study** tab (`frontend/components/credit_risk_cross_country.py`).
 
 The baseline subgroup-calibration uncertainty review is complete for this step. Results are exposed in the existing Performance & calibration section of the Credit Risk page. Continue with the next research part after the user's direction.
 
