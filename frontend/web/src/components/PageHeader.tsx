@@ -11,7 +11,7 @@ interface PageHeaderProps {
 
 export default function PageHeader({ eyebrow, title, subtitle, actions }: PageHeaderProps) {
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-sky-200/80 bg-gradient-to-r from-white via-sky-50 to-blue-100/70 px-6 py-7 shadow-sm sm:px-8">
+    <div className="dashboard-banner relative overflow-hidden rounded-3xl border border-sky-200/80 bg-gradient-to-r from-white via-sky-50 to-blue-100/70 px-6 py-7 shadow-sm sm:px-8">
       <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="max-w-3xl">
           <div className="flex flex-wrap items-center gap-2.5">

@@ -33,9 +33,9 @@ export default function DataTable({
   const visible = rows.slice(0, maxRows);
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-sky-100 bg-white shadow-sm">
-      <table className="min-w-full divide-y divide-sky-100 text-left text-xs sm:text-sm">
-        <thead className="bg-gradient-to-r from-sky-50 to-blue-50 text-slate-700">
+    <div className="overflow-x-auto rounded-2xl border border-sky-100 bg-white shadow-sm dark:border-sky-400/20 dark:bg-navy-900">
+      <table className="min-w-full divide-y divide-sky-100 text-left text-xs sm:text-sm dark:divide-sky-400/15">
+        <thead className="bg-gradient-to-r from-sky-50 to-blue-50 text-slate-700 dark:from-navy-800 dark:to-blue-950 dark:text-sky-200">
           <tr>
             {cols.map((col) => (
               <th key={col} className="whitespace-nowrap px-4 py-3 font-semibold">
@@ -44,11 +44,11 @@ export default function DataTable({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
           {visible.map((row, idx) => (
-            <tr key={idx} className="hover:bg-sky-50/40 transition-colors">
+            <tr key={idx} className="hover:bg-sky-50/40 dark:hover:bg-sky-900/20 transition-colors">
               {cols.map((col) => (
-                <td key={col} className="whitespace-nowrap px-4 py-2.5 text-slate-700">
+                <td key={col} className="whitespace-nowrap px-4 py-2.5 text-slate-700 dark:text-slate-300">
                   {formatCell(row[col])}
                 </td>
               ))}
