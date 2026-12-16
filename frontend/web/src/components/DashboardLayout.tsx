@@ -378,7 +378,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               </span>
             </Link>
             <Link
-              to="/applicant-assessment"
+              to="/applicant-assessment?flow=assessment"
               className="hidden sm:inline-flex items-center rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2 text-xs font-semibold text-blue-800 transition hover:bg-sky-100 dark:border-sky-400/25 dark:bg-navy-800 dark:text-sky-200 dark:hover:bg-navy-700"
             >
               + New Loan Screening

@@ -25,6 +25,8 @@ import { useLoanCase } from "../context/LoanCaseContext";
 import PageHeader from "../components/PageHeader";
 import MetricCard from "../components/MetricCard";
 import DataTable from "../components/DataTable";
+import AssessmentProgressBar from "../components/AssessmentProgressBar";
+import NextStepReminderModal from "../components/NextStepReminderModal";
 
 interface SchemaOptions {
   options: Record<string, string[]>;
@@ -88,6 +90,7 @@ export default function ApplicantCreditPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<any | null>(null);
+  const [showNextReminder, setShowNextReminder] = useState(false);
 
   // Simulator state
   const [simCredit, setSimCredit] = useState<number>(0);
@@ -221,6 +224,9 @@ export default function ApplicantCreditPage() {
       setSimIncome(Number(form.income));
       setSimProperty(form.property_owner);
       setSimResult(null);
+      if (!loanCase.financialInclusion || !loanCase.financialWellbeing) {
+        setShowNextReminder(true);
+      }
     } catch (err: any) {
       setError(err.message || "Assessment failed.");
     } finally {
@@ -268,8 +274,39 @@ export default function ApplicantCreditPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      <NextStepReminderModal
+        open={showNextReminder}
+        onClose={() => setShowNextReminder(false)}
+        title="Credit Risk Recorded — Next Support Steps"
+        description={`Step 1 (Primary Loan Approval Driver) is complete for ${
+          result?.applicant_reference || loanCase.applicantReference
+        }. Next, complete the 2 additional supporting assessments to enrich your final lending review:`}
+        upcomingSteps={[
+          {
+            label: "Step 2 (Next)",
+            title: "Financial Inclusion Profiling & Gap Analytics",
+            note: "Additional support: 5-dimension access, digital usage, and resilience profile.",
+          },
+          {
+            label: "Step 3",
+            title: "Explainable Financial Well-being Assessment",
+            note: "Additional support: savings habits, capability gaps, and interview questions.",
+          },
+        ]}
+        primaryLabel={
+          !loanCase.financialInclusion
+            ? "Move to Step 2: Financial Inclusion"
+            : "Move to Step 3: Financial Well-being"
+        }
+        primaryTo={
+          !loanCase.financialInclusion
+            ? "/financial-inclusion?flow=assessment"
+            : "/financial-wellbeing?flow=assessment"
+        }
+      />
+      <AssessmentProgressBar currentStep={1} />
       <PageHeader
-        eyebrow="Component 01B · Thin-File Credit Screening"
+        eyebrow="Step 1 of 3 · Component 01 · Primary Loan Approval Driver"
         title="Applicant Credit Risk Assessment"
         subtitle="Evaluate payment-difficulty probability, affordability ratios, SHAP feature drivers, counterfactual recourse, and what-if loan terms for bank officer review."
         actions={
@@ -605,31 +642,30 @@ export default function ApplicantCreditPage() {
           </div>
 
           {/* Connected Loan Case Workflow Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-5 py-3.5 text-xs">
-            <span className="font-semibold text-blue-900">
-              Saved to Loan Case <strong>{result.applicant_reference}</strong>. Continue the
-              multi-component review:
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-5 py-4 text-xs">
+            <div className="space-y-0.5 text-slate-800">
+              <div className="font-bold text-emerald-800">
+                Step 1 Complete · Primary Credit Risk saved to Loan Case{" "}
+                <strong>{result.applicant_reference}</strong>
+              </div>
+              <p className="text-slate-600">
+                Next: run Step 2 (Financial Inclusion Profiling &amp; Gap Analytics) and Step 3
+                (Financial Well-being) for additional lending support.
+              </p>
+            </div>
             <div className="flex flex-wrap gap-2">
               <Link
-                to="/financial-inclusion"
-                className="inline-flex items-center gap-1 rounded-lg bg-white border border-sky-200 px-3 py-1.5 font-semibold text-blue-700 hover:bg-sky-100"
+                to="/financial-inclusion?flow=assessment"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-700 to-sky-500 px-4 py-2 font-bold text-white shadow-sm hover:from-blue-800 hover:to-sky-600"
               >
-                02 · Financial Inclusion
-                <ArrowRight className="h-3 w-3" />
+                Continue to Step 2: Financial Inclusion
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
-                to="/financial-wellbeing"
-                className="inline-flex items-center gap-1 rounded-lg bg-white border border-sky-200 px-3 py-1.5 font-semibold text-blue-700 hover:bg-sky-100"
+                to="/dashboard#decision"
+                className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-white px-3.5 py-2 font-semibold text-blue-700 hover:bg-sky-100"
               >
-                04 · Financial Well-being
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-              <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800"
-              >
-                Combined Dossier
+                View Dossier
               </Link>
             </div>
           </div>

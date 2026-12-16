@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   BarChart,
   Bar,
@@ -16,6 +16,8 @@ import { useLoanCase } from "../context/LoanCaseContext";
 import PageHeader from "../components/PageHeader";
 import MetricCard from "../components/MetricCard";
 import DataTable from "../components/DataTable";
+import AssessmentProgressBar from "../components/AssessmentProgressBar";
+import NextStepReminderModal from "../components/NextStepReminderModal";
 
 const STAKEHOLDER_TABS = [
   "Overview",
@@ -35,9 +37,13 @@ const RESEARCH_TABS = [
 ] as const;
 
 export default function FinancialInclusionPage() {
+  const [searchParams] = useSearchParams();
+  const isAssessmentFlow = searchParams.get("flow") === "assessment";
   const { loanCase, recordFinancialInclusion } = useLoanCase();
   const [audience, setAudience] = useState<"stakeholder" | "research">("stakeholder");
-  const [sTab, setSTab] = useState<(typeof STAKEHOLDER_TABS)[number]>("Overview");
+  const [sTab, setSTab] = useState<(typeof STAKEHOLDER_TABS)[number]>(() =>
+    isAssessmentFlow ? "Individual Assessment" : "Overview"
+  );
   const [rTab, setRTab] = useState<(typeof RESEARCH_TABS)[number]>("Dataset & Quality");
 
   const [overview, setOverview] = useState<any | null>(null);
@@ -45,6 +51,7 @@ export default function FinancialInclusionPage() {
   const [formValues, setFormValues] = useState<Record<string, number | null>>({});
   const [indResult, setIndResult] = useState<any | null>(null);
   const [indLoading, setIndLoading] = useState(false);
+  const [showNextReminder, setShowNextReminder] = useState(false);
 
   const [gapScope, setGapScope] = useState("All respondents");
   const [gapValue, setGapValue] = useState("");
@@ -58,6 +65,13 @@ export default function FinancialInclusionPage() {
 
   const [research, setResearch] = useState<any | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isAssessmentFlow) {
+      setAudience("stakeholder");
+      setSTab("Individual Assessment");
+    }
+  }, [isAssessmentFlow]);
 
   useEffect(() => {
     apiGet<any>("/api/financial-inclusion/overview")
@@ -120,6 +134,12 @@ export default function FinancialInclusionPage() {
 
   async function handleAssessIndividual(e: React.FormEvent) {
     e.preventDefault();
+    if (isAssessmentFlow && !loanCase.creditRisk) {
+      setError(
+        "Please complete Step 1 (Applicant Credit Risk Assessment) first before completing Step 2."
+      );
+      return;
+    }
     setIndLoading(true);
     setError(null);
     try {
@@ -132,6 +152,9 @@ export default function FinancialInclusionPage() {
           dimensionScores: res.result.dimension_scores || {},
           suggestedActionsCount: res.result.explanation?.suggested_actions?.length || 0,
         });
+        if (!loanCase.financialWellbeing) {
+          setShowNextReminder(true);
+        }
       }
     } catch (err: any) {
       setError(err.message);
@@ -163,8 +186,24 @@ export default function FinancialInclusionPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      <NextStepReminderModal
+        open={showNextReminder}
+        onClose={() => setShowNextReminder(false)}
+        title="Inclusion Profile Recorded — Final Support Step"
+        description={`Step 2 (Additional Support) is complete for ${loanCase.applicantReference}. Proceed to the final supporting assessment before making your final loan decision:`}
+        upcomingSteps={[
+          {
+            label: "Step 3 (Final)",
+            title: "Explainable Financial Well-being Assessment",
+            note: "Additional support: saving habits, budgeting capability gaps, and officer guidance.",
+          },
+        ]}
+        primaryLabel="Move to Step 3: Financial Well-being"
+        primaryTo="/financial-wellbeing?flow=assessment"
+      />
+      <AssessmentProgressBar currentStep={2} />
       <PageHeader
-        eyebrow="Component 02 · Digital Financial Inclusion"
+        eyebrow="Step 2 of 3 · Component 02 · Supporting Context"
         title="Financial Inclusion Profiling & Gap Analytics"
         subtitle="Five-dimensional financial inclusion assessment (Connectivity, Financial Access, Digital Usage, Digital Safety, and Resilience) across global economies."
         actions={
@@ -405,22 +444,28 @@ export default function FinancialInclusionPage() {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-5 py-3.5 text-xs">
-                        <span className="font-semibold text-blue-900">
-                          Inclusion profile saved to Loan Case{" "}
-                          <strong>{loanCase.applicantReference}</strong>.
-                        </span>
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-5 py-4 text-xs">
+                        <div className="space-y-0.5 text-slate-800">
+                          <div className="font-bold text-emerald-800">
+                            Step 2 Complete · Inclusion profile saved to Loan Case{" "}
+                            <strong>{loanCase.applicantReference}</strong>
+                          </div>
+                          <p className="text-slate-600">
+                            Final step: run Step 3 (Explainable Financial Well-being Assessment) for
+                            complete supporting context.
+                          </p>
+                        </div>
                         <div className="flex flex-wrap gap-2">
                           <Link
-                            to="/financial-wellbeing"
-                            className="inline-flex items-center gap-1 rounded-lg bg-white border border-sky-200 px-3 py-1.5 font-semibold text-blue-700 hover:bg-sky-100"
+                            to="/financial-wellbeing?flow=assessment"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-700 to-sky-500 px-4 py-2 font-bold text-white shadow-sm hover:from-blue-800 hover:to-sky-600"
                           >
-                            04 · Financial Well-being
-                            <ArrowRight className="h-3 w-3" />
+                            Continue to Step 3: Financial Well-being
+                            <ArrowRight className="h-3.5 w-3.5" />
                           </Link>
                           <Link
-                            to="/dashboard"
-                            className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800"
+                            to="/dashboard#decision"
+                            className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-white px-3.5 py-2 font-semibold text-blue-700 hover:bg-sky-100"
                           >
                             Combined Dossier
                           </Link>

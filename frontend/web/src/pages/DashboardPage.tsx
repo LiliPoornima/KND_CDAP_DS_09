@@ -119,6 +119,7 @@ export default function DashboardPage() {
     setApplicantReference,
     selectCase,
     saveOfficerDecision,
+    cancelLoanCase,
     resetLoanCase,
   } = useLoanCase();
   const [refInput, setRefInput] = useState(loanCase.applicantReference);
@@ -238,7 +239,7 @@ export default function DashboardPage() {
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link
-              to="/applicant-assessment"
+              to="/applicant-assessment?flow=assessment"
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-sky-500 px-5 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/20 transition hover:from-blue-800 hover:to-sky-600"
             >
               Start Loan Assessment
@@ -442,7 +443,7 @@ export default function DashboardPage() {
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
-                    01 · Credit Risk
+                    Step 1 · Credit Risk (Primary)
                   </span>
                   {loanCase.creditRisk ? (
                     <span
@@ -481,10 +482,10 @@ export default function DashboardPage() {
                 )}
               </div>
               <Link
-                to="/applicant-assessment"
+                to="/applicant-assessment?flow=assessment"
                 className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:underline"
               >
-                {loanCase.creditRisk ? "Review / Re-run Screening" : "Run Credit Screening"}
+                {loanCase.creditRisk ? "Review / Re-run Step 1" : "Start Step 1 Screening"}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -494,7 +495,7 @@ export default function DashboardPage() {
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
-                    02 · Inclusion
+                    Step 2 · Inclusion (Support)
                   </span>
                   {loanCase.financialInclusion ? (
                     <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-blue-800">
@@ -526,10 +527,10 @@ export default function DashboardPage() {
                 )}
               </div>
               <Link
-                to="/financial-inclusion"
+                to="/financial-inclusion?flow=assessment"
                 className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:underline"
               >
-                {loanCase.financialInclusion ? "Review Inclusion Profile" : "Run Inclusion Check"}
+                {loanCase.financialInclusion ? "Review Step 2 Profile" : "Run Step 2 Inclusion Form"}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -566,7 +567,7 @@ export default function DashboardPage() {
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
-                    04 · Well-being
+                    Step 3 · Well-being (Support)
                   </span>
                   {loanCase.financialWellbeing ? (
                     <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
@@ -599,10 +600,10 @@ export default function DashboardPage() {
                 )}
               </div>
               <Link
-                to="/financial-wellbeing"
+                to="/financial-wellbeing?flow=assessment"
                 className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:underline"
               >
-                {loanCase.financialWellbeing ? "Review Well-being" : "Run Well-being Check"}
+                {loanCase.financialWellbeing ? "Review Step 3 Well-being" : "Run Step 3 Check"}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -610,6 +611,7 @@ export default function DashboardPage() {
 
           {/* Bank Officer Final Decision Record */}
           <form
+            id="decision"
             onSubmit={handleSaveDecision}
             className="rounded-2xl border border-sky-200/80 bg-sky-50/60 p-4 sm:p-5 space-y-3"
           >
@@ -826,7 +828,7 @@ export default function DashboardPage() {
                           <td className="px-4 py-3 text-slate-500">
                             {new Date(c.updated_at).toLocaleDateString()}
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
                             <button
                               type="button"
                               onClick={() => selectCase(c.applicant_reference)}
@@ -834,6 +836,23 @@ export default function DashboardPage() {
                             >
                               {active ? "Active" : "Open Case"}
                             </button>
+                            {(c.status === "Pending" || c.status === "In Review") && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (
+                                    window.confirm(
+                                      `Cancel incomplete loan application ${c.applicant_reference}?`
+                                    )
+                                  ) {
+                                    await cancelLoanCase(c.applicant_reference);
+                                  }
+                                }}
+                                className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100"
+                              >
+                                Cancel
+                              </button>
+                            )}
                           </td>
                         </tr>
                       );

@@ -99,6 +99,7 @@ html.dark .dark-popover .text-blue-800 {
 
 html.dark .dark-popover .bg-sky-50,
 html.dark .dark-popover .bg-sky-50\/40,
+html.dark .dark-popover .bg-sky-50\/70,
 html.dark .dark-popover .bg-slate-50,
 html.dark .dark-popover .bg-slate-50\/70 {
   background-color: #091426 !important;
@@ -303,6 +304,7 @@ html.dark main .bg-sky-50\/90,
 html.dark main .bg-sky-100,
 html.dark main .bg-sky-100\/80,
 html.dark main .bg-slate-50,
+html.dark main .bg-slate-50\/50,
 html.dark main .bg-slate-100,
 html.dark main .bg-blue-50,
 html.dark main .bg-blue-100 {
@@ -344,10 +346,16 @@ html.dark main .bg-amber-50 code {
   color: #fef3c7 !important;
 }
 
-html.dark main .bg-emerald-50 {
+html.dark main .bg-emerald-50,
+html.dark main .bg-emerald-50\/40,
+html.dark main .bg-emerald-50\/70 {
   background-color: rgba(16, 185, 129, 0.14) !important;
   border-color: rgba(16, 185, 129, 0.35) !important;
   color: #a7f3d0 !important;
+}
+
+html.dark main .text-emerald-800 {
+  color: #6ee7b7 !important;
 }
 
 html.dark main .bg-rose-50 {

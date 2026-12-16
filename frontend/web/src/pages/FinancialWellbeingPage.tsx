@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   BarChart,
   Bar,
@@ -25,6 +25,7 @@ import { useLoanCase } from "../context/LoanCaseContext";
 import PageHeader from "../components/PageHeader";
 import MetricCard from "../components/MetricCard";
 import DataTable from "../components/DataTable";
+import AssessmentProgressBar from "../components/AssessmentProgressBar";
 
 const SECTIONS = [
   "Overview",
@@ -38,6 +39,8 @@ const SECTIONS = [
 ] as const;
 
 export default function FinancialWellbeingPage() {
+  const [searchParams] = useSearchParams();
+  const isAssessmentFlow = searchParams.get("flow") === "assessment";
   const { loanCase, recordFinancialWellbeing } = useLoanCase();
   const [activeSection, setActiveSection] = useState<(typeof SECTIONS)[number]>("Individual Assessment");
   const [overview, setOverview] = useState<any | null>(null);
@@ -53,6 +56,12 @@ export default function FinancialWellbeingPage() {
   // Full What-If state
   const [whatIfChanges, setWhatIfChanges] = useState<Record<string, any>>({});
   const [whatIfResult, setWhatIfResult] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (isAssessmentFlow) {
+      setActiveSection("Individual Assessment");
+    }
+  }, [isAssessmentFlow]);
 
   useEffect(() => {
     apiGet<any>("/api/financial-capability/overview")
@@ -95,6 +104,18 @@ export default function FinancialWellbeingPage() {
 
   async function handleAssess(e?: React.FormEvent) {
     if (e) e.preventDefault();
+    if (isAssessmentFlow && !loanCase.creditRisk) {
+      setError(
+        "Please complete Step 1 (Applicant Credit Risk Assessment) first before completing Step 3."
+      );
+      return;
+    }
+    if (isAssessmentFlow && !loanCase.financialInclusion) {
+      setError(
+        "Please complete Step 2 (Financial Inclusion Profiling & Gap Analytics) before completing Step 3."
+      );
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
@@ -147,8 +168,9 @@ export default function FinancialWellbeingPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      <AssessmentProgressBar currentStep={3} />
       <PageHeader
-        eyebrow="Component 04B · CFPB NFWBS Well-being Support"
+        eyebrow="Step 3 of 3 · Component 03 · Supporting Context"
         title="Explainable Financial Well-being Assessment"
         subtitle="Evaluate saving habits, budgeting, financial knowledge, and resilience to provide bank officers with structured, human-led lending context."
       />
@@ -432,14 +454,21 @@ export default function FinancialWellbeingPage() {
               </div>
 
               {/* Connected Loan Case Workflow Banner */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/80 px-5 py-3.5 text-xs">
-                <span className="font-semibold text-blue-900">
-                  Financial Well-being saved to Loan Case{" "}
-                  <strong>{loanCase.applicantReference}</strong>.
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-5 py-4 text-xs">
+                <div className="space-y-0.5 text-slate-800">
+                  <div className="font-bold text-emerald-800">
+                    Step 3 Complete · Financial Well-being saved to Loan Case{" "}
+                    <strong>{loanCase.applicantReference}</strong>
+                  </div>
+                  <p className="text-slate-600">
+                    {loanCase.creditRisk && loanCase.financialInclusion
+                      ? "All 3 assessment steps are complete. Review the combined dossier and record the final loan decision."
+                      : "Review the combined dossier to finalize or complete any remaining steps."}
+                  </p>
+                </div>
                 <Link
-                  to="/dashboard"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-1.5 font-semibold text-white hover:bg-blue-800"
+                  to="/dashboard#decision"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 font-bold text-white shadow-sm hover:bg-emerald-700"
                 >
                   Open Combined Loan Decision Dossier
                   <ArrowRight className="h-3.5 w-3.5" />
