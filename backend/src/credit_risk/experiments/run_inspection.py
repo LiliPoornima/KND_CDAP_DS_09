@@ -1,4 +1,4 @@
-"""Run reproducible, dataset-specific Component 1 credit-risk baselines."""
+"""Run reproducible Home Credit baselines and follow-up analyses."""
 
 import argparse
 from pathlib import Path
@@ -7,7 +7,6 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
@@ -19,19 +18,6 @@ from backend.src.credit_risk.common.cr_evaluation import (
 from backend.src.credit_risk.common.cr_calibration import (
     cr_bootstrap_group_calibration,
     cr_group_calibration_summary,
-)
-from backend.src.credit_risk.credit_card_default.experiment import (
-    cr_prepare_credit_card_dataset_from_file,
-    cr_run_credit_card_baselines,
-)
-from backend.src.credit_risk.credit_card_default.feature_engineering import (
-    BILL_AMOUNT_COLUMNS,
-    PAYMENT_AMOUNT_COLUMNS,
-    PAYMENT_STATUS_COLUMNS,
-)
-from backend.src.credit_risk.credit_card_default.training import (
-    cr_train_credit_card_logistic_regression,
-    cr_train_credit_card_random_forest,
 )
 from backend.src.credit_risk.experiments.cr_ablation import (
     cr_run_validation_selected_feature_ablation,
@@ -48,15 +34,6 @@ from backend.src.credit_risk.fairness.cr_explanation_stability import (
 from backend.src.credit_risk.explainability.cr_explainability import (
     cr_explain_model,
 )
-from backend.src.credit_risk.give_me_some_credit.experiment import (
-    cr_prepare_dataset,
-)
-from backend.src.credit_risk.give_me_some_credit.model import (
-    TARGET_COLUMN as GIVE_ME_SOME_CREDIT_TARGET,
-    cr_evaluate_model,
-    cr_train_logistic_regression,
-    cr_train_random_forest,
-)
 from backend.src.credit_risk.home_credit.experiment import (
     cr_prepare_home_credit_dataset_from_archive,
     cr_run_home_credit_baselines,
@@ -69,9 +46,10 @@ from backend.src.credit_risk.home_credit.training import (
     cr_train_home_credit_logistic_regression,
     cr_train_home_credit_random_forest,
 )
-from backend.src.credit_risk.credit_card_default.preprocessing import (
-    TARGET_COLUMN as CREDIT_CARD_TARGET,
-)
+
+# Seed offset used for the saved Home Credit calibration intervals. Keep it
+# fixed so that a rerun reproduces the reported numbers.
+HOME_CREDIT_SEED_OFFSET = 2000
 
 
 def _select_threshold(validation: pd.DataFrame, target: str, model: Any) -> tuple[float, pd.DataFrame]:
@@ -88,151 +66,6 @@ def _select_threshold(validation: pd.DataFrame, target: str, model: Any) -> tupl
         kind="stable",
     ).iloc[0]
     return float(best["Threshold"]), threshold_table
-
-
-def cr_run_give_me_some_credit(
-    source_csv: str | Path,
-    output_dir: str | Path,
-    *,
-    random_state: int = 42,
-) -> dict[str, Any]:
-    """Reprepare and evaluate Give Me Some Credit without touching old outputs."""
-
-    output = Path(output_dir)
-    train, test, metadata = cr_prepare_dataset(
-        pd.read_csv(source_csv),
-        output_dir=output / "prepared",
-        random_state=random_state,
-    )
-    validation = metadata["validation_processed"]
-    model_metrics: dict[str, dict[str, Any]] = {}
-    comparisons = []
-    threshold_tables = []
-    subgroup_calibration_metrics = []
-    subgroup_calibration_bins = []
-    models = {
-        "Logistic Regression": cr_train_logistic_regression(train),
-        "Random Forest": cr_train_random_forest(train),
-    }
-
-    for model_name, model in models.items():
-        threshold, threshold_table = _select_threshold(
-            validation,
-            GIVE_ME_SOME_CREDIT_TARGET,
-            model,
-        )
-        threshold_table.insert(0, "Model", model_name)
-        threshold_tables.append(threshold_table)
-        metrics = cr_evaluate_model(
-            model,
-            test,
-            threshold=threshold,
-        )
-        positive_index = list(model.classes_).index(1)
-        test_probabilities = model.predict_proba(
-            test.drop(columns=[GIVE_ME_SOME_CREDIT_TARGET])
-        )[:, positive_index]
-        test_predictions = (test_probabilities >= threshold).astype(int)
-        cr_bootstrap_binary_performance(
-            test[GIVE_ME_SOME_CREDIT_TARGET],
-            test_probabilities,
-            threshold=threshold,
-            random_state=random_state,
-        ).to_csv(
-            output
-            / f"{model_name.lower().replace(' ', '_')}_performance_confidence_intervals.csv",
-            index=False,
-        )
-        model_metrics[model_name] = metrics
-        comparisons.append(
-            {
-                "Model": model_name,
-                "Validation-selected threshold": threshold,
-                "Test accuracy": metrics["accuracy"],
-                "Test precision": metrics["precision"],
-                "Test recall": metrics["recall"],
-                "Test F1-score": metrics["f1_score"],
-                "Test ROC-AUC": metrics["roc_auc"],
-                "Test PR-AUC": metrics["pr_auc_average_precision"],
-                "Test Brier score": metrics["brier_score"],
-                "Test log loss": metrics["log_loss"],
-                "Test expected calibration error": metrics[
-                    "expected_calibration_error"
-                ],
-            }
-        )
-
-        for group_name, groups in (
-            ("age", cr_bin_age_groups(test["age"])),
-            (
-                "dependents",
-                test["NumberOfDependents"].map(
-                    lambda value: "0" if value == 0 else ("1" if value == 1 else "2+")
-                ),
-            ),
-        ):
-            fairness = cr_analyze_group_fairness(
-                test[GIVE_ME_SOME_CREDIT_TARGET],
-                test_predictions,
-                groups,
-                attribute_name=group_name,
-            )
-            calibration = cr_group_calibration_summary(
-                test[GIVE_ME_SOME_CREDIT_TARGET],
-                test_probabilities,
-                groups,
-                attribute_name=group_name,
-            )
-            calibration_metrics = calibration["group_metrics"].copy()
-            calibration_metrics.insert(0, "Model", model_name)
-            subgroup_calibration_metrics.append(calibration_metrics)
-            calibration_bins = calibration["calibration_bins"].copy()
-            calibration_bins.insert(0, "Model", model_name)
-            subgroup_calibration_bins.append(calibration_bins)
-            uncertainty = cr_bootstrap_group_fairness(
-                test[GIVE_ME_SOME_CREDIT_TARGET],
-                test_predictions,
-                groups,
-                attribute_name=group_name,
-                random_state=42,
-            )
-            fairness["group_metrics"].to_csv(
-                output / f"{model_name.lower().replace(' ', '_')}_{group_name}_fairness.csv",
-                index=False,
-            )
-            safe_name = model_name.lower().replace(" ", "_")
-            uncertainty["group_confidence_intervals"].to_csv(
-                output / f"{safe_name}_{group_name}_group_confidence_intervals.csv",
-                index=False,
-            )
-            uncertainty["disparity_confidence_intervals"].to_csv(
-                output / f"{safe_name}_{group_name}_gap_confidence_intervals.csv",
-                index=False,
-            )
-
-        pd.DataFrame(metrics["calibration_bins"]).to_csv(
-            output / f"{model_name.lower().replace(' ', '_')}_calibration_bins.csv",
-            index=False,
-        )
-
-    pd.concat(threshold_tables, ignore_index=True).to_csv(
-        output / "threshold_analysis.csv",
-        index=False,
-    )
-    pd.concat(subgroup_calibration_metrics, ignore_index=True).to_csv(
-        output / "subgroup_calibration_metrics.csv", index=False
-    )
-    pd.concat(subgroup_calibration_bins, ignore_index=True).to_csv(
-        output / "subgroup_calibration_bins.csv", index=False
-    )
-    pd.DataFrame(comparisons).set_index("Model").to_csv(
-        output / "model_comparison.csv"
-    )
-    return {
-        "models": models,
-        "test_metrics": model_metrics,
-        "comparison": pd.DataFrame(comparisons).set_index("Model"),
-    }
 
 
 def cr_run_explanation_stability(
@@ -456,43 +289,22 @@ def cr_run_saved_split_explanation_resampling(
     training_fraction: float = 0.70,
     resample_states: tuple[int, ...] = (42, 43, 44, 45, 46),
 ) -> dict[str, dict[str, Any]]:
-    """Run the training-row resampling stability check on all saved datasets."""
+    """Run the training-row resampling stability check on the saved splits."""
 
     root = Path(output_root)
     results = {}
     for dataset, target in (
-        ("give_me_some_credit", GIVE_ME_SOME_CREDIT_TARGET),
-        ("credit_card_default", CREDIT_CARD_TARGET),
         ("home_credit", HOME_CREDIT_TARGET),
     ):
         run_dir = root / dataset / "completion_run"
         prepared_dir = run_dir / "prepared"
         train = pd.read_csv(prepared_dir / "train_processed.csv")
         test = pd.read_csv(prepared_dir / "test_processed.csv")
-        if dataset == "home_credit":
-            template = cr_create_home_credit_random_forest(
-                train,
-                target_column=target,
-            )
-        else:
-            template = Pipeline(
-                [
-                    (
-                        "classifier",
-                        RandomForestClassifier(
-                            n_estimators=200,
-                            class_weight="balanced",
-                            random_state=42,
-                            n_jobs=-1,
-                        ),
-                    )
-                ]
-            )
-        output_dir = (
-            run_dir
-            if dataset == "give_me_some_credit"
-            else run_dir / "explainability"
+        template = cr_create_home_credit_random_forest(
+            train,
+            target_column=target,
         )
+        output_dir = run_dir / "explainability"
         results[dataset] = cr_run_training_subsample_explanation_stability(
             template,
             train,
@@ -516,22 +328,6 @@ def cr_run_saved_split_group_calibration(
 
     root = Path(output_root)
     configurations = {
-        "give_me_some_credit": {
-            "target": GIVE_ME_SOME_CREDIT_TARGET,
-            "trainers": {
-                "Logistic Regression": cr_train_logistic_regression,
-                "Random Forest": cr_train_random_forest,
-            },
-            "metrics_dir": Path("completion_run"),
-        },
-        "credit_card_default": {
-            "target": CREDIT_CARD_TARGET,
-            "trainers": {
-                "Logistic Regression": cr_train_credit_card_logistic_regression,
-                "Random Forest": cr_train_credit_card_random_forest,
-            },
-            "metrics_dir": Path("completion_run/metrics"),
-        },
         "home_credit": {
             "target": HOME_CREDIT_TARGET,
             "trainers": {
@@ -542,25 +338,13 @@ def cr_run_saved_split_group_calibration(
         },
     }
     results = {}
-    for dataset_index, (dataset, config) in enumerate(configurations.items()):
+    for dataset, config in configurations.items():
         run_dir = root / dataset / "completion_run"
         prepared_dir = run_dir / "prepared"
         train = pd.read_csv(prepared_dir / "train_processed.csv")
         test = pd.read_csv(prepared_dir / "test_processed.csv")
         target = config["target"]
-        if dataset == "give_me_some_credit":
-            groups = pd.DataFrame(
-                {
-                    "age": test["age"],
-                    "dependents": test["NumberOfDependents"].map(
-                        lambda value: "0"
-                        if value == 0
-                        else ("1" if value == 1 else "2+")
-                    ),
-                }
-            )
-        else:
-            groups = pd.read_csv(prepared_dir / "test_groups.csv")
+        groups = pd.read_csv(prepared_dir / "test_groups.csv")
 
         metric_tables = []
         bin_tables = []
@@ -591,7 +375,7 @@ def cr_run_saved_split_group_calibration(
                     n_bootstrap=1000,
                     random_state=(
                         random_state
-                        + dataset_index * 1000
+                        + HOME_CREDIT_SEED_OFFSET
                         + model_index * 100
                         + attribute_index
                     ),
@@ -631,122 +415,6 @@ def cr_run_extended_dataset_analyses(
 
     root = Path(output_root)
     results: dict[str, Any] = {}
-
-    # Give Me Some Credit feature ablations are already part of the completed
-    # run. Refit the same scenarios only to attach held-out subgroup results.
-    gmsc_dir = root / "give_me_some_credit" / "completion_run"
-    gmsc_prepared = gmsc_dir / "prepared"
-    gmsc_train = pd.read_csv(gmsc_prepared / "train_processed.csv")
-    gmsc_validation = pd.read_csv(gmsc_prepared / "validation_processed.csv")
-    gmsc_test = pd.read_csv(gmsc_prepared / "test_processed.csv")
-    gmsc_groups = pd.DataFrame(
-        {
-            "age": gmsc_test["age"],
-            "dependents": gmsc_test["NumberOfDependents"].map(
-                lambda value: "0" if value == 0 else ("1" if value == 1 else "2+")
-            ),
-        }
-    )
-    gmsc_feature_groups = {
-        "delinquency_aggregate": [
-            "TotalDelinquencyCount",
-            "SevereDelinquencyCount",
-        ],
-        "account_aggregate": ["TotalOpenCreditAccounts"],
-        "dependents_indicator": ["HasDependents"],
-    }
-    results["give_me_some_credit_ablation_subgroups"] = (
-        cr_run_validation_selected_feature_ablation(
-            gmsc_train,
-            gmsc_validation,
-            gmsc_test,
-            gmsc_feature_groups,
-            trainer=cr_train_random_forest,
-            model_name="Random Forest",
-            target_column=GIVE_ME_SOME_CREDIT_TARGET,
-            test_groups=gmsc_groups,
-            subgroup_output_path=gmsc_dir / "feature_ablation_subgroup_metrics.csv",
-            subgroup_calibration_output_path=(
-                gmsc_dir / "feature_ablation_subgroup_calibration.csv"
-            ),
-            subgroup_calibration_bins_output_path=(
-                gmsc_dir / "feature_ablation_subgroup_calibration_bins.csv"
-            ),
-            paired_comparison_output_path=(
-                gmsc_dir / "feature_ablation_paired_comparison_confidence_intervals.csv"
-            ),
-            paired_fairness_comparison_output_path=(
-                gmsc_dir
-                / "feature_ablation_paired_fairness_gap_confidence_intervals.csv"
-            ),
-        )
-    )
-
-    credit_card_dir = root / "credit_card_default" / "completion_run"
-    credit_card_prepared = credit_card_dir / "prepared"
-    credit_card_train = pd.read_csv(
-        credit_card_prepared / "train_processed.csv"
-    )
-    credit_card_validation = pd.read_csv(
-        credit_card_prepared / "validation_processed.csv"
-    )
-    credit_card_test = pd.read_csv(
-        credit_card_prepared / "test_processed.csv"
-    )
-    credit_card_test_groups = pd.read_csv(
-        credit_card_prepared / "test_groups.csv"
-    )
-    credit_card_target = CREDIT_CARD_TARGET
-    credit_card_features = [
-        column for column in credit_card_train.columns
-        if column != credit_card_target
-    ]
-    credit_card_groups = {
-        "repayment_status_history": [
-            *[column for column in PAYMENT_STATUS_COLUMNS if column in credit_card_features],
-            "BehavioralDelinquencyMonths",
-            "MaximumReportedDelayLevel",
-        ],
-        "monthly_amount_history": [
-            "LIMIT_BAL",
-            *[column for column in BILL_AMOUNT_COLUMNS if column in credit_card_features],
-            *[column for column in PAYMENT_AMOUNT_COLUMNS if column in credit_card_features],
-        ],
-        "derived_payment_summaries": [
-            "MonthsWithPositivePayment",
-            "MeanPositiveBillPaymentRatio",
-        ],
-    }
-    results["credit_card_default_ablation"] = (
-        cr_run_validation_selected_feature_ablation(
-            credit_card_train,
-            credit_card_validation,
-            credit_card_test,
-            credit_card_groups,
-            trainer=cr_train_credit_card_random_forest,
-            model_name="Random Forest",
-            target_column=credit_card_target,
-            output_path=credit_card_dir / "metrics" / "feature_ablation.csv",
-            test_groups=credit_card_test_groups,
-            subgroup_output_path=credit_card_dir / "metrics" / "feature_ablation_subgroup_metrics.csv",
-            subgroup_calibration_output_path=(
-                credit_card_dir / "metrics" / "feature_ablation_subgroup_calibration.csv"
-            ),
-            subgroup_calibration_bins_output_path=(
-                credit_card_dir / "metrics" / "feature_ablation_subgroup_calibration_bins.csv"
-            ),
-            paired_comparison_output_path=(
-                credit_card_dir
-                / "metrics"
-                / "feature_ablation_paired_comparison_confidence_intervals.csv"
-            ),
-            paired_fairness_comparison_output_path=(
-                credit_card_dir
-                / "metrics"
-                / "feature_ablation_paired_fairness_gap_confidence_intervals.csv"
-            ),
-        )
-    )
 
     home_credit_dir = root / "home_credit" / "completion_run"
     home_credit_prepared = home_credit_dir / "prepared"
@@ -836,33 +504,20 @@ def cr_run_saved_performance_uncertainty(
     """
     root = Path(output_root)
     specifications = {
-        "give_me_some_credit": (
-            GIVE_ME_SOME_CREDIT_TARGET,
-            cr_train_logistic_regression,
-            cr_train_random_forest,
-            False,
-        ),
-        "credit_card_default": (
-            CREDIT_CARD_TARGET,
-            cr_train_credit_card_logistic_regression,
-            cr_train_credit_card_random_forest,
-            False,
-        ),
         "home_credit": (
             HOME_CREDIT_TARGET,
             cr_train_home_credit_logistic_regression,
             cr_train_home_credit_random_forest,
-            True,
         ),
     }
     results: dict[str, pd.DataFrame] = {}
-    for dataset, (target, logistic_trainer, forest_trainer, home_credit) in specifications.items():
+    for dataset, (target, logistic_trainer, forest_trainer) in specifications.items():
         base = root / dataset / "completion_run"
         prepared = base / "prepared"
         train = pd.read_csv(prepared / "train_processed.csv")
         validation = pd.read_csv(prepared / "validation_processed.csv")
         test = pd.read_csv(prepared / "test_processed.csv")
-        destination = base / ("metrics" if dataset != "give_me_some_credit" else "")
+        destination = base / "metrics"
         destination.mkdir(parents=True, exist_ok=True)
         trainers = {
             "logistic_regression": logistic_trainer,
@@ -872,11 +527,7 @@ def cr_run_saved_performance_uncertainty(
         probabilities_by_model: dict[str, np.ndarray] = {}
         thresholds_by_model: dict[str, float] = {}
         for model_key, trainer in trainers.items():
-            model = (
-                trainer(train, target_column=target)
-                if home_credit
-                else trainer(train)
-            )
+            model = trainer(train, target_column=target)
             threshold, _ = _select_threshold(validation, target, model)
             positive_index = list(model.classes_).index(1)
             probabilities = model.predict_proba(
@@ -925,65 +576,38 @@ def cr_run_saved_performance_uncertainty(
 def cr_run_component1_inspection(
     *,
     output_root: str | Path,
-    give_me_some_credit_csv: str | Path | None = None,
-    credit_card_archive: str | Path | None = None,
-    home_credit_archive: str | Path | None = None,
+    home_credit_archive: str | Path,
     random_state: int = 42,
 ) -> dict[str, Any]:
-    """Run each supplied dataset independently and save isolated outputs."""
+    """Run the Home Credit baselines and save their outputs."""
 
     root = Path(output_root)
-    results: dict[str, Any] = {}
-    if give_me_some_credit_csv is not None:
-        results["give_me_some_credit"] = cr_run_give_me_some_credit(
-            give_me_some_credit_csv,
-            root / "give_me_some_credit" / "completion_run",
-            random_state=random_state,
-        )
-    if credit_card_archive is not None:
-        destination = root / "credit_card_default" / "completion_run"
-        train, test, metadata = cr_prepare_credit_card_dataset_from_file(
-            credit_card_archive,
-            output_dir=destination / "prepared",
-            random_state=random_state,
-        )
-        results["credit_card_default"] = cr_run_credit_card_baselines(
+    destination = root / "home_credit" / "completion_run"
+    train, test, metadata = cr_prepare_home_credit_dataset_from_archive(
+        home_credit_archive,
+        output_dir=destination / "prepared",
+        random_state=random_state,
+    )
+    return {
+        "home_credit": cr_run_home_credit_baselines(
             train,
             metadata["validation_processed"],
             test,
             test_groups=metadata["audit_groups"]["test"],
             output_dir=destination / "metrics",
         )
-    if home_credit_archive is not None:
-        destination = root / "home_credit" / "completion_run"
-        train, test, metadata = cr_prepare_home_credit_dataset_from_archive(
-            home_credit_archive,
-            output_dir=destination / "prepared",
-            random_state=random_state,
-        )
-        results["home_credit"] = cr_run_home_credit_baselines(
-            train,
-            metadata["validation_processed"],
-            test,
-            test_groups=metadata["audit_groups"]["test"],
-            output_dir=destination / "metrics",
-        )
-    if not results:
-        raise ValueError("Provide at least one dataset path to run.")
-    return results
+    }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-root", default="outputs/credit_risk")
-    parser.add_argument("--give-me-some-credit-csv")
-    parser.add_argument("--credit-card-archive")
     parser.add_argument("--home-credit-archive")
     parser.add_argument("--random-state", type=int, default=42)
     parser.add_argument(
         "--run-extended-analysis",
         action="store_true",
-        help="Run saved-split feature ablations for all datasets and Home Credit explanation stability.",
+        help="Run saved-split Home Credit feature ablation and explanation stability.",
     )
     parser.add_argument(
         "--complete-ablation-uncertainty-review",
@@ -1006,15 +630,8 @@ def main() -> None:
         help="Compare Random Forest explanations across stratified training-row resamples.",
     )
     args = parser.parse_args()
-    has_baseline_input = any(
-        (
-            args.give_me_some_credit_csv,
-            args.credit_card_archive,
-            args.home_credit_archive,
-        )
-    )
     if (
-        not has_baseline_input
+        not args.home_credit_archive
         and not args.run_extended_analysis
         and not args.complete_ablation_uncertainty_review
         and not args.complete_uncertainty_review
@@ -1022,17 +639,15 @@ def main() -> None:
         and not args.complete_explanation_resampling_review
     ):
         parser.error(
-            "Provide a dataset input or use --run-extended-analysis with saved splits."
+            "Provide --home-credit-archive or use --run-extended-analysis with saved splits."
         )
     results = (
         cr_run_component1_inspection(
             output_root=args.output_root,
-            give_me_some_credit_csv=args.give_me_some_credit_csv,
-            credit_card_archive=args.credit_card_archive,
             home_credit_archive=args.home_credit_archive,
             random_state=args.random_state,
         )
-        if has_baseline_input
+        if args.home_credit_archive
         else {}
     )
     for dataset, result in results.items():

@@ -23,43 +23,17 @@ from frontend.components.credit_risk_cross_country import (
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_ROOT = PROJECT_ROOT / "outputs" / "credit_risk"
 
-DATASETS = {
-    "Give Me Some Credit": {
-        "key": "give_me_some_credit",
-        "label": "Serious delinquency within two years",
-        "geography": "Geography is not identified in the supplied competition files.",
-        "comparison": "completion_run/model_comparison.csv",
-        "metrics_dir": "completion_run",
-        "explainability_dir": "completion_run",
-        "limitations": (
-            "The available fields support age and dependents subgroup reviews. "
-            "The dataset does not include sex, race, or ethnicity fields."
-        ),
-    },
-    "Taiwan credit-card default": {
-        "key": "credit_card_default",
-        "label": "Next-month credit-card payment default",
-        "geography": "Taiwan; the supplied dataset describes Taiwan cardholders.",
-        "comparison": "completion_run/metrics/model_comparison.csv",
-        "metrics_dir": "completion_run/metrics",
-        "explainability_dir": "completion_run/explainability",
-        "limitations": (
-            "The audit uses the dataset's sex, age, education, and marital-status "
-            "fields. These historical sample results do not represent all borrowers."
-        ),
-    },
-    "Home Credit": {
-        "key": "home_credit",
-        "label": "Payment difficulty on early installments of a sampled loan",
-        "geography": "Geography is not established by the supplied competition files.",
-        "comparison": "completion_run/metrics/model_comparison.csv",
-        "metrics_dir": "completion_run/metrics",
-        "explainability_dir": "completion_run/explainability",
-        "limitations": (
-            "The audit uses gender and age groups. The four XNA gender records "
-            "are too few for a reliable standalone subgroup conclusion."
-        ),
-    },
+HOME_CREDIT = {
+    "key": "home_credit",
+    "label": "Payment difficulty on early installments of a sampled loan",
+    "geography": "Geography is not established by the supplied competition files.",
+    "comparison": "completion_run/metrics/model_comparison.csv",
+    "metrics_dir": "completion_run/metrics",
+    "explainability_dir": "completion_run/explainability",
+    "limitations": (
+        "The audit uses gender and age groups. The four XNA gender records "
+        "are too few for a reliable standalone subgroup conclusion."
+    ),
 }
 
 
@@ -140,15 +114,15 @@ def _render_borrower_prediction() -> None:
         st.markdown("**Requested credit**")
         amount_cols = st.columns(2)
         income = amount_cols[0].number_input(
-            "Annual income (source data units)", min_value=0.0, value=150000.0, step=10000.0
+            "Income (source data units)", min_value=0.0, value=150000.0, step=10000.0
         )
         requested_credit = amount_cols[1].number_input(
             "Requested loan amount (source data units)", min_value=0.0, value=500000.0, step=10000.0
         )
         amount_cols = st.columns(2)
         annuity = amount_cols[0].number_input(
-            "Estimated installment amount (source data units)", min_value=0.0, value=25000.0, step=1000.0,
-            help="Enter the proposed installment amount. Loan term is not a model feature in this dataset.",
+            "Installment, same period as income (source data units)", min_value=0.0, value=25000.0, step=1000.0,
+            help="If income is per year, enter one year of installments. Loan term is not a model feature in this dataset.",
         )
         goods_price = amount_cols[1].number_input(
             "Purchase price / goods value (source data units)", min_value=0.0, value=450000.0, step=10000.0
@@ -214,7 +188,11 @@ def _render_borrower_prediction() -> None:
             "NAME_EDUCATION_TYPE": education,
             "NAME_FAMILY_STATUS": family,
             "NAME_HOUSING_TYPE": housing,
-            "DAYS_EMPLOYED": -years_employed * 365.25,
+            "DAYS_EMPLOYED": (
+                np.nan
+                if income_type in {"Pensioner", "Unemployed"}
+                else -years_employed * 365.25
+            ),
             "OCCUPATION_TYPE": None if occupation_choice == "Unknown / not reported" else occupation_choice,
             "CNT_FAM_MEMBERS": household,
         }])
@@ -338,10 +316,11 @@ def _render_borrower_prediction() -> None:
     try:
         import shap
 
-        train_path = prepared_dir / "train_processed.csv"
-        background = pd.read_csv(train_path, usecols=APPLICATION_FEATURES).sample(
-            n=40, random_state=42
-        )
+        # Compare with applicants the model was not trained on; it scores its own
+        # training applicants too high.
+        background = pd.read_csv(validation_path, usecols=APPLICATION_FEATURES)[
+            APPLICATION_FEATURES
+        ].sample(n=100, random_state=42)
         preprocessor = model.named_steps["preprocessor"]
         classifier = model.named_steps["classifier"]
         transformed_background = preprocessor.transform(background)
@@ -358,11 +337,11 @@ def _render_borrower_prediction() -> None:
             return bundle["calibrator"].predict_proba(logits)[:, 1]
         explainer = shap.Explainer(
             predict_probability, transformed_background, algorithm="permutation",
-            feature_names=transformed_names,
+            feature_names=transformed_names, seed=42,
         )
         shap_values = explainer(
             transformed_applicant,
-            max_evals=2 * transformed_applicant.shape[1] + 1,
+            max_evals=20 * (2 * transformed_applicant.shape[1] + 1),
         )
         contributions = dict.fromkeys(APPLICATION_FEATURES, 0.0)
         for transformed_name, contribution in zip(
@@ -387,7 +366,7 @@ def _render_borrower_prediction() -> None:
         })
         local = local.reindex(local["SHAP value"].abs().sort_values().index).tail(12)
         feature_labels = {
-            "AMT_INCOME_TOTAL": "Annual income",
+            "AMT_INCOME_TOTAL": "Income",
             "AMT_CREDIT": "Requested loan amount",
             "AMT_ANNUITY": "Estimated installment amount",
             "AMT_GOODS_PRICE": "Purchase price / goods value",
@@ -419,7 +398,7 @@ def _render_borrower_prediction() -> None:
         st.caption(
             "Positive SHAP contributions push the estimate toward payment difficulty; "
             "negative contributions push it away. Values are approximate percentage- "
-            "point contributions to this model output relative to its training background. "
+            "point contributions to this model output relative to 100 validation applicants. "
             "They explain model behavior; they do not show that a feature caused risk."
         )
         top_up = local.nlargest(3, "SHAP value")
@@ -446,10 +425,9 @@ def _render_borrower_prediction() -> None:
         st.info(f"Risk estimate calculated; a local SHAP explanation could not be displayed: {exc}")
 
     st.info(
-        "The other datasets' performance, calibration, and fairness findings remain "
-        "separate in this dashboard. They are not combined into this applicant's score. "
-        "No validated lending policy or loan-amount recommendation has been learned "
-        "from these datasets."
+        "The Bondora cross-country findings are kept separate and are not part of "
+        "this applicant's score. No validated lending policy or loan-amount "
+        "recommendation has been learned from these datasets."
     )
 
 
@@ -610,8 +588,7 @@ def _render_performance(dataset: dict[str, str]) -> None:
     st.caption(
         "Thresholds were selected on validation data and then applied to the "
         "held-out test split. Brier score is a probability-calibration measure; "
-        "lower is better. Dataset results are not pooled because their targets "
-        "and populations differ."
+        "lower is better."
     )
 
 
@@ -907,11 +884,6 @@ def _render_explanations(dataset: dict[str, str]) -> None:
         dataset,
         f"{dataset['explainability_dir']}/random_forest_global_shap_importance.csv",
     )
-    if dataset["key"] == "give_me_some_credit":
-        global_path = _dataset_path(
-            dataset,
-            "completion_run/global_shap_importance.csv",
-        )
     importance = _load_csv(str(global_path))
     if importance is None or importance.empty:
         _show_missing(global_path)
@@ -939,11 +911,6 @@ def _render_explanations(dataset: dict[str, str]) -> None:
         dataset,
         f"{dataset['explainability_dir']}/explanation_stability_pairwise.csv",
     )
-    if dataset["key"] == "give_me_some_credit":
-        stability_path = _dataset_path(
-            dataset,
-            "completion_run/explanation_stability_pairwise.csv",
-        )
     stability = _load_csv(str(stability_path))
     if stability is None or stability.empty:
         _show_missing(stability_path)
@@ -959,14 +926,9 @@ def _render_explanations(dataset: dict[str, str]) -> None:
             if metric in stability.columns:
                 column.metric(label, f"{stability[metric].mean():.3f}")
         st.dataframe(stability, hide_index=True, width="stretch")
-    resampling_dir = (
-        "completion_run"
-        if dataset["key"] == "give_me_some_credit"
-        else dataset["explainability_dir"]
-    )
     resampling_path = _dataset_path(
         dataset,
-        f"{resampling_dir}/training_subsample_stability_summary.csv",
+        f"{dataset['explainability_dir']}/training_subsample_stability_summary.csv",
     )
     resampling = _load_csv(str(resampling_path))
     if resampling is not None and not resampling.empty:
@@ -989,7 +951,7 @@ def _render_explanations(dataset: dict[str, str]) -> None:
         )
         pairwise_path = _dataset_path(
             dataset,
-            f"{resampling_dir}/training_subsample_stability_pairwise.csv",
+            f"{dataset['explainability_dir']}/training_subsample_stability_pairwise.csv",
         )
         pairwise = _load_csv(str(pairwise_path))
         if pairwise is not None:
@@ -999,13 +961,10 @@ def _render_explanations(dataset: dict[str, str]) -> None:
         "do not establish causal effects."
     )
 
-    if dataset["key"] == "give_me_some_credit":
-        local_path = _dataset_path(dataset, "completion_run/shap_attributions_sample.csv")
-    else:
-        local_path = _dataset_path(
-            dataset,
-            f"{dataset['explainability_dir']}/random_forest_shap_attributions_sample.csv",
-        )
+    local_path = _dataset_path(
+        dataset,
+        f"{dataset['explainability_dir']}/random_forest_shap_attributions_sample.csv",
+    )
     local = _load_csv(str(local_path))
     st.markdown("**Local Random Forest example**")
     if local is None or local.empty:
@@ -1047,8 +1006,6 @@ def _render_ablation(dataset: dict[str, str]) -> None:
         dataset,
         f"{dataset['metrics_dir']}/feature_ablation.csv",
     )
-    if dataset["key"] == "give_me_some_credit":
-        path = _dataset_path(dataset, "completion_run/feature_ablation.csv")
     results = _load_csv(str(path))
     if results is None or results.empty:
         _show_missing(path)
@@ -1202,21 +1159,21 @@ def _render_ablation(dataset: dict[str, str]) -> None:
 
 st.title("Credit Risk")
 st.caption(
-    "Component 1 research results across independent public datasets, a "
+    "Component 1 research results: Home Credit default-risk models, a Bondora "
     "cross-country study of loans from Estonia, Finland, and Spain, and a "
     "Home Credit application-only risk-estimate prototype for applicants without "
     "prior repayment inputs."
 )
 
-dataset_name = st.selectbox("Dataset for research results", list(DATASETS), key="credit_risk_dataset")
-dataset = DATASETS[dataset_name]
+dataset = HOME_CREDIT
 comparison_path = _dataset_path(dataset, dataset["comparison"])
 comparison = _load_csv(str(comparison_path))
 
-st.markdown(f"**Target:** {dataset['label']}  \n**Coverage:** {dataset['geography']}")
+st.markdown(f"**Main dataset:** Home Credit  \n**Target:** {dataset['label']}  \n**Coverage:** {dataset['geography']}")
 st.info(
-    "The datasets have different populations and target definitions. Their scores "
-    "are reported separately and should not be read as a global ranking of borrower risk."
+    "The main results use Home Credit. The Cross-country study tab uses Bondora loans. "
+    "The two datasets have different populations and target definitions, so their "
+    "scores are reported separately."
 )
 
 manifest_path = _dataset_path(dataset, "completion_run/run_manifest.json")

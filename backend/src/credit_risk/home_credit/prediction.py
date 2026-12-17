@@ -92,6 +92,33 @@ def cr_predict_home_credit_application(bundle: dict[str, Any], applicant: pd.Dat
     return float(bundle["calibrator"].predict_proba(log_odds)[0, 1])
 
 
+def cr_risk_level(probability: float, threshold: float) -> str:
+    """Return Lower, Average, or Higher for one calibrated estimate.
+
+    Higher starts at the validation-selected threshold. Average starts at 70%
+    of it, which is close to the overall difficulty rate.
+    """
+    if probability >= threshold:
+        return "Higher"
+    return "Average" if probability >= 0.70 * threshold else "Lower"
+
+
+def cr_summarize_risk_levels(
+    target: pd.Series, probability: np.ndarray, threshold: float
+) -> pd.DataFrame:
+    """Count applicants and recorded difficulty in each risk level."""
+    levels = [cr_risk_level(value, threshold) for value in probability]
+    table = (
+        pd.DataFrame({"level": levels, "target": np.asarray(target)})
+        .groupby("level")["target"]
+        .agg(applicants="size", recorded_difficulty="sum")
+        .reindex(["Lower", "Average", "Higher"], fill_value=0)
+        .reset_index()
+    )
+    table["difficulty_rate"] = table["recorded_difficulty"] / table["applicants"]
+    return table
+
+
 def cr_fit_home_credit_application_model(
     prepared_dir: str | Path,
 ) -> dict[str, Any]:
@@ -197,6 +224,9 @@ def cr_fit_home_credit_application_model(
         "fairness_results": fairness_results,
         "fairness_uncertainty": fairness_uncertainty,
         "training_amount_ranges": training_amount_ranges,
+        "risk_levels": cr_summarize_risk_levels(
+            test[TARGET_COLUMN], test_probability, threshold
+        ),
         "test_rows": len(test),
         "no_history_rows": len(no_history_frame),
         "no_history_events": int(no_history_frame[TARGET_COLUMN].sum()),
@@ -216,8 +246,10 @@ def cr_compute_home_credit_counterfactuals(
     """Identify actionable parameter changes that reduce payment-difficulty probability below threshold.
 
     When an applicant is predicted as 'NO' (probability >= threshold), this function
-    explores feasible financial and application adjustments (loan amount, monthly installment,
-    household income, collateral) to find the minimum changes needed to achieve 'YES' (loan approval).
+    tries lower installments, smaller loans, and higher household income, and returns the
+    smallest tested change that moves the estimate below the cutoff. Asset ownership is not
+    offered as a change: the model knows whether an applicant owns property or a car, not
+    whether it is pledged as collateral.
     """
     if not isinstance(raw_input, pd.DataFrame) or len(raw_input) != 1:
         raise ValueError("Provide exactly one Home Credit application row.")
@@ -237,7 +269,7 @@ def cr_compute_home_credit_counterfactuals(
     current_annuity = float(raw_input.loc[0, "AMT_ANNUITY"])
     current_income = float(raw_input.loc[0, "AMT_INCOME_TOTAL"])
 
-    # 1. Option: Reduce monthly installment (tenure extension)
+    # 1. Option: Reduce the installment (longer repayment period)
     best_annuity = None
     for factor in np.linspace(0.95, 0.30, 27):
         test_annuity = round(current_annuity * factor, -2)
@@ -257,7 +289,7 @@ def cr_compute_home_credit_counterfactuals(
         pct = (diff / current_annuity) * 100
         counterfactuals.append(
             {
-                "parameter": "Monthly Installment (Tenure Extension)",
+                "parameter": "Installment (longer repayment period)",
                 "feature_name": "AMT_ANNUITY",
                 "current_value": current_annuity,
                 "suggested_value": test_annuity,
@@ -266,7 +298,7 @@ def cr_compute_home_credit_counterfactuals(
                 "new_probability": p,
                 "new_decision": "YES",
                 "action": (
-                    f"Extend repayment tenure so the monthly installment drops from "
+                    f"Extend the repayment period so the installment drops from "
                     f"{current_annuity:,.0f} to {test_annuity:,.0f} (a reduction of "
                     f"{diff:,.0f} or {pct:.0f}%)."
                 ),
@@ -295,7 +327,7 @@ def cr_compute_home_credit_counterfactuals(
         pct = (diff / current_credit) * 100
         counterfactuals.append(
             {
-                "parameter": "Requested Loan Amount",
+                "parameter": "Requested loan amount",
                 "feature_name": "AMT_CREDIT",
                 "current_value": current_credit,
                 "suggested_value": test_credit,
@@ -311,7 +343,7 @@ def cr_compute_home_credit_counterfactuals(
             }
         )
 
-    # 3. Option: Increase annual income / Add co-borrower
+    # 3. Option: Increase income / Add co-borrower
     best_income = None
     for factor in np.linspace(1.10, 2.50, 29):
         test_income = round(current_income * factor, -3)
@@ -329,7 +361,7 @@ def cr_compute_home_credit_counterfactuals(
         pct = (diff / current_income) * 100
         counterfactuals.append(
             {
-                "parameter": "Annual Income / Co-Applicant",
+                "parameter": "Income / co-applicant",
                 "feature_name": "AMT_INCOME_TOTAL",
                 "current_value": current_income,
                 "suggested_value": test_income,
@@ -339,7 +371,7 @@ def cr_compute_home_credit_counterfactuals(
                 "new_decision": "YES",
                 "action": (
                     f"Add a co-borrower or verify additional household income of at least "
-                    f"{diff:,.0f}/year (raising total verified income to {test_income:,.0f})."
+                    f"{diff:,.0f} (raising total verified income to {test_income:,.0f})."
                 ),
             }
         )
@@ -358,7 +390,7 @@ def cr_compute_home_credit_counterfactuals(
             if p < target_cutoff:
                 counterfactuals.append(
                     {
-                        "parameter": "Combined: Restructured Loan & Extended Tenure",
+                        "parameter": "Smaller loan and longer repayment period",
                         "feature_name": "AMT_CREDIT_AND_ANNUITY",
                         "current_value": f"{current_credit:,.0f} / {current_annuity:,.0f}",
                         "suggested_value": f"{test_credit:,.0f} / {test_annuity:,.0f}",
@@ -374,48 +406,5 @@ def cr_compute_home_credit_counterfactuals(
                     }
                 )
                 break
-
-    # 5. Option: Asset / Collateral pledge (property or vehicle)
-    if raw_input.loc[0, "FLAG_OWN_REALTY"] == "N":
-        test_raw = raw_input.copy()
-        test_raw["FLAG_OWN_REALTY"] = "Y"
-        p = cr_predict_home_credit_application(
-            bundle, cr_prepare_home_credit_application(test_raw)
-        )
-        if p < target_cutoff:
-            counterfactuals.append(
-                {
-                    "parameter": "Pledge Real Estate Collateral",
-                    "feature_name": "FLAG_OWN_REALTY",
-                    "current_value": "No property pledged",
-                    "suggested_value": "Pledge real estate",
-                    "change_amount": 0,
-                    "change_percent": 0,
-                    "new_probability": p,
-                    "new_decision": "YES",
-                    "action": "Pledge verified residential/commercial real estate as collateral security.",
-                }
-            )
-
-    if raw_input.loc[0, "FLAG_OWN_CAR"] == "N":
-        test_raw = raw_input.copy()
-        test_raw["FLAG_OWN_CAR"] = "Y"
-        p = cr_predict_home_credit_application(
-            bundle, cr_prepare_home_credit_application(test_raw)
-        )
-        if p < target_cutoff:
-            counterfactuals.append(
-                {
-                    "parameter": "Pledge Vehicle Collateral",
-                    "feature_name": "FLAG_OWN_CAR",
-                    "current_value": "No vehicle pledged",
-                    "suggested_value": "Pledge vehicle",
-                    "change_amount": 0,
-                    "change_percent": 0,
-                    "new_probability": p,
-                    "new_decision": "YES",
-                    "action": "Pledge verified vehicle ownership as collateral security.",
-                }
-            )
 
     return counterfactuals

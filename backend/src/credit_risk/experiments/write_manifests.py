@@ -24,14 +24,6 @@ CODE_FILES = (
     "backend/src/credit_risk/experiments/run_inspection.py",
     "backend/src/credit_risk/experiments/cr_ablation.py",
     "backend/src/credit_risk/experiments/write_manifests.py",
-    "backend/src/credit_risk/give_me_some_credit/experiment.py",
-    "backend/src/credit_risk/give_me_some_credit/feature_engineering.py",
-    "backend/src/credit_risk/give_me_some_credit/preprocessing.py",
-    "backend/src/credit_risk/give_me_some_credit/model.py",
-    "backend/src/credit_risk/credit_card_default/experiment.py",
-    "backend/src/credit_risk/credit_card_default/preprocessing.py",
-    "backend/src/credit_risk/credit_card_default/training.py",
-    "backend/src/credit_risk/credit_card_default/feature_engineering.py",
     "backend/src/credit_risk/home_credit/experiment.py",
     "backend/src/credit_risk/home_credit/data_loader.py",
     "backend/src/credit_risk/home_credit/feature_engineering.py",
@@ -43,66 +35,6 @@ CODE_FILES = (
 )
 
 DATASETS = {
-    "give_me_some_credit": {
-        "title": "Give Me Some Credit",
-        "target": "SeriousDlqin2yrs",
-        "target_definition": "Serious delinquency within two years",
-        "geography": "Not identified in the supplied competition files",
-        "observation_unit": "Borrower-level competition record",
-        "source_members": ["GiveMeSomeCredit/cs-training.csv"],
-        "audit_attributes": ["age", "NumberOfDependents"],
-        "feature_count_expected": 14,
-        "preprocessing": [
-            "Drop unique exported row index Unnamed: 0",
-            "Fit median imputation on training predictors only",
-            "Add two delinquency summaries, one combined-account count, and a dependent indicator",
-        ],
-        "history_aggregation": None,
-        "logistic_regression": {
-            "pipeline": "StandardScaler -> LogisticRegression",
-            "class_weight": "balanced",
-            "max_iter": 1000,
-            "random_state": 42,
-        },
-        "random_forest": {
-            "pipeline": "RandomForestClassifier on train-imputed numeric predictors",
-            "n_estimators": 200,
-            "class_weight": "balanced",
-            "random_state": 42,
-            "n_jobs": -1,
-        },
-    },
-    "credit_card_default": {
-        "title": "Default of Credit Card Clients (Taiwan)",
-        "target": "default.payment.next.month",
-        "target_definition": "Next-month credit-card payment default",
-        "geography": "Taiwan, as identified by the dataset documentation",
-        "observation_unit": "Taiwan credit-card client",
-        "source_members": [
-            "default+of+credit+card+clients/default of credit card clients.xls"
-        ],
-        "audit_attributes": ["SEX", "AGE", "MARRIAGE", "EDUCATION"],
-        "feature_count_expected": 23,
-        "preprocessing": [
-            "Exclude ID and audit attributes from the predictor matrix",
-            "Fit median imputation on training rows only",
-            "Add repayment-behaviour summaries from six months of history",
-        ],
-        "history_aggregation": None,
-        "logistic_regression": {
-            "pipeline": "StandardScaler -> LogisticRegression",
-            "class_weight": "balanced",
-            "max_iter": 1000,
-            "random_state": 42,
-        },
-        "random_forest": {
-            "pipeline": "RandomForestClassifier on train-imputed engineered predictors",
-            "n_estimators": 200,
-            "class_weight": "balanced",
-            "random_state": 42,
-            "n_jobs": -1,
-        },
-    },
     "home_credit": {
         "title": "Home Credit Default Risk",
         "target": "TARGET",
@@ -178,7 +110,6 @@ def _package_versions() -> dict[str, str | None]:
         "pandas": "pandas",
         "scikit-learn": "scikit-learn",
         "shap": "shap",
-        "xlrd": "xlrd",
         "streamlit": "streamlit",
         "plotly": "plotly",
     }
@@ -278,7 +209,7 @@ def cr_write_component1_run_manifests(
             raise ValueError(f"A source archive path is required for {dataset}.")
         run_dir = root / dataset / "completion_run"
         prepared_dir = run_dir / "prepared"
-        metrics_dir = run_dir / ("metrics" if dataset != "give_me_some_credit" else "")
+        metrics_dir = run_dir / "metrics"
         comparison_path = metrics_dir / "model_comparison.csv"
         if not comparison_path.is_file():
             raise FileNotFoundError(f"Model comparison output is missing: {comparison_path}")
@@ -447,7 +378,7 @@ def cr_write_component1_run_manifests(
                     "replicates": 1000,
                     "confidence_level": 0.95,
                     "random_state": 42,
-                    "random_state_schedule": "base + dataset_index*1000 + model_index*100 + attribute_index",
+                    "random_state_schedule": "base + 2000 + model_index*100 + attribute_index",
                     "minimum_group_size": 30,
                     "minimum_class_support": 5,
                     "conditioned_on": [
@@ -476,7 +407,7 @@ def cr_write_component1_run_manifests(
                 "sha256": _sha256(root / "subgroup_support_coverage.csv"),
             } if (root / "subgroup_support_coverage.csv").is_file() else None,
             "limitations": [
-                "Dataset results are not pooled because populations and target definitions differ.",
+                "Home Credit results are not pooled with the Bondora study because populations and target definitions differ.",
                 "Bootstrap intervals do not capture model-refit uncertainty, threshold-selection uncertainty, or population shift.",
                 "Feature-ablation intervals are not adjusted for multiple comparisons across scenarios or metrics.",
                 "Subgroup calibration intervals are not adjusted for multiple comparisons across groups or metrics.",
@@ -496,15 +427,11 @@ def cr_write_component1_run_manifests(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-root", default="outputs/credit_risk")
-    parser.add_argument("--give-me-some-credit-source", required=True)
-    parser.add_argument("--credit-card-source", required=True)
     parser.add_argument("--home-credit-source", required=True)
     args = parser.parse_args()
     paths = cr_write_component1_run_manifests(
         output_root=args.output_root,
         source_archives={
-            "give_me_some_credit": args.give_me_some_credit_source,
-            "credit_card_default": args.credit_card_source,
             "home_credit": args.home_credit_source,
         },
     )
