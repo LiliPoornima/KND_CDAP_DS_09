@@ -120,9 +120,3 @@ htmlcov/
 catboost_info/
 **/catboost_info/
 
-# Dependencies and build output
-node_modules/
-dist/
-.vite/
-*.tsbuildinfo
-*.local
