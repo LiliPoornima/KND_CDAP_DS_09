@@ -560,6 +560,16 @@ def _render_options(
                     button.button(
                         "Use in form",
                         key=f"apply_counterfactual_{option['feature_name']}",
+                st.caption(cf["action"])
+                if cf.get("feature_name") in {
+                    "AMT_ANNUITY",
+                    "AMT_CREDIT",
+                    "AMT_INCOME_TOTAL",
+                }:
+                    st.button(
+                        "Apply target to applicant form",
+                        key=f"apply_counterfactual_{idx}",
+                        type="primary",
                         use_container_width=True,
                         on_click=_apply_counterfactual_target,
                         args=(
@@ -706,11 +716,15 @@ def _render_applicant_assessment() -> None:
         st.session_state["cr_annuity"] = 25000.0
         st.session_state.pop("cr_submission", None)
         st.session_state.pop("cr_form_updated", None)
+    if "cr_empty_form_initialized" not in st.session_state:
+        for key in ("cr_income", "cr_credit", "cr_annuity"):
+            st.session_state.pop(key, None)
+        st.session_state["cr_empty_form_initialized"] = True
 
     with st.form("applicant_credit_assessment"):
         applicant_reference = st.text_input(
             "Applicant reference",
-            value="Applicant 001",
+            value="",
             help="Application or borrower identifier for tracking and reporting.",
         )
         st.markdown("**Loan and income**")
@@ -718,6 +732,7 @@ def _render_applicant_assessment() -> None:
         income = amount_cols[0].number_input(
             "Income",
             min_value=0.0,
+            value=None,
             step=10000.0,
             help="Most incomes in the training data are between 45,000 and 470,000.",
             key="cr_income",
@@ -725,6 +740,7 @@ def _render_applicant_assessment() -> None:
         requested_credit = amount_cols[1].number_input(
             "Requested loan amount",
             min_value=0.0,
+            value=None,
             step=10000.0,
             key="cr_credit",
         )
@@ -732,6 +748,7 @@ def _render_applicant_assessment() -> None:
         annuity = amount_cols[0].number_input(
             "Installment (same period as income)",
             min_value=0.0,
+            value=None,
             step=1000.0,
             help="If income is per year, enter one year of installments. The usual share of income is about 16%.",
             key="cr_annuity",
@@ -799,21 +816,21 @@ def _render_applicant_assessment() -> None:
             "IT staff",
         ]
         left, right = st.columns(2)
-        contract = left.selectbox("Loan product type", ["Cash loans", "Revolving loans"])
-        income_type = right.selectbox("Employment / income category", employment_options)
-        education = left.selectbox("Education category", education_options)
-        family = right.selectbox("Family status", family_options)
-        housing = left.selectbox("Housing category", housing_options)
-        occupation = right.selectbox("Occupation", occupation_options)
-        car = left.selectbox("Own a car", ["No", "Yes"])
-        property_owner = right.selectbox("Own property", ["No", "Yes"])
+        contract = left.selectbox("Loan product type", ["Select loan type", "Cash loans", "Revolving loans"])
+        income_type = right.selectbox("Employment / income category", ["Select category", *employment_options])
+        education = left.selectbox("Education category", ["Select category", *education_options])
+        family = right.selectbox("Family status", ["Select status", *family_options])
+        housing = left.selectbox("Housing category", ["Select category", *housing_options])
+        occupation = right.selectbox("Occupation", ["Select occupation", *occupation_options])
+        car = left.selectbox("Own a car", ["Select answer", "No", "Yes"])
+        property_owner = right.selectbox("Own property", ["Select answer", "No", "Yes"])
 
         detail_cols = st.columns(3)
         children = detail_cols[0].number_input(
-            "Number of children", min_value=0, value=0, step=1
+            "Number of children", min_value=0, value=None, step=1
         )
         household = detail_cols[1].number_input(
-            "Household size", min_value=1, value=2, step=1
+            "Household size", min_value=1, value=None, step=1
         )
         years_employed = detail_cols[2].number_input(
             "Years employed", min_value=0.0, value=5.0, step=1.0,
@@ -822,6 +839,51 @@ def _render_applicant_assessment() -> None:
         with st.expander("Existing debts and repayment record (optional)"):
             st.caption(
                 "The model does not use these. They are added to your checks and to the report."
+            "Years employed", min_value=0.0, value=None, step=1.0
+        )
+        st.markdown("**Existing Obligations & Credit Bureau Context (Optional)**")
+        additional_information_provided = st.checkbox(
+            "Include existing debts, repayments, and bureau history disclosures"
+        )
+        additional_information = {
+            "provided": additional_information_provided,
+            "monthly_debt": "Not provided",
+            "outstanding_balance": "Not provided",
+            "missed_payments": "Not provided",
+            "credit_history": "Not provided",
+            "credit_utilisation": "Not provided",
+        }
+        if additional_information_provided:
+            additional_cols = st.columns(2)
+            additional_information["monthly_debt"] = additional_cols[0].number_input(
+                "Existing monthly debt repayments",
+                min_value=0.0,
+                value=None,
+                step=1000.0,
+            )
+            additional_information["outstanding_balance"] = additional_cols[1].number_input(
+                "Outstanding loan balances",
+                min_value=0.0,
+                value=None,
+                step=10000.0,
+            )
+            additional_cols = st.columns(3)
+            additional_information["missed_payments"] = additional_cols[0].number_input(
+                "Previous missed payments",
+                min_value=0,
+                value=None,
+                step=1,
+            )
+            additional_information["credit_history"] = additional_cols[1].selectbox(
+                "Previous credit history",
+                ["Select history", "No known adverse history", "Adverse history", "Unknown / not reported"],
+            )
+            additional_information["credit_utilisation"] = additional_cols[2].number_input(
+                "Credit utilisation (%)",
+                min_value=0.0,
+                max_value=100.0,
+                value=None,
+                step=1.0,
             )
             provided = st.checkbox("The applicant gave this information")
             debt_cols = st.columns(2)
@@ -903,6 +965,41 @@ def _render_assessment_result(
     raw = submission["raw"]
     debts = submission["additional_information"]
     cache = submission["cache"]
+    missing_values = []
+    required_inputs = {
+        "Annual income": income,
+        "Requested loan amount": requested_credit,
+        "Estimated installment amount": annuity,
+        "Number of children": children,
+        "Household size": household,
+        "Years employed": years_employed,
+    }
+    missing_values.extend(label for label, value in required_inputs.items() if value is None)
+    required_choices = {
+        "Loan product type": contract,
+        "Employment / income category": income_type,
+        "Education category": education,
+        "Family status": family,
+        "Housing category": housing,
+        "Occupation": occupation,
+        "Own a car": car,
+        "Own property": property_owner,
+    }
+    missing_values.extend(
+        label for label, value in required_choices.items() if value.startswith("Select ")
+    )
+    if missing_values:
+        st.error("Complete the required applicant fields before running the assessment.")
+        st.write("Missing: " + ", ".join(missing_values))
+        return
+
+    if additional_information_provided and any(
+        additional_information[key] is None
+        for key in ("monthly_debt", "outstanding_balance", "missed_payments", "credit_utilisation")
+    ):
+        st.error("Complete the optional debt and credit-history fields, or uncheck that section.")
+        return
+
     signature = tuple(path.stat().st_mtime_ns for path in split_paths)
     validation_errors, validation_warnings = _validate_application(raw)
     if validation_errors:
