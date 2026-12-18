@@ -1,0 +1,4 @@
+# Large Kaggle files stay on this computer and are never committed.
+*
+!.gitignore
+!README.md

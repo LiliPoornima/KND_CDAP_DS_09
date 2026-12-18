@@ -458,10 +458,9 @@ def render_cross_country_results() -> None:
     metrics = tables["metrics"]
     loans = metrics.drop_duplicates("country")["test_loans"].sum()
     st.markdown(
-        "This study uses 299,236 Bondora loans from **Estonia, Finland, and Spain** to "
+        "This is an extra check that supports the main study. It uses 299,236 Bondora loans from **Estonia, Finland, and Spain** to "
         "test whether a credit model still works in a country it was not trained on. "
-        f"Results come from {loans:,} held-out test loans. The dataset selector at the "
-        "top of the page does not affect this tab."
+        f"Results come from {loans:,} held-out test loans."
     )
     st.info(
         "**Main finding:** a model from other countries should not be used unadjusted. "

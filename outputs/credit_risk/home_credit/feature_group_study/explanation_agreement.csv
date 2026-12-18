@@ -1,0 +1,4 @@
+model_a,model_b,paired_fits,mean_spearman_rank_correlation,mean_top_k_jaccard_overlap
+Logistic Regression,Random Forest,5,0.6384917592272126,0.02222222222222222
+Logistic Regression,LightGBM,5,0.6006988202181385,0.06432748538011696
+Random Forest,LightGBM,5,0.8693105213490189,0.4095238095238095
