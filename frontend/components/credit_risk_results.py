@@ -23,6 +23,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_ROOT = PROJECT_ROOT / "outputs" / "credit_risk"
 HOME_RUN = "home_credit/completion_run"
 THIN_FILE_RUN = "home_credit/application_model"
+STUDY_RUN = "home_credit/feature_group_study"
 
 THIN_FILE = "Thin-file model"
 FOREST = "Full-history Random Forest"
@@ -31,6 +32,15 @@ MODEL_COLORS = {THIN_FILE: ORANGE, FOREST: BLUE, LOGISTIC: TEAL}
 MODEL_SYMBOLS = {THIN_FILE: "diamond", FOREST: "circle", LOGISTIC: "square"}
 MODEL_FILE_KEYS = {FOREST: "random_forest", LOGISTIC: "logistic_regression"}
 GROUP_FILE_KEYS = {"Age": "age_years", "Gender": "code_gender"}
+
+STUDY_COLORS = {"Logistic Regression": TEAL, "Random Forest": BLUE, "LightGBM": ORANGE}
+BEHAVIOUR_GROUPS = {
+    "bureau_history": "Loans at other lenders",
+    "previous_applications": "Past loan applications",
+    "installment_payments": "Past installment payments",
+    "pos_cash_loans": "Past store and cash loans",
+    "credit_card_use": "Credit card use",
+}
 
 GENDERS = {"F": "Women", "M": "Men"}
 FEATURES = {
@@ -87,50 +97,52 @@ def _load_model_table() -> pd.DataFrame | None:
     return table.loc[list(MODEL_COLORS)]
 
 
-def render_key_results() -> None:
-    """Show the headline Component 1 numbers."""
+def _load_group_changes(design: str) -> pd.DataFrame | None:
+    """Return ROC-AUC changes for the behavioural groups in one design."""
 
-    models = _load_model_table()
-    transfer = _load("bondora/country_transfer/transfer_metrics.csv")
-    groups = _load("bondora/transfer_fairness_shap/fairness_by_group.csv")
-    if models is None or transfer is None or groups is None:
+    table = _load(f"{STUDY_RUN}/feature_group_changes.csv")
+    if table is None:
+        return None
+    return table[
+        (table["design"] == design)
+        & (table["metric"] == "roc_auc")
+        & table["feature_group"].isin(BEHAVIOUR_GROUPS)
+    ]
+
+
+def render_key_results() -> None:
+    """Show the main finding: four checks side by side for each model."""
+
+    metrics = _load(f"{STUDY_RUN}/scenario_metrics.csv")
+    stability = _load(f"{STUDY_RUN}/explanation_stability.csv")
+    if metrics is None or stability is None:
         return
-    unseen = transfer[
-        (transfer["scenario"] == "unseen_country") & (transfer["model"] == "LightGBM")
-    ]["roc_auc"]
-    rates = groups[groups["attribute"] == "credit_history"].pivot(
-        index=["country", "model", "scenario"],
-        columns="group",
-        values="false_positive_rate",
+    models = list(STUDY_COLORS)
+    by_scenario = metrics.set_index(["scenario", "model"])
+    full = by_scenario.loc["full"].loc[models]
+    conventional = by_scenario.loc["conventional_only"].loc[models]
+    stable = stability.set_index("model").loc[models]
+    st.markdown("**Main result: accuracy, realistic risk, fairness, and stable reasons together**")
+    table = pd.DataFrame(
+        {
+            "Model": models,
+            "Ranking without past behaviour": conventional["roc_auc"].to_numpy(),
+            "Ranking with past behaviour": full["roc_auc"].to_numpy(),
+            "Calibration error": full["calibration_error_calibrated"].to_numpy(),
+            "Age gap, wrongly flagged": full["age_false_positive_rate_gap"].to_numpy() * 100,
+            "Same top 10 reasons": stable["mean_top_k_jaccard_overlap"].to_numpy(),
+        }
     )
-    worse = int((rates["Thin-file"] > rates["Has history"]).sum())
-    tiles = st.columns(4)
-    tiles[0].metric(
-        "Thin-file model, ROC-AUC",
-        f"{models.loc[THIN_FILE, 'ROC-AUC']:.2f}",
-        help="Home Credit test applicants, scored from application details only.",
-    )
-    tiles[1].metric(
-        "With credit history, ROC-AUC",
-        f"{models.loc[FOREST, 'ROC-AUC']:.2f}",
-        help="The same type of model (Random Forest) with credit history added.",
-    )
-    tiles[2].metric(
-        "In a new country, ROC-AUC",
-        f"{unseen.min():.2f}–{unseen.max():.2f}",
-        help="LightGBM on Bondora loans, tested in a country it was not trained on.",
-    )
-    tiles[3].metric(
-        "Thin-file wrongly flagged more",
-        f"{worse} of {len(rates)} tests",
-        help=(
-            "Bondora tests in which new customers who did not default were flagged "
-            "as high risk more often than customers with a history."
-        ),
-    )
+    formats = dict.fromkeys(table.columns[1:], "{:.3f}")
+    formats["Age gap, wrongly flagged"] = "{:.0f} points"
+    formats["Same top 10 reasons"] = "{:.2f}"
+    st.dataframe(table.style.format(formats), hide_index=True, width="stretch")
     st.caption(
-        "ROC-AUC measures how well a model ranks borrowers by risk: 0.5 is guessing "
-        "and 1.0 is perfect. All values come from loans not used for training."
+        "Ranking is ROC-AUC: 0.5 is guessing and 1.0 is perfect. For calibration error and "
+        "the age gap, lower is better. Each model flags a different share of applicants, so "
+        "the age gaps are a guide, not a strict ranking. Calibration error is measured after a correction "
+        "fitted on validation data. The last column is the overlap in the ten most "
+        "important features when a model is trained again on other data; 1.0 means identical."
     )
 
 
@@ -454,17 +466,83 @@ def render_fairness_results() -> None:
         "**For you, this means:** take extra care before declining applicants from a group "
         "that is wrongly flagged more often. Age and gender are never used to score an "
         "applicant, but gaps can still appear "
-        "because other details differ between groups. The **Use in another country** tab "
+        "because other details differ between groups. The **Extra check: other countries** tab "
         "compares thin-file borrowers with those who have a history."
     )
+
+
+def _feature_group_chart(changes: pd.DataFrame) -> go.Figure:
+    """Show how much each behavioural group adds, with 95% intervals."""
+
+    figure = go.Figure()
+    for model, color in STUDY_COLORS.items():
+        rows = changes[changes["model"] == model].set_index("feature_group")
+        rows = rows.loc[list(BEHAVIOUR_GROUPS)]
+        figure.add_trace(
+            go.Bar(
+                x=list(BEHAVIOUR_GROUPS.values()),
+                y=rows["change"],
+                name=model,
+                marker={"color": color, "cornerradius": 4},
+                error_y={
+                    "type": "data",
+                    "symmetric": False,
+                    "array": rows["upper"] - rows["change"],
+                    "arrayminus": rows["change"] - rows["lower"],
+                    "color": INK,
+                    "thickness": 1.2,
+                    "width": 3,
+                },
+                customdata=rows[["lower", "upper"]],
+                hovertemplate=(
+                    "%{x}: %{y:+.4f}<br>95% interval %{customdata[0]:+.4f} to "
+                    "%{customdata[1]:+.4f}<extra>%{fullData.name}</extra>"
+                ),
+            )
+        )
+    figure = _style(figure, height=400, y_title="Gain in ROC-AUC", y_range=None)
+    figure.update_yaxes(tickformat="+.3f")
+    return figure
+
+
+def _render_feature_groups() -> None:
+    """Show which past-behaviour records add the most."""
+
+    added = _load_group_changes("add")
+    removed = _load_group_changes("remove")
+    if added is None or removed is None:
+        return
+    average = added.groupby("feature_group")["change"].mean()
+    best = average.idxmax()
+    st.markdown("**Which past-behaviour records help most?**")
+    st.markdown(
+        f"Adding **{BEHAVIOUR_GROUPS[best].lower()}** to application details and external "
+        f"scores helps most on average: ROC-AUC rises by {average[best]:.3f}. The differences "
+        "between groups are small, so no single group is a clear winner."
+    )
+    _show_chart(_feature_group_chart(added), "credit_home_feature_groups")
+    st.caption(
+        "Each bar adds one group on its own. Lines show 95% intervals. The groups overlap, "
+        "so the gains cannot be added together."
+    )
+    with st.expander("What is lost when one group is removed from the full model?"):
+        table = removed.pivot(index="feature_group", columns="model", values="change")
+        table = table.loc[list(BEHAVIOUR_GROUPS), list(STUDY_COLORS)].rename(BEHAVIOUR_GROUPS)
+        st.dataframe(
+            table.reset_index(names="Group removed").style.format(
+                dict.fromkeys(STUDY_COLORS, "{:+.4f}")
+            ),
+            hide_index=True,
+            width="stretch",
+        )
+        st.caption("Change in ROC-AUC. A negative number means the model got worse.")
 
 
 def render_explanation_results() -> None:
     """Show which features matter overall and how stable that answer is."""
 
     importance = _load(f"{HOME_RUN}/explainability/random_forest_global_shap_importance.csv")
-    stability = _load(f"{HOME_RUN}/explainability/training_subsample_stability_summary.csv")
-    if importance is None or stability is None:
+    if importance is None:
         return
     st.markdown(
         "SHAP values show how much each feature moves a prediction. This chart covers "
@@ -497,14 +575,33 @@ def render_explanation_results() -> None:
     st.markdown("**External credit scores matter most**")
     _show_chart(figure, "credit_home_shap")
 
+    _render_feature_groups()
+
     st.markdown("**Are the explanations stable?**")
-    row = stability.iloc[0]
-    tiles = st.columns(3)
-    tiles[0].metric("Feature ranking agreement", f"{row['mean_spearman_rank_correlation']:.2f}")
-    tiles[1].metric("Top 10 overlap", f"{row['mean_top_k_jaccard_overlap']:.2f}")
-    tiles[2].metric("Effect similarity", f"{row['mean_attribution_cosine_similarity']:.2f}")
+    within = _load(f"{STUDY_RUN}/explanation_stability.csv")
+    between = _load(f"{STUDY_RUN}/explanation_agreement.csv")
+    if within is None or between is None:
+        return
+    rank, top = "mean_spearman_rank_correlation", "mean_top_k_jaccard_overlap"
+    table = pd.concat(
+        [
+            within.assign(Comparison=within["model"] + ", trained again on other data"),
+            between.assign(Comparison=between["model_a"] + " against " + between["model_b"]),
+        ]
+    )[["Comparison", rank, top]].set_axis(
+        ["Comparison", "Feature ranking agreement", "Top 10 overlap"], axis=1
+    )
+    st.dataframe(
+        table.style.format(dict.fromkeys(table.columns[1:], "{:.2f}")),
+        hide_index=True,
+        width="stretch",
+    )
+    st.markdown(
+        f"The same type of model gives similar reasons when it is trained again (top 10 "
+        f"overlap {within[top].min():.2f} to {within[top].max():.2f}). Different types of "
+        f"model agree less ({between[top].min():.2f} to {between[top].max():.2f})."
+    )
     st.caption(
-        f"Average agreement between {int(row['runs_compared'])} models, each trained on a "
-        f"different {row['training_fraction']:.0%} of the training data. 1.0 means "
-        "identical. SHAP describes the model and does not show what causes difficulty."
+        "1.0 means identical. Each model was trained on five different 70% samples of the "
+        "training data. SHAP describes the model and does not show what causes difficulty."
     )

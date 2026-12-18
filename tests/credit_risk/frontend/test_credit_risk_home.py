@@ -38,10 +38,17 @@ def test_results_are_shown_before_any_assessment(app):
         "How reliable is it?",
         "Is it fair?",
         "What drives risk?",
-        "Use in another country",
+        "Extra check: other countries",
     ]
-    saved = pd.read_csv(results.RESULTS_ROOT / results.THIN_FILE_RUN / "metrics.csv")
-    assert _metric(app, "Thin-file model, ROC-AUC") == f"{saved.loc[0, 'roc_auc']:.2f}"
+    metrics = pd.read_csv(results.RESULTS_ROOT / results.STUDY_RUN / "scenario_metrics.csv")
+    full = metrics[metrics["scenario"] == "full"].set_index("model")["roc_auc"]
+    summary = next(
+        item.value for item in app.dataframe if "Same top 10 reasons" in item.value.columns
+    ).set_index("Model")["Ranking with past behaviour"]
+    pd.testing.assert_series_equal(
+        summary, full.loc[summary.index], check_names=False, check_dtype=False
+    )
+    assert any("Which past-behaviour records help most" in m.value for m in app.markdown)
 
 
 def test_fairness_works_for_every_model_and_group(app):

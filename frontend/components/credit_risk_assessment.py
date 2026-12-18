@@ -658,7 +658,7 @@ def render_credit_risk_assessment() -> None:
             "How reliable is it?",
             "Is it fair?",
             "What drives risk?",
-            "Use in another country",
+            "Extra check: other countries",
         ]
     )
     with assess:

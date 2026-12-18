@@ -1,0 +1,181 @@
+a,b,measure,difference,lower,upper
+LightGBM | application only,LightGBM | full,roc_auc,-0.0792170721243477,-0.08592962496825464,-0.07288657724236629
+LightGBM | application only,LightGBM | full,brier,0.004736810171279943,0.004303001870657646,0.005195128420572855
+LightGBM | application only,LightGBM | full,ece,-0.0017216275217698987,-0.003483253378447917,0.0005893902292328863
+LightGBM | application only,LightGBM | full,roc_auc_thin_file,-0.05532824490563559,-0.07079654030610352,-0.03974587129232004
+LightGBM | application only,LightGBM | full,roc_auc_with_record,-0.08410040205410252,-0.09167264922431453,-0.07672667634770841
+LightGBM | application only,LightGBM | full,fpr_thin_file,-0.021937610956124787,-0.032972990109054,-0.010268196804463585
+LightGBM | application only,LightGBM | full,fpr_with_record,0.015785579215654044,0.011775466578968965,0.02034859820767901
+LightGBM | application only,LightGBM | full,flagged_share,-0.0006828935173893713,-0.004244101913727809,0.0036112059574329447
+LightGBM | application only,LightGBM | full,tpr,-0.12829808660624364,-0.14380664652567976,-0.11399295065458208
+LightGBM | application only,LightGBM | full,tpr_thin_file,-0.1123595505617977,-0.1427247191011237,-0.07752808988764048
+LightGBM | application only,LightGBM | full,tpr_with_record,-0.13177914110429445,-0.1487116564417178,-0.11581595092024537
+LightGBM | application only,LightGBM | full,bias_thin_file,-0.008400125540778045,-0.009982807306387448,-0.006729722891126953
+LightGBM | application only,LightGBM | full,bias_with_record,0.0017381200306118593,0.001136837243112977,0.0023328545488236797
+LightGBM | application only,LightGBM | full,thin_file_fpr_gap,-0.03772319017177883,-0.05024112356735879,-0.02561219576928147
+LightGBM | application only,LightGBM | full,age_fpr_gap,0.028200769479839294,0.0018830720400003166,0.05576828050128414
+LightGBM | conventional,LightGBM | full,roc_auc,-0.016256200278742083,-0.01930624928462953,-0.013230525881816595
+LightGBM | conventional,LightGBM | full,brier,0.0012122909538326426,0.00097272986988267,0.0014667252422653771
+LightGBM | conventional,LightGBM | full,ece,-0.0009915651991818002,-0.0026374416169646737,0.0007557443727504396
+LightGBM | conventional,LightGBM | full,roc_auc_thin_file,-0.025269358014629817,-0.03468130836327786,-0.016297573996871154
+LightGBM | conventional,LightGBM | full,roc_auc_with_record,-0.01464584586967721,-0.017895825819933646,-0.011362013503691348
+LightGBM | conventional,LightGBM | full,fpr_thin_file,0.011793050976413866,0.0041846309916307445,0.019274663961450667
+LightGBM | conventional,LightGBM | full,fpr_with_record,0.0012332483762229896,-0.0014403313327304183,0.004071261202006073
+LightGBM | conventional,LightGBM | full,flagged_share,0.0004064842365413268,-0.0020003089280197714,0.003007983350405642
+LightGBM | conventional,LightGBM | full,tpr,-0.025780463242698892,-0.035251762336354485,-0.01611278952668682
+LightGBM | conventional,LightGBM | full,tpr_thin_file,-0.03258426966292127,-0.0561797752808989,-0.010112359550561886
+LightGBM | conventional,LightGBM | full,tpr_with_record,-0.024294478527607355,-0.03435582822085892,-0.014723926380368124
+LightGBM | conventional,LightGBM | full,bias_thin_file,-0.0013259336019065594,-0.002311487424192332,-0.00032025564561517626
+LightGBM | conventional,LightGBM | full,bias_with_record,0.0001488504603740443,-0.000160292702036415,0.00048158773798111134
+LightGBM | conventional,LightGBM | full,thin_file_fpr_gap,0.010559802600190876,0.002397402028690946,0.018705530235394764
+LightGBM | conventional,LightGBM | full,age_fpr_gap,0.0200580800144754,0.0023772284804516627,0.037515319507132265
+LightGBM | without credit bureau records,LightGBM | full,roc_auc,-0.006319246220234165,-0.008514854966405425,-0.003967614737240413
+LightGBM | without credit bureau records,LightGBM | full,brier,0.0004633589944703087,0.0002495175757835866,0.0006416523993695601
+LightGBM | without credit bureau records,LightGBM | full,ece,-0.0013936488250920794,-0.0025514752482899746,0.0005161882573045905
+LightGBM | without credit bureau records,LightGBM | full,roc_auc_thin_file,0.0010382501203954897,-0.003963801588364529,0.006657819859970875
+LightGBM | without credit bureau records,LightGBM | full,roc_auc_with_record,-0.00769846093629023,-0.010101417781676138,-0.0050273977853986275
+LightGBM | without credit bureau records,LightGBM | full,fpr_thin_file,-0.01483641897032717,-0.02168399695663198,-0.00798884098402236
+LightGBM | without credit bureau records,LightGBM | full,fpr_with_record,0.002980350242538843,0.0004316369316780255,0.005446846994984767
+LightGBM | without credit bureau records,LightGBM | full,flagged_share,-0.00045526234492626605,-0.0027323870380306786,0.0018373087491667106
+LightGBM | without credit bureau records,LightGBM | full,tpr,-0.01127895266868073,-0.018731117824773328,-0.0038267875125881368
+LightGBM | without credit bureau records,LightGBM | full,tpr_thin_file,-0.010112359550561778,-0.028089887640449396,0.005617977528089901
+LightGBM | without credit bureau records,LightGBM | full,tpr_with_record,-0.011533742331288344,-0.02012269938650302,-0.003429447852760745
+LightGBM | without credit bureau records,LightGBM | full,bias_thin_file,-0.0010398556950473167,-0.0016463273910628867,-0.00045209173315475593
+LightGBM | without credit bureau records,LightGBM | full,bias_with_record,0.0006339912559561643,0.0003761353632509519,0.000910301890551238
+LightGBM | without credit bureau records,LightGBM | full,thin_file_fpr_gap,-0.017816769212866013,-0.024908125915149203,-0.010701804832778158
+LightGBM | without credit bureau records,LightGBM | full,age_fpr_gap,-0.017502273679599334,-0.03399599423083121,-0.0015020252422870437
+LightGBM | without previous applications,LightGBM | full,roc_auc,-0.002282335255843315,-0.003958243093782082,-0.0006050037125348185
+LightGBM | without previous applications,LightGBM | full,brier,-4.9226632036381e-05,-0.0002079429404585876,0.00010957629079603806
+LightGBM | without previous applications,LightGBM | full,ece,-0.0009815947818684833,-0.00201074354950915,0.000579073635375537
+LightGBM | without previous applications,LightGBM | full,roc_auc_thin_file,-0.005008734010207183,-0.010158547931621137,-6.278371285194979e-05
+LightGBM | without previous applications,LightGBM | full,roc_auc_with_record,-0.001775464056988696,-0.0036060086685507863,1.841222171839125e-05
+LightGBM | without previous applications,LightGBM | full,fpr_thin_file,-0.0022825259954349364,-0.008499239158001524,0.003931016992137937
+LightGBM | without previous applications,LightGBM | full,fpr_with_record,-0.0014387897722601128,-0.00332977061580203,0.0006371783277152043
+LightGBM | without previous applications,LightGBM | full,flagged_share,-0.0017885306407817159,-0.0034795050647936088,0.00021137180300146024
+LightGBM | without previous applications,LightGBM | full,tpr,-0.004431017119838843,-0.010674723061430025,0.002416918429002937
+LightGBM | without previous applications,LightGBM | full,tpr_thin_file,-0.003370786516853852,-0.020224719101123667,0.012387640449438247
+LightGBM | without previous applications,LightGBM | full,tpr_with_record,-0.00466257668711656,-0.011533742331288344,0.002705521472392594
+LightGBM | without previous applications,LightGBM | full,bias_thin_file,0.0003766774901609606,-0.00026107958007021224,0.0009906392628494117
+LightGBM | without previous applications,LightGBM | full,bias_with_record,8.168906171917038e-07,-0.00017655168283480885,0.00019779359639434519
+LightGBM | without previous applications,LightGBM | full,thin_file_fpr_gap,-0.0008437362231748236,-0.007628974645668582,0.00519008745106131
+LightGBM | without previous applications,LightGBM | full,age_fpr_gap,0.003951262308820369,-0.009677599874849431,0.018273740274963216
+LightGBM | without instalment payments,LightGBM | full,roc_auc,-0.003344565875308847,-0.005160711096747506,-0.0015327931197038154
+LightGBM | without instalment payments,LightGBM | full,brier,0.0002352811515732578,7.697995229276298e-05,0.0003839896666319325
+LightGBM | without instalment payments,LightGBM | full,ece,-0.0013457565931497863,-0.0023280198191385462,0.0005133828369586768
+LightGBM | without instalment payments,LightGBM | full,roc_auc_thin_file,-0.00474699866353967,-0.010067585281269335,0.000669587264587775
+LightGBM | without instalment payments,LightGBM | full,roc_auc_with_record,-0.00313194143558182,-0.005123261157619155,-0.0012285991055040306
+LightGBM | without instalment payments,LightGBM | full,fpr_thin_file,0.0031701749936596246,-0.0032969819934060007,0.009510524980978931
+LightGBM | without instalment payments,LightGBM | full,fpr_with_record,-0.002158184658390183,-0.004213598618761832,-0.00014336512373591727
+LightGBM | without instalment payments,LightGBM | full,flagged_share,-0.0015934182072419034,-0.003560801912101841,0.00030892801977139284
+LightGBM | without instalment payments,LightGBM | full,tpr,-0.003625377643504568,-0.011077542799597162,0.0038267875125880283
+LightGBM | without instalment payments,LightGBM | full,tpr_thin_file,0.005617977528089901,-0.012359550561797716,0.024719101123595436
+LightGBM | without instalment payments,LightGBM | full,tpr_with_record,-0.005644171779141005,-0.013257668711656498,0.002208588957055224
+LightGBM | without instalment payments,LightGBM | full,bias_thin_file,0.0007560008884092066,0.0001444323073502589,0.0014185772019824868
+LightGBM | without instalment payments,LightGBM | full,bias_with_record,1.8425737596584912e-05,-0.0001712915329453501,0.00021070831224732388
+LightGBM | without instalment payments,LightGBM | full,thin_file_fpr_gap,0.005328359652049808,-0.0013921355764601167,0.011735466805413779
+LightGBM | without instalment payments,LightGBM | full,age_fpr_gap,0.01733055730148747,0.0027915258230034076,0.03114460840558384
+LightGBM | without point-of-sale and cash loans,LightGBM | full,roc_auc,-0.0031631480856284533,-0.004829916547318014,-0.0013761488365425568
+LightGBM | without point-of-sale and cash loans,LightGBM | full,brier,0.0002614794015398103,0.00012355772438494596,0.0003958117250237966
+LightGBM | without point-of-sale and cash loans,LightGBM | full,ece,0.0001602476878000622,-0.0010158843205518475,0.001553202571104081
+LightGBM | without point-of-sale and cash loans,LightGBM | full,roc_auc_thin_file,-0.0037504951172180334,-0.008088929463962646,0.0005315065526448253
+LightGBM | without point-of-sale and cash loans,LightGBM | full,roc_auc_with_record,-0.003092169805943734,-0.004920045279634686,-0.0011969940264374126
+LightGBM | without point-of-sale and cash loans,LightGBM | full,fpr_thin_file,0.0015216839969566243,-0.003934187167131652,0.007354805985290371
+LightGBM | without point-of-sale and cash loans,LightGBM | full,fpr_with_record,0.0002055413960371788,-0.0019326029762394288,0.0022198470772013534
+LightGBM | without point-of-sale and cash loans,LightGBM | full,flagged_share,-8.129684730823206e-05,-0.0019673837048599374,0.0018539746028648977
+LightGBM | without point-of-sale and cash loans,LightGBM | full,tpr,-0.005438066465256797,-0.011883182275931548,0.001007049345417954
+LightGBM | without point-of-sale and cash loans,LightGBM | full,tpr_thin_file,-0.004494382022471877,-0.019101123595505642,0.010112359550561778
+LightGBM | without point-of-sale and cash loans,LightGBM | full,tpr_with_record,-0.005644171779141005,-0.013251533742331234,0.0017239263803681458
+LightGBM | without point-of-sale and cash loans,LightGBM | full,bias_thin_file,0.0002482034324133254,-0.0002596014601386218,0.0007487659815691316
+LightGBM | without point-of-sale and cash loans,LightGBM | full,bias_with_record,6.77339024554365e-05,-0.00011353707195285534,0.0002565783451070549
+LightGBM | without point-of-sale and cash loans,LightGBM | full,thin_file_fpr_gap,0.0013161426009194455,-0.004622503235022444,0.007175549700472541
+LightGBM | without point-of-sale and cash loans,LightGBM | full,age_fpr_gap,-0.0074123740548159844,-0.0197771119034245,0.0061431545381228445
+LightGBM | without credit card use,LightGBM | full,roc_auc,-0.0025832673491404945,-0.004351091728911289,-0.0009185177775433237
+LightGBM | without credit card use,LightGBM | full,brier,8.486877320466879e-05,-6.482308310178306e-05,0.0002498480670161753
+LightGBM | without credit card use,LightGBM | full,ece,-0.00086338840324072,-0.0019423631588005134,0.0005226527162327724
+LightGBM | without credit card use,LightGBM | full,roc_auc_thin_file,-0.0017178786471260254,-0.006259645880767209,0.0023958650944498733
+LightGBM | without credit card use,LightGBM | full,roc_auc_with_record,-0.0026703988612754026,-0.004694703185614188,-0.0007801187499652587
+LightGBM | without credit card use,LightGBM | full,fpr_thin_file,-0.000634034998731936,-0.006467156987065681,0.00532589398934824
+LightGBM | without credit card use,LightGBM | full,fpr_with_record,-0.0010277069801858107,-0.0030219723752363823,0.0009460042752610373
+LightGBM | without credit card use,LightGBM | full,flagged_share,-0.001398305773702091,-0.0033006520007153872,0.0004064842365413268
+LightGBM | without credit card use,LightGBM | full,tpr,-0.006243705941591182,-0.013499496475327296,0.001007049345417954
+LightGBM | without credit card use,LightGBM | full,tpr_thin_file,-0.008988764044943753,-0.02362359550561797,0.00786516853932584
+LightGBM | without credit card use,LightGBM | full,tpr_with_record,-0.005644171779141005,-0.013503067484662606,0.0024539877300613355
+LightGBM | without credit card use,LightGBM | full,bias_thin_file,0.0001944159430744409,-0.0003213593768916596,0.0006939189225194731
+LightGBM | without credit card use,LightGBM | full,bias_with_record,0.00020039291761659466,1.6947982600094025e-05,0.0004031642058064827
+LightGBM | without credit card use,LightGBM | full,thin_file_fpr_gap,0.0003936719814538747,-0.005920127431912302,0.006871284837963388
+LightGBM | without credit card use,LightGBM | full,age_fpr_gap,-0.010726767994209907,-0.02410057194976898,0.002841630124682974
+Logistic Regression | conventional,Logistic Regression | full,roc_auc,-0.01984364747580225,-0.022705175572457627,-0.01691032770445156
+Logistic Regression | conventional,Logistic Regression | full,brier,0.0012323080706277273,0.0010279065356897294,0.0014361666007940248
+Logistic Regression | conventional,Logistic Regression | full,ece,-0.0017167521500159088,-0.0033045270246798266,7.019951076358804e-05
+Logistic Regression | conventional,Logistic Regression | full,roc_auc_thin_file,-0.032136242010446625,-0.03991314432916254,-0.024172260185166685
+Logistic Regression | conventional,Logistic Regression | full,roc_auc_with_record,-0.017137325359167788,-0.01997515969179388,-0.013845479211568437
+Logistic Regression | conventional,Logistic Regression | full,fpr_thin_file,-0.013568348972863298,-0.02029229013441539,-0.006593963986812057
+Logistic Regression | conventional,Logistic Regression | full,fpr_with_record,0.0032475540573871364,0.0005960700485077575,0.006084539176190117
+Logistic Regression | conventional,Logistic Regression | full,flagged_share,-0.002211274246784689,-0.004715623628115721,0.0001967383704860311
+Logistic Regression | conventional,Logistic Regression | full,tpr,-0.03766364551863044,-0.047935548841893216,-0.027995971802618366
+Logistic Regression | conventional,Logistic Regression | full,tpr_thin_file,-0.07415730337078652,-0.09662921348314613,-0.05280898876404494
+Logistic Regression | conventional,Logistic Regression | full,tpr_with_record,-0.02969325153374236,-0.04049693251533741,-0.019134969325153427
+Logistic Regression | conventional,Logistic Regression | full,bias_thin_file,-0.003167170088070142,-0.003874132806304593,-0.0024474404909080225
+Logistic Regression | conventional,Logistic Regression | full,bias_with_record,0.0009707758534160838,0.0006934130841169002,0.0012512236382251417
+Logistic Regression | conventional,Logistic Regression | full,thin_file_fpr_gap,-0.016815903030250434,-0.023836778529630554,-0.009356513719958572
+Logistic Regression | conventional,Logistic Regression | full,age_fpr_gap,0.010189893910824144,-0.00830409009550935,0.02726933388367904
+Random Forest | conventional,Random Forest | full,roc_auc,-0.016601947118812577,-0.020293902804081446,-0.012846182341087486
+Random Forest | conventional,Random Forest | full,brier,0.0010454953033220415,0.0008458609851017679,0.0012324174918292383
+Random Forest | conventional,Random Forest | full,ece,0.0005221073267075087,-0.0010650471644465145,0.0020787199637735897
+Random Forest | conventional,Random Forest | full,roc_auc_thin_file,-0.032307288980329196,-0.043610715333958286,-0.021193285925562824
+Random Forest | conventional,Random Forest | full,roc_auc_with_record,-0.01287565275155611,-0.016839044063535747,-0.008870359745360715
+Random Forest | conventional,Random Forest | full,fpr_thin_file,-0.03766167892467659,-0.046030940907938134,-0.029666497590667026
+Random Forest | conventional,Random Forest | full,fpr_with_record,0.013524623859245244,0.011057613253309173,0.016587190660198953
+Random Forest | conventional,Random Forest | full,flagged_share,0.0033656894785620284,0.0008942653203908857,0.0060167796692844186
+Random Forest | conventional,Random Forest | full,tpr,-0.03101711983887212,-0.04088620342396776,-0.020946626384692912
+Random Forest | conventional,Random Forest | full,tpr_thin_file,-0.09662921348314613,-0.12471910112359552,-0.07075842696629213
+Random Forest | conventional,Random Forest | full,tpr_with_record,-0.016687116564417237,-0.027239263803680917,-0.00638036809815945
+Random Forest | conventional,Random Forest | full,bias_thin_file,-0.010009898302699697,-0.010865143089359826,-0.009096153385114228
+Random Forest | conventional,Random Forest | full,bias_with_record,0.0018600701892250238,0.0015870520188245004,0.00213302087303813
+Random Forest | conventional,Random Forest | full,thin_file_fpr_gap,-0.05118630278392183,-0.05975739059719056,-0.04278848433451371
+Random Forest | conventional,Random Forest | full,age_fpr_gap,0.03233535464640114,0.0124334488969203,0.05098828252359293
+LightGBM | application only,LightGBM | conventional,roc_auc,-0.06296087184560561,-0.06945061542260672,-0.05697818214715147
+LightGBM | application only,LightGBM | conventional,brier,0.0035245192174473,0.003160145434706793,0.0038774897390446697
+LightGBM | application only,LightGBM | conventional,ece,-0.0007300623225880984,-0.0025336048418985197,0.0012004152776671387
+LightGBM | application only,LightGBM | conventional,roc_auc_thin_file,-0.030058886891005776,-0.045769429966916214,-0.014314070305220186
+LightGBM | application only,LightGBM | conventional,roc_auc_with_record,-0.06945455618442531,-0.07681507718016367,-0.0624078788682765
+LightGBM | application only,LightGBM | conventional,fpr_thin_file,-0.03373066193253865,-0.04412883591174238,-0.022825259954349475
+LightGBM | application only,LightGBM | conventional,fpr_with_record,0.014552330839431055,0.010254460248294014,0.018848146016607753
+LightGBM | application only,LightGBM | conventional,flagged_share,-0.0010893777539306981,-0.005024145163650573,0.002667756044420579
+LightGBM | application only,LightGBM | conventional,tpr,-0.10251762336354475,-0.11621852970795563,-0.08861530715005032
+LightGBM | application only,LightGBM | conventional,tpr_thin_file,-0.07977528089887642,-0.11123595505617978,-0.04831460674157295
+LightGBM | application only,LightGBM | conventional,tpr_with_record,-0.1074846625766871,-0.12294478527607366,-0.09202453987730064
+LightGBM | application only,LightGBM | conventional,bias_thin_file,-0.007074191938871485,-0.008400142551055602,-0.0057954186976416555
+LightGBM | application only,LightGBM | conventional,bias_with_record,0.001589269570237815,0.0010678109304898893,0.0021251987460697806
+LightGBM | application only,LightGBM | conventional,thin_file_fpr_gap,-0.04828299277196971,-0.05955780510584637,-0.036197231534109885
+LightGBM | application only,LightGBM | conventional,age_fpr_gap,0.008142689465363895,-0.017092381408282786,0.035028460339067334
+Logistic Regression | full,LightGBM | full,roc_auc,-0.011770808764040352,-0.014930726438495495,-0.0087272560707149
+Logistic Regression | full,LightGBM | full,brier,0.0009142569928492078,0.0006688220866176628,0.0011593277102683616
+Logistic Regression | full,LightGBM | full,ece,0.0010863802334905377,-0.0004922075961755892,0.002804786146199308
+Logistic Regression | full,LightGBM | full,roc_auc_thin_file,-0.022478179222459316,-0.03061005921459444,-0.014590737532307234
+Logistic Regression | full,LightGBM | full,roc_auc_with_record,-0.009449956092322687,-0.012724319304901862,-0.006231113267684502
+Logistic Regression | full,LightGBM | full,fpr_thin_file,-0.026249048947501907,-0.03373383210753237,-0.018637458787725075
+Logistic Regression | full,LightGBM | full,fpr_with_record,0.00937268765929461,0.0064128915563594615,0.012168564498890089
+Logistic Regression | full,LightGBM | full,flagged_share,0.0027803521779425355,6.381802513696223e-05,0.005316813813960266
+Logistic Regression | full,LightGBM | full,tpr,-0.015709969788519573,-0.025181268882175277,-0.005835850956696849
+Logistic Regression | full,LightGBM | full,tpr_thin_file,-0.05280898876404494,-0.0730337078651685,-0.030337078651685445
+Logistic Regression | full,LightGBM | full,tpr_with_record,-0.007607361963190118,-0.01865030674846624,0.0024601226993864827
+Logistic Regression | full,LightGBM | full,bias_thin_file,-0.008240870817547596,-0.009231402505023838,-0.007275070298190109
+Logistic Regression | full,LightGBM | full,bias_with_record,0.0009979577833266198,0.000684758088287856,0.001291802489679561
+Logistic Regression | full,LightGBM | full,thin_file_fpr_gap,-0.03562173660679652,-0.04366638106334346,-0.027600866377574963
+Logistic Regression | full,LightGBM | full,age_fpr_gap,-0.00812096451631339,-0.027354119726570623,0.010251784281863411
+Random Forest | full,LightGBM | full,roc_auc,-0.01674795484625713,-0.0197220807957161,-0.013476344030057659
+Random Forest | full,LightGBM | full,brier,0.0011224162855792974,0.0009033958476976384,0.0013555711193840969
+Random Forest | full,LightGBM | full,ece,-0.0007393207862498052,-0.0024504596643319513,0.0012931337205895816
+Random Forest | full,LightGBM | full,roc_auc_thin_file,-0.024168559273011203,-0.03199561091053131,-0.016142495447771212
+Random Forest | full,LightGBM | full,roc_auc_with_record,-0.015577616718510212,-0.018965976846203072,-0.012274558287756886
+Random Forest | full,LightGBM | full,fpr_thin_file,0.01331473497337049,0.00532272381435458,0.02168399695663198
+Random Forest | full,LightGBM | full,fpr_with_record,0.0014387897722601406,-0.0015004521910712838,0.004132409767327151
+Random Forest | full,LightGBM | full,flagged_share,0.001398305773702091,-0.0013499341495536914,0.0038376176771864816
+Random Forest | full,LightGBM | full,tpr,-0.01792547834843905,-0.026787512588116846,-0.008862034239677796
+Random Forest | full,LightGBM | full,tpr_thin_file,-0.012359550561797716,-0.03261235955056183,0.010112359550561778
+Random Forest | full,LightGBM | full,tpr_with_record,-0.01914110429447846,-0.02920245398773003,-0.008828220858895749
+Random Forest | full,LightGBM | full,bias_thin_file,0.0015759889860384544,0.0006331837069543928,0.0024279172532831795
+Random Forest | full,LightGBM | full,bias_with_record,-9.542123416538277e-05,-0.00040782849241317355,0.00023499703225885504
+Random Forest | full,LightGBM | full,thin_file_fpr_gap,0.01187594520111035,0.0037012952902881805,0.020313426415419163
+Random Forest | full,LightGBM | full,age_fpr_gap,0.04508105489210135,0.024461080529761363,0.06503727954159752
