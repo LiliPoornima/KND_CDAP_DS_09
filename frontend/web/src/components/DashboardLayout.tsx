@@ -2,10 +2,11 @@ import { ReactNode, useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
-  Briefcase,
   CheckCheck,
   ClipboardCheck,
-  Globe,
+  FileText,
+  Folder,
+  History,
   Home,
   Landmark,
   LayoutDashboard,
@@ -14,11 +15,14 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings,
   ShieldCheck,
   Smartphone,
   Sun,
   User,
   UserCog,
+  Users,
+  Wallet,
   X,
 } from "lucide-react";
 import { apiGet } from "../api/client";
@@ -32,34 +36,52 @@ import {
   saveReadNotificationIds,
 } from "../context/notificationsStore";
 
-const SIDEBAR_ITEMS = [
-  { to: "/dashboard", label: "Loan Approval Dashboard", icon: LayoutDashboard },
-  { to: "/applicant-assessment", label: "Applicant Credit Screening", icon: ClipboardCheck },
-  { to: "/credit-risk", label: "Credit Risk & Fairness", icon: ShieldCheck },
-  { to: "/financial-inclusion", label: "Financial Inclusion", icon: Smartphone },
-  { to: "/financial-wellbeing", label: "Financial Well-being", icon: Briefcase },
-  { to: "/market-risk", label: "Market Risk Context", icon: Globe },
+const SIDEBAR_SECTIONS = [
+  {
+    title: "WORKSPACE",
+    items: [
+      { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/applicant-assessment", label: "Loan Applications", icon: Folder },
+      { to: "/dashboard?section=profiles", label: "Applicant Profiles", icon: Users },
+    ],
+  },
+  {
+    title: "ASSESSMENT",
+    items: [
+      { to: "/credit-risk", label: "Credit Risk Assessment", icon: ShieldCheck },
+      { to: "/financial-inclusion", label: "Financial Inclusion", icon: Smartphone },
+      { to: "/financial-wellbeing", label: "Financial Well-being", icon: Wallet },
+    ],
+  },
+  {
+    title: "DECISION MANAGEMENT",
+    items: [
+      { to: "/dashboard?section=decisions", label: "Loan Decisions", icon: ClipboardCheck },
+      { to: "/financial-wellbeing?section=reports", label: "Reports & Documents", icon: FileText },
+      { to: "/dashboard?section=history", label: "Decision History", icon: History },
+    ],
+  },
 ];
 
+const SIDEBAR_ITEMS = SIDEBAR_SECTIONS.flatMap((s) => s.items);
+
 export default function DashboardLayout({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const currentPath = `${pathname}${search}`;
   const navigate = useNavigate();
   const { user, isAdmin, signOut } = useAuth();
-  const { loanCase, dbStatus } = useLoanCase();
+  const { dbStatus } = useLoanCase();
   const { isDark, toggleTheme } = useTheme();
-  const completedChecks = [
-    loanCase.creditRisk,
-    loanCase.financialInclusion,
-    loanCase.financialWellbeing,
-  ].filter(Boolean).length;
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState<boolean>(() => {
+  const [pinned, setPinned] = useState<boolean>(() => {
     try {
-      return localStorage.getItem("finsight_sidebar_collapsed") === "true";
+      return localStorage.getItem("finsight_sidebar_pinned") === "true";
     } catch {
       return false;
     }
   });
+  const [sidebarHovered, setSidebarHovered] = useState(false);
+  const isDesktopCollapsed = !pinned && !sidebarHovered;
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationRecord[]>([]);
@@ -90,10 +112,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }, [fetchNotifications, pathname]);
 
   function toggleCollapsed() {
-    setCollapsed((prev) => {
+    setPinned((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem("finsight_sidebar_collapsed", String(next));
+        localStorage.setItem("finsight_sidebar_pinned", String(next));
       } catch {
         // ignore
       }
@@ -127,18 +149,18 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   const renderSidebar = (isCollapsed: boolean) => (
     <div
-      className={`flex h-full flex-col justify-between bg-gradient-to-b from-navy-950 via-navy-900 to-blue-900 text-white ${
-        isCollapsed ? "p-3 items-center" : "p-4"
+      className={`flex h-full flex-col justify-between bg-[#0B1D39] text-white ${
+        isCollapsed ? "p-3 items-center" : "px-4 py-5"
       }`}
     >
-      <div className={`space-y-6 ${isCollapsed ? "w-full flex flex-col items-center" : ""}`}>
-        {/* Brand + Minimize Toggle */}
+      <div className={`space-y-5 overflow-y-auto ${isCollapsed ? "w-full flex flex-col items-center" : ""}`}>
+        {/* Brand + Pin Toggle */}
         <div
           className={`flex items-center ${
-            isCollapsed ? "flex-col gap-3" : "justify-between px-1 pt-1"
+            isCollapsed ? "flex-col gap-3" : "justify-between px-2"
           }`}
         >
-          <Link to="/" className="flex items-center gap-2.5" title="FinSight AI Home">
+          <Link to="/dashboard" className="flex items-center gap-2.5" title="FinSight AI">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-500 text-slate-950 shadow-md">
               <Landmark className="h-5 w-5" />
             </div>
@@ -147,7 +169,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 <div className="text-base font-extrabold tracking-tight text-white">
                   FinSight <span className="text-sky-300">AI</span>
                 </div>
-                <div className="text-[11px] text-sky-200/80">Officer Workspace</div>
+                <div className="text-[11px] text-sky-300/75">Loan Decision Support</div>
               </div>
             )}
           </Link>
@@ -155,38 +177,62 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={toggleCollapsed}
-            title={isCollapsed ? "Expand sidebar" : "Minimize sidebar"}
-            aria-label={isCollapsed ? "Expand sidebar" : "Minimize sidebar"}
-            className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg border border-sky-300/20 bg-white/10 text-sky-200 transition hover:bg-white/20 hover:text-white"
+            title={pinned ? "Unpin sidebar (auto-minimize)" : "Pin sidebar open"}
+            aria-label={pinned ? "Unpin sidebar" : "Pin sidebar"}
+            className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-sky-300 transition hover:bg-white/10 hover:text-white"
           >
-            {isCollapsed ? (
-              <PanelLeftOpen className="h-4 w-4" />
-            ) : (
+            {pinned ? (
               <PanelLeftClose className="h-4 w-4" />
+            ) : (
+              <PanelLeftOpen className="h-4 w-4" />
             )}
           </button>
         </div>
 
-        {/* Officer Pill */}
-        {!isCollapsed && (
-          <div className="rounded-2xl border border-sky-300/20 bg-white/10 p-3 backdrop-blur-sm">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-sky-300">
-              Signed In Officer
-            </div>
-            <div className="mt-1 text-sm font-bold text-white truncate">{officerName}</div>
-            <div className="truncate text-xs text-sky-200/80">
-              {officerLabel} · {officerEmail}
-            </div>
-          </div>
-        )}
-
-        {/* Navigation Links */}
-        <nav className={`space-y-2 ${isCollapsed ? "w-full flex flex-col items-center" : ""}`}>
-          {isAdmin && (
-            <>
+        {/* Navigation Sections */}
+        <nav className={`space-y-5 ${isCollapsed ? "w-full flex flex-col items-center" : ""}`}>
+          {SIDEBAR_SECTIONS.map((section) => (
+            <div
+              key={section.title}
+              className={`space-y-1 ${isCollapsed ? "w-full flex flex-col items-center" : ""}`}
+            >
               {!isCollapsed && (
-                <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-sky-300/80">
-                  Administration
+                <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-sky-300/80">
+                  {section.title}
+                </div>
+              )}
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const active = currentPath === item.to;
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    title={item.label}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`flex items-center transition ${
+                      isCollapsed
+                        ? "h-10 w-10 justify-center rounded-xl"
+                        : "gap-3 rounded-xl px-2.5 py-2.5 text-sm font-semibold"
+                    } ${
+                      active
+                        ? "bg-white/15 text-white shadow-sm"
+                        : "text-slate-100/90 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    <Icon className={`h-4 w-4 shrink-0 ${active ? "text-sky-300" : "text-sky-300/85"}`} />
+                    {!isCollapsed && <span className="truncate">{item.label}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+
+          {isAdmin && (
+            <div className={`space-y-1 ${isCollapsed ? "w-full flex flex-col items-center" : ""}`}>
+              {!isCollapsed && (
+                <div className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wider text-sky-300/80">
+                  ADMINISTRATION
                 </div>
               )}
               <Link
@@ -195,127 +241,77 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center transition ${
                   isCollapsed
-                    ? "h-11 w-11 justify-center rounded-xl"
-                    : "gap-3 rounded-xl px-3 py-2.5 text-sm font-medium"
+                    ? "h-10 w-10 justify-center rounded-xl"
+                    : "gap-3 rounded-xl px-2.5 py-2.5 text-sm font-semibold"
                 } ${
                   pathname === "/admin/users"
-                    ? "bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-bold shadow-md shadow-sky-500/20"
-                    : "text-sky-100/90 hover:bg-white/10 hover:text-white"
+                    ? "bg-white/15 text-white shadow-sm"
+                    : "text-slate-100/90 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <UserCog
-                  className={`h-4 w-4 shrink-0 ${
-                    pathname === "/admin/users" ? "text-slate-950" : "text-sky-300"
-                  }`}
-                />
+                <UserCog className="h-4 w-4 shrink-0 text-sky-300/85" />
                 {!isCollapsed && <span className="truncate">User Management</span>}
               </Link>
               <Link
                 to="/admin/notifications"
-                title="Notification Management"
+                title="Notifications"
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center transition ${
                   isCollapsed
-                    ? "h-11 w-11 justify-center rounded-xl"
-                    : "gap-3 rounded-xl px-3 py-2.5 text-sm font-medium"
+                    ? "h-10 w-10 justify-center rounded-xl"
+                    : "gap-3 rounded-xl px-2.5 py-2.5 text-sm font-semibold"
                 } ${
                   pathname === "/admin/notifications"
-                    ? "bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-bold shadow-md shadow-sky-500/20"
-                    : "text-sky-100/90 hover:bg-white/10 hover:text-white"
+                    ? "bg-white/15 text-white shadow-sm"
+                    : "text-slate-100/90 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <Bell
-                  className={`h-4 w-4 shrink-0 ${
-                    pathname === "/admin/notifications" ? "text-slate-950" : "text-sky-300"
-                  }`}
-                />
+                <Bell className="h-4 w-4 shrink-0 text-sky-300/85" />
                 {!isCollapsed && <span className="truncate">Notifications</span>}
               </Link>
-            </>
-          )}
-
-          {!isCollapsed && (
-            <div className="px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-sky-300/80">
-              Loan Decision Modules
             </div>
           )}
-          {SIDEBAR_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.to;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                title={item.label}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center transition ${
-                  isCollapsed
-                    ? "h-11 w-11 justify-center rounded-xl"
-                    : "gap-3 rounded-xl px-3 py-2.5 text-sm font-medium"
-                } ${
-                  active
-                    ? "bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-bold shadow-md shadow-sky-500/20"
-                    : "text-sky-100/90 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <Icon className={`h-4 w-4 shrink-0 ${active ? "text-slate-950" : "text-sky-300"}`} />
-                {!isCollapsed && <span className="truncate">{item.label}</span>}
-              </Link>
-            );
-          })}
         </nav>
       </div>
 
-      {/* Bottom Actions */}
+      {/* Bottom Settings */}
       <div
-        className={`space-y-3 pt-4 border-t border-sky-300/15 ${
+        className={`pt-3 border-t border-white/10 ${
           isCollapsed ? "w-full flex flex-col items-center" : ""
         }`}
       >
-        {!isCollapsed && (
-          <div className="rounded-xl border border-sky-300/20 bg-sky-950/50 p-3 text-[11px] leading-relaxed text-sky-200/90">
-            Human-led lending support. Final credit decisions remain with the bank officer and
-            institutional policy.
-          </div>
-        )}
-        <div className={`flex flex-col gap-1.5 ${isCollapsed ? "items-center" : ""}`}>
-          <Link
-            to="/"
-            title="Back to Public Home"
-            className={`flex items-center rounded-xl text-xs font-semibold text-sky-100 hover:bg-white/10 ${
-              isCollapsed ? "h-10 w-10 justify-center" : "gap-2 px-3 py-2"
-            }`}
-          >
-            <Home className="h-4 w-4 text-sky-300" />
-            {!isCollapsed && <span>Back to Public Home</span>}
-          </Link>
-          {user && (
-            <button
-              type="button"
-              onClick={handleSignOut}
-              title="Sign Out"
-              className={`flex items-center rounded-xl text-xs font-semibold text-rose-200 hover:bg-rose-500/20 text-left ${
-                isCollapsed ? "h-10 w-10 justify-center" : "gap-2 px-3 py-2"
-              }`}
-            >
-              <LogOut className="h-4 w-4" />
-              {!isCollapsed && <span>Sign Out</span>}
-            </button>
-          )}
-        </div>
+        <Link
+          to="/dashboard?section=settings"
+          title="Settings"
+          onClick={() => setSidebarOpen(false)}
+          className={`flex items-center transition ${
+            isCollapsed
+              ? "h-10 w-10 justify-center rounded-xl"
+              : "gap-3 rounded-xl px-2.5 py-2.5 text-sm font-medium"
+          } ${
+            currentPath === "/dashboard?section=settings"
+              ? "bg-white/15 text-white"
+              : "text-slate-200/90 hover:bg-white/10 hover:text-white"
+          }`}
+        >
+          <Settings className="h-4 w-4 shrink-0 text-sky-300/85" />
+          {!isCollapsed && <span>Settings</span>}
+        </Link>
       </div>
     </div>
   );
 
   return (
     <div className="dashboard-shell flex min-h-screen bg-gradient-to-br from-sky-50 via-slate-50 to-blue-50">
-      {/* Desktop Left Sidebar (Collapsible) */}
+      {/* Desktop Left Sidebar (Hover-expandable, optionally pinned) */}
       <aside
+        onMouseEnter={() => setSidebarHovered(true)}
+        onMouseLeave={() => setSidebarHovered(false)}
         className={`hidden lg:block shrink-0 sticky top-0 h-screen shadow-xl z-30 transition-all duration-300 ${
-          collapsed ? "w-20" : "w-72"
+          isDesktopCollapsed ? "w-20" : "w-72"
         }`}
       >
-        {renderSidebar(collapsed)}
+        {renderSidebar(isDesktopCollapsed)}
       </aside>
 
       {/* Mobile Drawer */}
@@ -361,22 +357,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                   ? "User Management"
                   : pathname === "/admin/notifications"
                   ? "Notification Management"
-                  : SIDEBAR_ITEMS.find((i) => i.to === pathname)?.label || "Officer Workspace"}
+                  : SIDEBAR_ITEMS.find((i) => i.to === currentPath)?.label ||
+                    SIDEBAR_ITEMS.find((i) => i.to === pathname)?.label ||
+                    "Officer Workspace"}
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <Link
-              to="/dashboard"
-              className="hidden md:inline-flex items-center gap-2 rounded-xl border border-sky-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-sky-300 hover:bg-sky-50 dark:border-sky-400/25 dark:bg-navy-900 dark:text-slate-200 dark:hover:bg-navy-800"
-            >
-              <span className="h-2 w-2 rounded-full bg-sky-500" />
-              Case: <span className="text-blue-700 dark:text-sky-300 font-bold">{loanCase.applicantReference}</span>
-              <span className="rounded-md bg-sky-100 dark:bg-sky-900/60 px-1.5 py-0.5 text-[10px] font-bold text-blue-800 dark:text-sky-200">
-                {completedChecks}/3
-              </span>
-            </Link>
             <Link
               to="/applicant-assessment?flow=assessment"
               className="hidden sm:inline-flex items-center rounded-xl border border-sky-200 bg-sky-50/70 px-3.5 py-2 text-xs font-semibold text-blue-800 transition hover:bg-sky-100 dark:border-sky-400/25 dark:bg-navy-800 dark:text-sky-200 dark:hover:bg-navy-700"
