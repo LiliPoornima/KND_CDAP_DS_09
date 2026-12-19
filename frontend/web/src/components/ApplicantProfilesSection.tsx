@@ -15,6 +15,8 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
+import { LoanCaseListItem } from "../context/LoanCaseContext";
+import { formatCurrencyAmount } from "../utils/officerSettings";
 
 export interface SampleApplicantProfile {
   reference: string;
@@ -37,6 +39,7 @@ export interface SampleApplicantProfile {
   keyStrength: string;
   capabilityGap: string;
   officerNote: string;
+  isLiveDb?: boolean;
 }
 
 const SAMPLE_APPLICANT_PROFILES: SampleApplicantProfile[] = [
@@ -132,11 +135,15 @@ const SAMPLE_APPLICANT_PROFILES: SampleApplicantProfile[] = [
 
 interface ApplicantProfilesSectionProps {
   activeReference: string;
+  casesList?: LoanCaseListItem[];
+  currencyFormat?: "LKR" | "USD";
   onSelectApplicant: (ref: string) => void;
 }
 
 export default function ApplicantProfilesSection({
   activeReference,
+  casesList = [],
+  currencyFormat = "LKR",
   onSelectApplicant,
 }: ApplicantProfilesSectionProps) {
   const navigate = useNavigate();
@@ -145,11 +152,59 @@ export default function ApplicantProfilesSection({
   const [wellbeingFilter, setWellbeingFilter] = useState<"All" | "High" | "Medium" | "Low">("All");
   const [branchFilter, setBranchFilter] = useState<string>("All");
   const [decisionFilter, setDecisionFilter] = useState<"All" | "YES" | "Review" | "NO">("All");
+
+  const allProfiles = useMemo<SampleApplicantProfile[]>(() => {
+    const sampleRefs = new Set(SAMPLE_APPLICANT_PROFILES.map((s) => s.reference));
+    const liveProfiles: SampleApplicantProfile[] = casesList
+      .filter((c) => !sampleRefs.has(c.applicant_reference))
+      .map((c) => {
+        const crLabel = c.assessments?.CR_01?.summary_label || "";
+        const riskTier: "Low" | "Moderate" | "High" = /high/i.test(crLabel)
+          ? "High"
+          : /moderate|medium/i.test(crLabel)
+          ? "Moderate"
+          : "Low";
+        const wbLabel = c.assessments?.FC_04?.summary_label || "";
+        const wellbeingBand: "High" | "Medium" | "Low" = /low/i.test(wbLabel)
+          ? "Low"
+          : /high/i.test(wbLabel)
+          ? "High"
+          : "Medium";
+        const reqAmt = c.requested_amount ?? 0;
+        const annInc = c.annual_income ?? 0;
+        const dti = annInc > 0 ? Math.min(80, Math.round((reqAmt / annInc) * 35)) : 25;
+        return {
+          reference: c.applicant_reference,
+          fullName: c.applicant_name || `Applicant ${c.applicant_reference}`,
+          age: 35,
+          occupation: "Loan Applicant (PostgreSQL Case)",
+          employmentType: c.status,
+          tenureYears: 4,
+          branch: "Colombo Metro",
+          loanPurpose: "Bank Loan Application",
+          requestedAmount: reqAmt,
+          annualIncome: annInc,
+          dtiRatio: dti,
+          riskTier,
+          defaultProbability: riskTier === "High" ? 28.0 : riskTier === "Moderate" ? 14.0 : 7.5,
+          screeningDecision: riskTier === "High" ? "NO" : riskTier === "Moderate" ? "Review" : "YES",
+          inclusionSegment: c.assessments?.FI_02?.summary_label || "Pending Inclusion Check",
+          inclusionScore: c.assessments?.FI_02 ? "Assessed" : "Pending",
+          wellbeingBand,
+          keyStrength: c.assessments?.FC_04 ? "Well-being assessment recorded" : "Pending Step 3 screening",
+          capabilityGap: c.assessments?.CR_01 ? "Credit risk recorded" : "Awaiting Step 1 screening",
+          officerNote: `Live PostgreSQL case · Status: ${c.status}`,
+          isLiveDb: true,
+        };
+      });
+    return [...liveProfiles, ...SAMPLE_APPLICANT_PROFILES];
+  }, [casesList]);
+
   const [selectedRef, setSelectedRef] = useState<string>(SAMPLE_APPLICANT_PROFILES[0].reference);
 
   const branches = useMemo(
-    () => Array.from(new Set(SAMPLE_APPLICANT_PROFILES.map((p) => p.branch))),
-    []
+    () => Array.from(new Set(allProfiles.map((p) => p.branch))),
+    [allProfiles]
   );
 
   const hasActiveFilters =
@@ -169,7 +224,7 @@ export default function ApplicantProfilesSection({
 
   const filteredProfiles = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return SAMPLE_APPLICANT_PROFILES.filter((p) => {
+    return allProfiles.filter((p) => {
       const matchesRisk = riskFilter === "All" || p.riskTier === riskFilter;
       const matchesWellbeing =
         wellbeingFilter === "All" || p.wellbeingBand === wellbeingFilter;
@@ -191,12 +246,12 @@ export default function ApplicantProfilesSection({
         matchesQuery
       );
     });
-  }, [query, riskFilter, wellbeingFilter, branchFilter, decisionFilter]);
+  }, [allProfiles, query, riskFilter, wellbeingFilter, branchFilter, decisionFilter]);
 
   const selectedProfile =
     filteredProfiles.find((p) => p.reference === selectedRef) ||
     filteredProfiles[0] ||
-    SAMPLE_APPLICANT_PROFILES[0];
+    allProfiles[0];
 
   const riskBadgeStyle = (tier: SampleApplicantProfile["riskTier"]) => {
     if (tier === "Low") {
@@ -235,7 +290,7 @@ export default function ApplicantProfilesSection({
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <span className="rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-1.5 text-xs font-semibold text-blue-800">
-            Showing {filteredProfiles.length} of {SAMPLE_APPLICANT_PROFILES.length} profiles
+            Showing {filteredProfiles.length} of {allProfiles.length} profiles
           </span>
           {hasActiveFilters && (
             <button
@@ -399,7 +454,7 @@ export default function ApplicantProfilesSection({
                     <span>
                       Requested:{" "}
                       <strong className="text-slate-900">
-                        {profile.requestedAmount.toLocaleString()}
+                        {formatCurrencyAmount(profile.requestedAmount, currencyFormat)}
                       </strong>
                     </span>
                     <span>
@@ -463,13 +518,13 @@ export default function ApplicantProfilesSection({
             <div className="rounded-xl border border-sky-100 bg-white p-3">
               <div className="text-[11px] font-medium text-slate-500">Requested Amount</div>
               <div className="mt-1 text-sm font-bold text-slate-900">
-                {selectedProfile.requestedAmount.toLocaleString()}
+                {formatCurrencyAmount(selectedProfile.requestedAmount, currencyFormat)}
               </div>
             </div>
             <div className="rounded-xl border border-sky-100 bg-white p-3">
               <div className="text-[11px] font-medium text-slate-500">Annual Income</div>
               <div className="mt-1 text-sm font-bold text-slate-900">
-                {selectedProfile.annualIncome.toLocaleString()}
+                {formatCurrencyAmount(selectedProfile.annualIncome, currencyFormat)}
               </div>
             </div>
             <div className="rounded-xl border border-sky-100 bg-white p-3">
