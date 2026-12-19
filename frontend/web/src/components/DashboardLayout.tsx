@@ -2,6 +2,7 @@ import { ReactNode, useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
+  Calculator,
   CheckCheck,
   ClipboardCheck,
   FileText,
@@ -51,13 +52,14 @@ const SIDEBAR_SECTIONS = [
       { to: "/credit-risk", label: "Credit Risk Assessment", icon: ShieldCheck },
       { to: "/financial-inclusion", label: "Financial Inclusion", icon: Smartphone },
       { to: "/financial-wellbeing", label: "Financial Well-being", icon: Wallet },
+      { to: "/dashboard?section=calculator", label: "Loan Calculator", icon: Calculator },
     ],
   },
   {
     title: "DECISION MANAGEMENT",
     items: [
       { to: "/dashboard?section=decisions", label: "Loan Decisions", icon: ClipboardCheck },
-      { to: "/financial-wellbeing?section=reports", label: "Reports & Documents", icon: FileText },
+      { to: "/dashboard?section=reports", label: "Reports & Documents", icon: FileText },
       { to: "/dashboard?section=history", label: "Decision History", icon: History },
     ],
   },

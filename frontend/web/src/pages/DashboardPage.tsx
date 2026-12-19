@@ -1,26 +1,40 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
   Clock,
   Database,
+  Download,
   History,
   Landmark,
   Loader2,
+  Plus,
   RefreshCw,
   RotateCcw,
   Search,
+  X,
 } from "lucide-react";
 import { formatGreetingName, useAuth } from "../context/AuthContext";
 import { OfficerDecisionRecord, useLoanCase } from "../context/LoanCaseContext";
 import { apiPost } from "../api/client";
 import ApplicantProfilesSection from "../components/ApplicantProfilesSection";
+import DecisionViewsSection, {
+  exportFullUnderwritingDossier,
+} from "../components/DecisionViewsSection";
+import LoanCalculatorSection from "../components/LoanCalculatorSection";
 import LoanOperationsOverview from "../components/LoanOperationsOverview";
 import MetricCard from "../components/MetricCard";
 import PasswordInput from "../components/PasswordInput";
 import SettingsSection from "../components/SettingsSection";
+import {
+  formatCurrencyAmount,
+  formatOfficerDate,
+  getSlaDaysPending,
+  loadCaseDocuments,
+  loadOfficerPreferences,
+} from "../utils/officerSettings";
 
 function getTimeGreeting(date: Date): { greeting: string; subtitle: string } {
   const hour = date.getHours();
@@ -57,6 +71,7 @@ const APPROVAL_CHECKLIST = [
 ];
 
 export default function DashboardPage() {
+  const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
   const {
     loanCase,
@@ -64,6 +79,7 @@ export default function DashboardPage() {
     casesList,
     refreshDatabaseState,
     setApplicantReference,
+    createNewCase,
     selectCase,
     saveOfficerDecision,
     cancelLoanCase,
@@ -78,6 +94,12 @@ export default function DashboardPage() {
   const [decisionNotes, setDecisionNotes] = useState(loanCase.officerDecision?.notes || "");
   const [savedNotice, setSavedNotice] = useState(false);
   const [queueRefreshing, setQueueRefreshing] = useState(false);
+
+  // New Loan Case Intake Modal state
+  const [showIntakeModal, setShowIntakeModal] = useState(false);
+  const [intakeRef, setIntakeRef] = useState(() => `APP-2026-${Math.floor(1000 + Math.random() * 9000)}`);
+  const [intakeName, setIntakeName] = useState("");
+  const [intakeSubmitting, setIntakeSubmitting] = useState(false);
 
   // PostgreSQL quick-connect form state
   const [pgHost, setPgHost] = useState("127.0.0.1");
@@ -156,25 +178,35 @@ export default function DashboardPage() {
 
   const formatTwoDigits = (n: number) => String(n).padStart(2, "0");
 
-  function jumpToPendingQueue() {
-    setStatusFilter("Pending");
+  function jumpToQueueWithFilter(filter: string) {
+    setStatusFilter(filter);
     document.getElementById("loan-queue")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  async function handleCreateIntakeCase(e: React.FormEvent) {
+    e.preventDefault();
+    if (!intakeRef.trim()) return;
+    setIntakeSubmitting(true);
+    try {
+      await createNewCase(intakeRef.trim(), intakeName.trim() || undefined);
+      setShowIntakeModal(false);
+      setIntakeName("");
+      setIntakeRef(`APP-2026-${Math.floor(1000 + Math.random() * 9000)}`);
+      navigate("/applicant-assessment?flow=assessment");
+    } finally {
+      setIntakeSubmitting(false);
+    }
   }
 
   const [searchParams] = useSearchParams();
   const activeSection = searchParams.get("section");
+  const prefs = loadOfficerPreferences();
   const [now, setNow] = useState<Date>(() => new Date());
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 60_000);
     return () => window.clearInterval(timer);
   }, []);
-
-  useEffect(() => {
-    if (activeSection === "decisions" || activeSection === "history") {
-      document.getElementById("loan-queue")?.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [activeSection]);
 
   const { greeting: timeGreeting, subtitle: timeSubtitle } = getTimeGreeting(now);
   const formattedLocalTime = now.toLocaleTimeString([], {
@@ -191,7 +223,16 @@ export default function DashboardPage() {
     (user?.officerId ? `Officer ${user.officerId}` : "Bank Officer");
 
   const filteredCases = casesList.filter((c) => {
-    const matchesStatus = statusFilter === "All" || c.status === statusFilter;
+    const matchesStatus =
+      statusFilter === "All"
+        ? true
+        : statusFilter === "WaitingDocs"
+        ? !c.assessments?.CR_01 || !c.assessments?.FI_02 || !c.assessments?.FC_04
+        : statusFilter === "Attention"
+        ? c.status === "Pending" ||
+          c.status === "In Review" ||
+          /high/i.test(c.assessments?.CR_01?.summary_label || "")
+        : c.status === statusFilter;
     const q = searchQuery.trim().toLowerCase();
     const matchesQuery =
       !q ||
@@ -212,8 +253,34 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <ApplicantProfilesSection
           activeReference={loanCase.applicantReference}
+          casesList={casesList}
+          currencyFormat={prefs.currencyFormat}
           onSelectApplicant={setApplicantReference}
         />
+      </div>
+    );
+  }
+
+  if (activeSection === "decisions" || activeSection === "reports" || activeSection === "history") {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <DecisionViewsSection
+          mode={activeSection}
+          loanCase={loanCase}
+          casesList={casesList}
+          decisionHistory={loanCase.decisionHistory}
+          auditLogs={loanCase.auditLogs}
+          prefs={prefs}
+          onSelectCase={selectCase}
+        />
+      </div>
+    );
+  }
+
+  if (activeSection === "calculator") {
+    return (
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <LoanCalculatorSection loanCase={loanCase} prefs={prefs} />
       </div>
     );
   }
@@ -259,8 +326,9 @@ export default function DashboardPage() {
           variant="banking"
           label="Total Applications"
           value={formatTwoDigits(totalApplicationsCount)}
-          subtext={casesList.length > 0 ? "In loan portfolio" : "Active draft case"}
+          subtext={casesList.length > 0 ? "Click to show all" : "Active draft case"}
           tone="indigo"
+          onClick={dbStatus?.connected ? () => jumpToQueueWithFilter("All") : undefined}
         />
         <MetricCard
           variant="banking"
@@ -268,7 +336,7 @@ export default function DashboardPage() {
           value={casesList.length > 0 ? formatTwoDigits(pendingCasesCount) : "01"}
           subtext="Awaiting initial review"
           tone="amber"
-          onClick={dbStatus?.connected ? jumpToPendingQueue : undefined}
+          onClick={dbStatus?.connected ? () => jumpToQueueWithFilter("Pending") : undefined}
         />
         <MetricCard
           variant="banking"
@@ -276,6 +344,7 @@ export default function DashboardPage() {
           value={formatTwoDigits(underReviewCount)}
           subtext={`${completedCount}/3 checks on active`}
           tone="sky"
+          onClick={dbStatus?.connected ? () => jumpToQueueWithFilter("In Review") : undefined}
         />
         <MetricCard
           variant="banking"
@@ -283,6 +352,7 @@ export default function DashboardPage() {
           value={`${approvedCasesCount} / ${declinedCasesCount}`}
           subtext={`${adjustedCasesCount} restructured`}
           tone="emerald"
+          onClick={dbStatus?.connected ? () => jumpToQueueWithFilter("Approved") : undefined}
         />
         <MetricCard
           variant="banking"
@@ -290,6 +360,7 @@ export default function DashboardPage() {
           value={formatTwoDigits(waitingDocsCount)}
           subtext="Pending verification"
           tone="amber"
+          onClick={dbStatus?.connected ? () => jumpToQueueWithFilter("WaitingDocs") : undefined}
         />
         <MetricCard
           variant="banking"
@@ -297,6 +368,7 @@ export default function DashboardPage() {
           value={formatTwoDigits(attentionCount)}
           subtext="Priority officer review"
           tone="rose"
+          onClick={dbStatus?.connected ? () => jumpToQueueWithFilter("Attention") : undefined}
         />
       </div>
 
@@ -304,6 +376,7 @@ export default function DashboardPage() {
       <LoanOperationsOverview
         casesList={casesList}
         activeReference={loanCase.applicantReference}
+        prefs={prefs}
         onSelectCase={selectCase}
       />
 
@@ -403,6 +476,28 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowIntakeModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-800"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              New Case
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                exportFullUnderwritingDossier(
+                  loanCase,
+                  loadCaseDocuments(loanCase.applicantReference),
+                  prefs
+                )
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-3.5 py-2 text-xs font-bold text-blue-700 hover:bg-sky-50"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export Dossier
+            </button>
             <input
               type="text"
               value={refInput}
@@ -759,13 +854,20 @@ export default function DashboardPage() {
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="rounded-xl border border-sky-200 bg-sky-50/40 px-3 py-1.5 text-xs font-semibold text-slate-700"
               >
-                {["All", "Pending", "In Review", "Approved", "Restructured", "Declined"].map(
-                  (s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  )
-                )}
+                {[
+                  { value: "All", label: "All" },
+                  { value: "Pending", label: "Pending" },
+                  { value: "In Review", label: "In Review" },
+                  { value: "Approved", label: "Approved" },
+                  { value: "Restructured", label: "Restructured" },
+                  { value: "Declined", label: "Declined" },
+                  { value: "WaitingDocs", label: "Waiting Docs" },
+                  { value: "Attention", label: "Needs Attention" },
+                ].map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
               </select>
               <button
                 type="button"
@@ -825,37 +927,50 @@ export default function DashboardPage() {
                 ) : (
                   filteredCases.map((c) => {
                     const active = c.applicant_reference === loanCase.applicantReference;
+                    const sla = getSlaDaysPending(c.updated_at);
+                    const cellPad = prefs.compactQueueRows ? "px-4 py-2" : "px-4 py-3";
                     return (
                       <tr
                         key={c.case_id}
                         className={active ? "bg-sky-50/70" : "hover:bg-slate-50"}
                       >
-                        <td className="px-4 py-3 font-bold text-slate-900">
-                          {c.applicant_reference}
+                        <td className={`${cellPad} font-bold text-slate-900`}>
+                          <div className="flex items-center gap-2">
+                            <span>{c.applicant_reference}</span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                sla.tone === "urgent"
+                                  ? "bg-rose-100 text-rose-700"
+                                  : sla.tone === "warn"
+                                  ? "bg-amber-100 text-amber-800"
+                                  : "bg-slate-100 text-slate-600"
+                              }`}
+                            >
+                              {sla.label}
+                            </span>
+                          </div>
                         </td>
-                        <td className="px-4 py-3">
+                        <td className={cellPad}>
                           <span className="rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-bold text-blue-800">
                             {c.status}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-slate-700">
-                          {c.requested_amount !== null
-                            ? c.requested_amount.toLocaleString()
-                            : "—"}
+                        <td className={`${cellPad} text-slate-700`}>
+                          {formatCurrencyAmount(c.requested_amount, prefs.currencyFormat)}
                         </td>
-                        <td className="px-4 py-3 text-slate-700">
+                        <td className={`${cellPad} text-slate-700`}>
                           {c.assessments?.CR_01?.summary_label || "—"}
                         </td>
-                        <td className="px-4 py-3 text-slate-700">
+                        <td className={`${cellPad} text-slate-700`}>
                           {c.assessments?.FI_02?.summary_label || "—"}
                         </td>
-                        <td className="px-4 py-3 text-slate-700">
+                        <td className={`${cellPad} text-slate-700`}>
                           {c.assessments?.FC_04?.summary_label || "—"}
                         </td>
-                        <td className="px-4 py-3 text-slate-500">
-                          {new Date(c.updated_at).toLocaleDateString()}
+                        <td className={`${cellPad} text-slate-500`}>
+                          {formatOfficerDate(c.updated_at, prefs.dateFormat)}
                         </td>
-                        <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                        <td className={`${cellPad} text-right space-x-1.5 whitespace-nowrap`}>
                           <button
                             type="button"
                             onClick={() => selectCase(c.applicant_reference)}
@@ -930,6 +1045,70 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+      {/* New Loan Case Intake Modal */}
+      {showIntakeModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-2xl border border-sky-200 bg-white p-6 shadow-xl space-y-4">
+            <div className="flex items-center justify-between border-b border-sky-100 pb-3">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">New Loan Application Case</h3>
+                <p className="text-xs text-slate-500">
+                  Register borrower details before starting Step 1 Credit Risk screening.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowIntakeModal(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateIntakeCase} className="space-y-3 text-xs">
+              <div className="space-y-1">
+                <label className="block font-semibold text-slate-700">Case Reference ID *</label>
+                <input
+                  type="text"
+                  required
+                  value={intakeRef}
+                  onChange={(e) => setIntakeRef(e.target.value)}
+                  className="w-full rounded-xl border border-sky-200 bg-slate-50 px-3 py-2 font-mono font-semibold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block font-semibold text-slate-700">Applicant Full Name</label>
+                <input
+                  type="text"
+                  value={intakeName}
+                  onChange={(e) => setIntakeName(e.target.value)}
+                  placeholder="e.g. Kasun Perera"
+                  className="w-full rounded-xl border border-sky-200 bg-slate-50 px-3 py-2 text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowIntakeModal(false)}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={intakeSubmitting}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+                >
+                  {intakeSubmitting ? "Creating..." : "Create & Start Screening"}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
