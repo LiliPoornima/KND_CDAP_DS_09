@@ -15,9 +15,6 @@ from backend.src.credit_risk.home_credit.prediction import (
     cr_prepare_home_credit_application,
     cr_predict_home_credit_application,
 )
-from frontend.components.credit_risk_cross_country import (
-    render_cross_country_results,
-)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -425,8 +422,7 @@ def _render_borrower_prediction() -> None:
         st.info(f"Risk estimate calculated; a local SHAP explanation could not be displayed: {exc}")
 
     st.info(
-        "The Bondora cross-country findings are kept separate and are not part of "
-        "this applicant's score. No validated lending policy or loan-amount "
+        "No validated lending policy or loan-amount "
         "recommendation has been learned from these datasets."
     )
 
@@ -1159,8 +1155,7 @@ def _render_ablation(dataset: dict[str, str]) -> None:
 
 st.title("Credit Risk")
 st.caption(
-    "Component 1 research results: Home Credit default-risk models, a Bondora "
-    "cross-country study of loans from Estonia, Finland, and Spain, and a "
+    "Component 1 research results: Home Credit default-risk models and a "
     "Home Credit application-only risk-estimate prototype for applicants without "
     "prior repayment inputs."
 )
@@ -1170,11 +1165,6 @@ comparison_path = _dataset_path(dataset, dataset["comparison"])
 comparison = _load_csv(str(comparison_path))
 
 st.markdown(f"**Main dataset:** Home Credit  \n**Target:** {dataset['label']}  \n**Coverage:** {dataset['geography']}")
-st.info(
-    "The main results use Home Credit. The Cross-country study tab uses Bondora loans. "
-    "The two datasets have different populations and target definitions, so their "
-    "scores are reported separately."
-)
 
 manifest_path = _dataset_path(dataset, "completion_run/run_manifest.json")
 manifest_signature = (
@@ -1239,14 +1229,13 @@ if comparison is not None and not comparison.empty:
         help=f"Selected for {best_row['Model']} on the validation split.",
     )
 
-prediction_tab, performance_tab, fairness_tab, explanation_tab, ablation_tab, country_tab, report_tab = st.tabs(
+prediction_tab, performance_tab, fairness_tab, explanation_tab, ablation_tab, report_tab = st.tabs(
     [
         "Thin-file assessment",
         "Performance & calibration",
         "Fairness",
         "Explainability",
         "Feature ablation",
-        "Cross-country study",
         "Research report",
     ]
 )
@@ -1280,9 +1269,6 @@ with explanation_tab:
 with ablation_tab:
     st.subheader("Controlled feature-group ablation")
     _render_ablation(dataset)
-
-with country_tab:
-    render_cross_country_results()
 
 with report_tab:
     st.subheader("Component 1 final research report")

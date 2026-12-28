@@ -407,7 +407,6 @@ def cr_write_component1_run_manifests(
                 "sha256": _sha256(root / "subgroup_support_coverage.csv"),
             } if (root / "subgroup_support_coverage.csv").is_file() else None,
             "limitations": [
-                "Home Credit results are not pooled with the Bondora study because populations and target definitions differ.",
                 "Bootstrap intervals do not capture model-refit uncertainty, threshold-selection uncertainty, or population shift.",
                 "Feature-ablation intervals are not adjusted for multiple comparisons across scenarios or metrics.",
                 "Subgroup calibration intervals are not adjusted for multiple comparisons across groups or metrics.",
