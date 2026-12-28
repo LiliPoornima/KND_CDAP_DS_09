@@ -33,3 +33,22 @@ def test_settings_override_the_defaults():
     assert (model.n_estimators, model.num_leaves) == (7, 5)
     with pytest.raises(ValueError):
         cr_models.cr_create_classifier("Unknown", {})
+
+
+def test_a_stopped_run_continues_where_it_stopped(tmp_path):
+    from backend.src.credit_risk.experiments.cr_tune_models import cr_tune
+
+    rng = np.random.default_rng(0)
+    x = pd.DataFrame(rng.normal(size=(300, 3)), columns=list("abc"))
+    y = (x["a"] + rng.normal(size=300) > 0).astype(int).to_numpy()
+    data = {"x": {"train": x[:200], "validation": x[200:]}, "y": {"train": y[:200], "validation": y[200:]}}
+
+    first, _ = cr_tune(data, ["Logistic Regression"], tmp_path)
+    saved = pd.read_csv(tmp_path / "tuning_results.csv")
+    assert len(saved) == len(first) == 6
+    # Pretend the run stopped after two settings.
+    saved.head(2).assign(seconds=-1.0).to_csv(tmp_path / "tuning_results.csv", index=False)
+    again, best = cr_tune(data, ["Logistic Regression"], tmp_path)
+    assert len(again) == 6
+    assert (again["seconds"] == -1.0).sum() == 2  # the two saved ones were not refitted
+    assert best["Logistic Regression"]["validation_roc_auc"] == again["validation_roc_auc"].max()

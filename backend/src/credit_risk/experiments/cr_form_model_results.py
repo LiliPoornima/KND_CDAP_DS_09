@@ -13,15 +13,29 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from backend.src.credit_risk.home_credit.prediction import (
-    HIGHER_RISK_CUTOFF,
-    cr_fit_home_credit_form_model,
-    cr_risk_level,
-)
+from backend.src.credit_risk.home_credit.prediction import cr_risk_level
 
 
-DEFAULT_PREPARED_DIR = "outputs/credit_risk/home_credit/completion_run/prepared"
-DEFAULT_OUTPUT_DIR = "outputs/credit_risk/home_credit/form_models"
+DATASETS = {
+    "home_credit_2024": (
+        "data/credit_risk/home_credit_2024/processed",
+        "outputs/credit_risk/home_credit_2024/form_models",
+    ),
+    "home_credit": (
+        "outputs/credit_risk/home_credit/completion_run/prepared",
+        "outputs/credit_risk/home_credit/form_models",
+    ),
+}
+
+
+def _fit(dataset: str, prepared_dir: str, include_behaviour: bool) -> dict[str, Any]:
+    if dataset == "home_credit_2024":
+        from backend.src.credit_risk.home_credit_2024.prediction import cr24_fit_form_model
+
+        return cr24_fit_form_model(prepared_dir, include_behaviour=include_behaviour, refits=0)
+    from backend.src.credit_risk.home_credit.prediction import cr_fit_home_credit_form_model
+
+    return cr_fit_home_credit_form_model(prepared_dir, include_behaviour=include_behaviour, refits=0)
 METRICS = (
     "precision",
     "recall",
@@ -38,6 +52,7 @@ def cr_save_form_model_results(
 ) -> dict[str, pd.DataFrame]:
     """Write metrics, risk levels, calibration bins, and level changes as CSV files."""
 
+    cutoff = without["threshold"]
     metrics, levels, bins = [], [], []
     for bundle in (without, with_behaviour):
         for borrower_type, result in bundle["metrics_by_type"].items():
@@ -48,7 +63,7 @@ def cr_save_form_model_results(
                     "borrower_type": borrower_type,
                     "applicants": int(matrix.sum()),
                     "recorded_difficulty": int(matrix[1].sum()),
-                    "higher_risk_cutoff": HIGHER_RISK_CUTOFF,
+                    "higher_risk_cutoff": cutoff,
                     **{name: result[name] for name in METRICS},
                 }
             )
@@ -57,7 +72,9 @@ def cr_save_form_model_results(
                     model=bundle["name"], borrower_type=borrower_type
                 )
             )
-        levels.append(bundle["risk_levels_by_type"].assign(model=bundle["name"]))
+        levels.append(
+            bundle["risk_levels_by_type"].assign(model=bundle["name"], higher_risk_cutoff=cutoff)
+        )
 
     # How the level changes when past behaviour is added, on the same applicants.
     target = without["test_target"]
@@ -66,8 +83,8 @@ def cr_save_form_model_results(
     frame = pd.DataFrame(
         {
             "borrower_type": np.where(without["test_thin_file"], "Thin-file", "With bureau record"),
-            "level_without": [cr_risk_level(p, HIGHER_RISK_CUTOFF) for p in without["test_probability"]],
-            "level_with": [cr_risk_level(p, HIGHER_RISK_CUTOFF) for p in with_behaviour["test_probability"]],
+            "level_without": [cr_risk_level(p, cutoff) for p in without["test_probability"]],
+            "level_with": [cr_risk_level(p, cutoff) for p in with_behaviour["test_probability"]],
             "target": target,
         }
     )
@@ -92,13 +109,15 @@ def cr_save_form_model_results(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--prepared-dir", default=DEFAULT_PREPARED_DIR)
-    parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR)
+    parser.add_argument("--dataset", choices=sorted(DATASETS), default="home_credit_2024")
+    parser.add_argument("--prepared-dir")
+    parser.add_argument("--output-dir")
     args = parser.parse_args()
+    prepared_dir = args.prepared_dir or DATASETS[args.dataset][0]
     tables = cr_save_form_model_results(
-        cr_fit_home_credit_form_model(args.prepared_dir, include_behaviour=False, refits=0),
-        cr_fit_home_credit_form_model(args.prepared_dir, include_behaviour=True, refits=0),
-        args.output_dir,
+        _fit(args.dataset, prepared_dir, include_behaviour=False),
+        _fit(args.dataset, prepared_dir, include_behaviour=True),
+        args.output_dir or DATASETS[args.dataset][1],
     )
     for name, table in tables.items():
         print(f"\n{name}")

@@ -133,13 +133,13 @@ def test_records_after_the_decision_are_dropped(built):
 
 
 
-def test_tax_sources_are_combined_and_not_dropped_by_date(built):
+def test_tax_uses_source_a_only_and_is_not_dropped_by_date(built):
     features, _ = built
     # Registry dates mark when it was checked, so the record dated after the
-    # decision is kept; the sources are combined into one count.
-    assert features.loc[1, "TAX_RECORD_COUNT"] == 3.0
-    assert features.loc[1, "TAX_TOTAL_AMOUNT"] == 1149.0
-    assert features.loc[1, "TAX_EMPLOYER_COUNT"] == 2.0
+    # decision is kept. Source B (only in the test weeks) is not used.
+    assert features.loc[1, "TAX_RECORD_COUNT"] == 2.0
+    assert features.loc[1, "TAX_TOTAL_AMOUNT"] == 1099.0
+    assert features.loc[1, "TAX_EMPLOYER_COUNT"] == 1.0
     assert not [c for c in features if c.startswith(("TAX_SOURCE", "TAX_DAYS"))]
     # The first source with a summary value is used.
     assert features.loc[1, "TAX_SUMMARY_MEAN_AMOUNT"] == 70.0

@@ -2,10 +2,12 @@
 
 Every number comes from files written by the experiments:
 
-* ``home_credit/behaviour_ablation``: the main study of five behavioural data
-  types, four models, and thin-file borrowers (``cr_behaviour_ablation``).
-* ``home_credit/form_models``: the two models behind the applicant form
+* ``home_credit_2024/behaviour_ablation``: the main study of five behavioural
+  data types, four models, and thin-file borrowers (``cr_behaviour_ablation``),
+  on the Home Credit 2024 dataset with a split by time.
+* ``home_credit_2024/form_models``: the two models behind the applicant form
   (``cr_form_model_results``).
+* ``home_credit_2024/feature_dictionary.csv``: readable feature names.
 """
 
 from pathlib import Path
@@ -20,70 +22,43 @@ BLUE, ORANGE, TEAL, PURPLE = "#1769aa", "#c2570c", "#0d9488", "#7c3aed"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_ROOT = PROJECT_ROOT / "outputs" / "credit_risk"
-STUDY_RUN = "home_credit/behaviour_ablation"
-FORM_RUN = "home_credit/form_models"
+STUDY_RUN = "home_credit_2024/behaviour_ablation"
+FORM_RUN = "home_credit_2024/form_models"
+DICTIONARY = RESULTS_ROOT / "home_credit_2024" / "feature_dictionary.csv"
 
 MAIN_MODEL = "LightGBM"
 MODELS = ["Logistic Regression", "Random Forest", "XGBoost", "LightGBM"]
 MODEL_COLORS = dict(zip(MODELS, (TEAL, BLUE, PURPLE, ORANGE)))
 FEATURE_SETS = {
-    "application only": "Application details only",
-    "conventional": "Application details and external scores",
-    "full": "Everything, with all past behaviour",
+    "application only": "Main application fields only",
+    "conventional": "All application details",
+    "full": "Everything, with all past records",
 }
 DATA_TYPES = {
     "credit bureau records": "Credit bureau records",
     "previous applications": "Previous loan applications",
-    "instalment payments": "Instalment payments",
-    "point-of-sale and cash loans": "Store and cash loans",
-    "credit card use": "Credit card use",
+    "instalment payments": "Instalment payments to the lender",
+    "tax registry": "Tax registry",
+    "bank accounts": "Deposits and debit cards",
 }
 BORROWERS = {"thin_file": "Thin-file borrowers", "with_record": "Borrowers with a bureau record"}
 BORROWER_TYPE_NAMES = {"thin_file": "thin-file", "with_record": "with bureau record"}
 TYPE_COLORS = {"thin-file": ORANGE, "with bureau record": BLUE}
 GENDERS = {"F": "Women", "M": "Men"}
-FEATURE_NAMES = {
-    "MEAN_EXTERNAL_SCORE": "Average external credit score",
-    "EXT_SOURCE_1": "External credit score 1",
-    "EXT_SOURCE_2": "External credit score 2",
-    "EXT_SOURCE_3": "External credit score 3",
-    "CREDIT_TO_GOODS_RATIO": "Loan amount relative to goods value",
-    "ANNUITY_TO_CREDIT_RATIO": "Instalment relative to loan",
-    "ANNUITY_TO_INCOME_RATIO": "Instalment relative to income",
-    "AMT_ANNUITY": "Instalment amount",
-    "AMT_GOODS_PRICE": "Goods value",
-    "AMT_CREDIT": "Loan amount",
-    "DAYS_EMPLOYED": "Employment length",
-    "YEARS_EMPLOYED": "Years employed",
-    "DAYS_BIRTH": "Age",
-    "NAME_EDUCATION_TYPE": "Education",
-    "NAME_INCOME_TYPE": "Income type",
-    "ORGANIZATION_TYPE": "Employer type",
-    "OCCUPATION_TYPE": "Occupation",
-    "CODE_GENDER": "Gender",
-    "DAYS_ID_PUBLISH": "Days since ID document issued",
-    "DAYS_LAST_PHONE_CHANGE": "Days since phone changed",
-    "DAYS_REGISTRATION": "Days since registration changed",
-    "REGION_POPULATION_RELATIVE": "Region population",
-    "OWN_CAR_AGE": "Age of car",
-    "INSTALLMENT_LATE_RATE": "Share of past instalments paid late",
-    "INSTALLMENT_MEAN_LATE_DAYS": "Average days late on past instalments",
-    "INSTALLMENT_PAYMENT_AMOUNT_SUM": "Total paid on past instalments",
-    "PREVIOUS_CREDIT_TO_APPLICATION_AMOUNT_RATIO": "Past credit relative to amount applied for",
-    "PREVIOUS_REFUSAL_RATE": "Share of past applications refused",
-    "POS_CASH_FUTURE_INSTALLMENTS_SUM": "Store and cash loan instalments still to pay",
-    "BUREAU_MEAN_CREDIT_AGE_DAYS": "Average age of bureau credits",
-    "BUREAU_DEBT_TO_CREDIT_RATIO": "Bureau debt relative to credit",
-    "BUREAU_ACTIVE_CREDIT_COUNT": "Active bureau credits",
-    "CREDIT_CARD_UTILIZATION_RATIO": "Share of credit card limit used",
-}
 PREFIX_TYPES = {
     "BUREAU_": "credit bureau records",
     "PREVIOUS_": "previous applications",
-    "INSTALLMENT_": "instalment payments",
-    "POS_CASH_": "point-of-sale and cash loans",
-    "CREDIT_CARD_": "credit card use",
+    "PAYMENT_": "instalment payments",
+    "TAX_": "tax registry",
+    "ACCOUNT_": "bank accounts",
 }
+
+
+@st.cache_data(show_spinner=False)
+def _feature_names(path_string: str, modified_ns: int) -> dict[str, str]:
+    del modified_ns
+    table = pd.read_csv(path_string)
+    return dict(zip(table["feature"], table["name"]))
 
 
 @st.cache_data(show_spinner=False)
@@ -124,14 +99,19 @@ def _load(relative: str) -> pd.DataFrame | None:
 
 
 def _feature_name(feature: str) -> str:
-    return FEATURE_NAMES.get(feature, feature.replace("_", " ").capitalize())
+    names = (
+        _feature_names(str(DICTIONARY), DICTIONARY.stat().st_mtime_ns)
+        if DICTIONARY.is_file()
+        else {}
+    )
+    return names.get(feature, feature.replace("_", " ").capitalize())
 
 
 def _feature_type(feature: str) -> str:
     for prefix, data_type in PREFIX_TYPES.items():
         if feature.startswith(prefix):
             return DATA_TYPES[data_type]
-    return "Application and other details"
+    return "Application details"
 
 
 def _borrower_choice(key: str) -> str:
@@ -169,9 +149,9 @@ def _stability_means() -> pd.DataFrame | None:
 def render_data_type_results() -> None:
     """The novelty: five data types against four checks, for each borrower type."""
     st.markdown(
-        "This is the main research result. Each type of past-behaviour data was **added on "
-        "its own** to application details and external scores, and the model was trained "
-        "again. The table shows what changed for each of the four checks."
+        "This is the main research result. Each type of past-record data was **added on "
+        "its own** to the application details, and the model was trained again. The table "
+        "shows what changed for each of the four checks."
     )
     left, right = st.columns([3, 2])
     with left:
@@ -222,7 +202,7 @@ def render_data_type_results() -> None:
     st.markdown(
         f"**For {BORROWERS[borrower].lower()}, {best.lower()} {verb}.** "
         "Changes are against "
-        + ("application details and external scores alone." if design == "add" else "the model with everything.")
+        + ("the application details alone." if design == "add" else "the model with everything.")
     )
     _show_chart(_data_type_chart(table), f"credit_types_chart_{borrower}_{design}")
     shown = table.drop(columns=["p_low", "p_high"]).copy()
@@ -254,7 +234,8 @@ def render_data_type_results() -> None:
     if borrower == "thin_file":
         st.info(
             "Thin-file borrowers have no credit bureau record by definition. For them, adding "
-            "bureau records only tells the model that the record is empty."
+            "bureau records only tells the model that the record is empty. Most of them also "
+            "have no record of the other types, so there is little for extra data to add."
         )
 
 
@@ -299,7 +280,7 @@ def _risk_level_chart(levels: pd.DataFrame) -> go.Figure:
                 y=rows["difficulty_rate"] * 100,
                 name="All applicants" if borrower_type == "All" else "Thin-file borrowers",
                 marker={"color": color, "cornerradius": 4},
-                text=[f"{rate * 100:.0f}" for rate in rows["difficulty_rate"]],
+                text=[f"{rate * 100:.1f}" for rate in rows["difficulty_rate"]],
                 textposition="outside",
                 textfont={"color": INK},
                 cliponaxis=False,
@@ -310,7 +291,8 @@ def _risk_level_chart(levels: pd.DataFrame) -> go.Figure:
                 ),
             )
         )
-    figure = _style(figure, height=340, y_title="Had difficulty, per 100", y_range=[0, 25])
+    top = float(levels["difficulty_rate"].max() * 100)
+    figure = _style(figure, height=340, y_title="Had difficulty, per 100", y_range=[0, top * 1.25])
     figure.update_xaxes(title="Risk level given by the model")
     return figure
 
@@ -320,7 +302,7 @@ def _render_reliability_summary() -> None:
     levels = _load(f"{FORM_RUN}/risk_levels.csv")
     if levels is None:
         return
-    levels = levels[levels["model"] == "With past behaviour"]
+    levels = levels[levels["model"].str.startswith("With past")]
     everyone = levels[levels["borrower_type"] == "All"].set_index("level")
     total, difficulty = everyone["applicants"].sum(), everyone["recorded_difficulty"].sum()
     higher = everyone.loc["Higher"]
@@ -352,9 +334,11 @@ def _render_reliability_summary() -> None:
             "- A Higher result is a reason to check more, not to decline.\n"
             "- A Lower result still needs your standard checks."
         )
+    cutoff = levels["higher_risk_cutoff"].iloc[0] if "higher_risk_cutoff" in levels else None
     st.caption(
-        f"The form's model with past behaviour, on {total:,} Home Credit applicants who were "
-        "not used to train it. Higher risk means an estimate of 10% or more."
+        f"The form's model with past records, on {total:,} applicants from the latest weeks, "
+        "after the weeks it was trained on."
+        + (f" Higher risk means an estimate of {cutoff:.0%} or more." if cutoff else "")
     )
 
 
@@ -378,9 +362,9 @@ def _render_form_models() -> None:
         width="stretch",
     )
     st.caption(
-        "The form asks for application details and 11 past-behaviour inputs. The research "
-        "model also uses external credit scores and 75 past-behaviour features, which an "
-        "officer cannot type in, so it ranks borrowers better."
+        "The form asks for the main application details and a few past-record inputs. The "
+        "research model uses all 268 features, most of which an officer cannot type in, so "
+        "it ranks borrowers better."
     )
 
 
@@ -405,14 +389,16 @@ def _render_four_models() -> None:
     st.caption(
         "ROC-AUC measures how well a model ranks borrowers by risk: 0.5 is guessing and 1.0 "
         "is perfect. Brier score and calibration error: lower is better. Every model was "
-        "calibrated on validation data and tested on the same 61,503 applicants."
+        "trained on weeks 32-52, calibrated on weeks 53-60, and tested on the same 291,646 "
+        "applicants from weeks 61-91."
     )
 
 
 def _calibration_chart(bins: pd.DataFrame) -> go.Figure:
+    top = max(0.05, float(bins[bins["applicants"] >= 100][["mean_predicted", "observed_rate"]].max().max()) * 1.1)
     figure = go.Figure(
         go.Scatter(
-            x=[0, 0.6], y=[0, 0.6], mode="lines", name="Perfect prediction",
+            x=[0, top], y=[0, top], mode="lines", name="Perfect prediction",
             line={"color": "#94a3b8", "width": 2, "dash": "dash"}, hoverinfo="skip",
         )
     )
@@ -433,8 +419,8 @@ def _calibration_chart(bins: pd.DataFrame) -> go.Figure:
                 ),
             )
         )
-    figure = _style(figure, height=380, y_title="Actual difficulty rate", y_range=[0, 0.6])
-    figure.update_xaxes(title="Predicted risk", range=[0, 0.6], tickformat=".0%")
+    figure = _style(figure, height=380, y_title="Actual difficulty rate", y_range=[0, top])
+    figure.update_xaxes(title="Predicted risk", range=[0, top], tickformat=".0%")
     figure.update_yaxes(tickformat=".0%")
     return figure
 
@@ -560,8 +546,9 @@ def render_fairness_results() -> None:
     st.dataframe(table.reset_index(names="Data type added"), hide_index=True, width="stretch")
     st.caption(
         "Change in the gap in wrongly flagged applicants, in percentage points, with 95% "
-        "intervals, when one data type is added to application details and external "
-        "scores. A negative number means a smaller, fairer gap."
+        "intervals, when one data type is added to the application details. For the "
+        "thin-file column, the gap is thin-file minus others: below zero means thin-file "
+        "borrowers are flagged less often."
     )
     st.info(
         "**For you, this means:** take extra care before declining applicants from a group "

@@ -1,0 +1,269 @@
+feature,name,data_type
+APP_annuity_780A,Monthly annuity amount,application details
+APP_annuitynextmonth_57A,Next month's amount of annuity,application details
+APP_applicationcnt_361L,Number of applications associated with the same email address as the client,application details
+APP_applicationscnt_1086L,Number of applications associated with the same phone number,application details
+APP_applicationscnt_464L,Number of applications made in the last 30 days by other clients with the same employer as the applicant,application details
+APP_applicationscnt_629L,Number of applications with the same employer in the last 7 days,application details
+APP_applicationscnt_867L,Number of applications associated with the same mobile phone,application details
+APP_cardtype_51L,Type of credit card,application details
+APP_clientscnt12m_3712952L,Number of clients that have used the same mobile phone as the applicant in the past 12 months,application details
+APP_clientscnt3m_3712950L,Number of clients who have the same mobile phone number in the last 3 months,application details
+APP_clientscnt6m_3712949L,Total number of clients who have used the same mobile number in the last 6 months,application details
+APP_clientscnt_100L,Number of applications with matching employer's phone and client's,application details
+APP_clientscnt_1022L,Number of clients sharing the same mobile phone,application details
+APP_clientscnt_1071L,Number of applications where the alternative phone number matches that of the client,application details
+APP_clientscnt_1130L,Number of applications where client's phone number matches the alternative phone contact,application details
+APP_clientscnt_136L,Number of applications associated with same email address as client's email,application details
+APP_clientscnt_157L,Number of clients whose employer has the same phone number as the client,application details
+APP_clientscnt_257L,Number of clients that share an alternative phone number with the applicant,application details
+APP_clientscnt_304L,Number of clients with the same phone number,application details
+APP_clientscnt_360L,Number of clients that have the same alternative phone number and employer's phone number,application details
+APP_clientscnt_493L,Number of clients with matching phone numbers for both the employer and the client,application details
+APP_clientscnt_533L,Number of clients with same client's and alternative's phone number,application details
+APP_clientscnt_887L,Number of clients sharing the same employer's phone number,application details
+APP_clientscnt_946L,Number of clients with matching mobile and employer's number,application details
+APP_credamount_770A,Loan amount or credit card limit,application details
+APP_credtype_322L,Type of credit,application details
+APP_datefirstoffer_1144D,Date of first customer relationship management (CRM) offer,application details
+APP_disbursedcredamount_1113A,Disbursed credit amount after consolidation,application details
+APP_disbursementtype_67L,Type of disbursement,application details
+APP_downpmt_116A,Amount of downpayment,application details
+APP_eir_270L,Interest rate,application details
+APP_equalitydataagreement_891L,"Flag indicating sudden changes in client's social-demographic data (e.g. education, family status, housing type)",application details
+APP_equalityempfrom_62L,Flag indicating a sudden change in the client's length of employment,application details
+APP_firstclxcampaign_1125D,Date of the client's first campaign,application details
+APP_firstdatedue_489D,Date of the first due date,application details
+APP_homephncnt_628L,Number of distinct home phones on client's application,application details
+APP_inittransactionamount_650A,Initial transaction amount of the credit application,application details
+APP_inittransactioncode_186L,Transaction type of the initial credit transaction,application details
+APP_interestrate_311L,The interest rate of the active credit contract,application details
+APP_isbidproduct_1095L,Flag indicating if the product is a cross-sell,application details
+APP_isbidproductrequest_292L,Flag indicating if the product is a cross-sell,application details
+APP_maininc_215A,Client's primary income amount,application details
+APP_maxannuity_4075009A,Maximal annuity offered to the client in the current application,application details
+APP_mobilephncnt_593L,Number of persons with the same mobile phone number,application details
+APP_monthsannuity_845L,Monthly annuity amount for the applicant,application details
+APP_numinstls_657L,Number of instalments,application details
+APP_posfpd10lastmonth_333P,Average FPD10 (Share of contracts with first installment past due more than 10 days) from point of sales that processed contract in the previous month,application details
+APP_posfpd30lastmonth_3976960P,Average FPD30 (Share of contracts with first installment past due more than 30 days) from point of sales that processed contract in the previous month,application details
+APP_posfstqpd30lastmonth_3976962P,"Average FSTPD30 (share of contracts with first, second, or third installment past due more than 30 days) from point of sale that processed contract in the last month",application details
+APP_price_1097A,Credit price,application details
+APP_sellerplacecnt_915L,Number of sellerplaces where the same client's document was used,application details
+APP_sellerplacescnt_216L,Number of sellerplaces where the same client's mobile phone was used,application details
+APP_twobodfilling_608L,Type of application process,application details
+APP_validfrom_1069D,Date since the client has an active campaign,application details
+PREVIOUS_applications30d_658L,Number of applications made by the client in the last 30 days,previous applications
+PREVIOUS_avglnamtstart24m_4525187A,Average loan amount in the last 24 months,previous applications
+PREVIOUS_lastactivateddate_801D,Contract activation date for previous applications,previous applications
+PREVIOUS_lastapplicationdate_877D,Date of previous customer's application,previous applications
+PREVIOUS_lastapprcommoditycat_1041M,Commodity category of the last loan applications made by the applicant,previous applications
+PREVIOUS_lastapprcredamount_781A,Credit amount from the client's last application,previous applications
+PREVIOUS_lastapprdate_640D,Date of approval on client's most recent previous application,previous applications
+PREVIOUS_lastcancelreason_561M,Cancellation reason of the last application,previous applications
+PREVIOUS_lastdependentsnum_448L,Number of dependents in the client's last loan application,previous applications
+PREVIOUS_lastotherinc_902A,Amount of other income reported by the client in their last application,previous applications
+PREVIOUS_lastotherlnsexpense_631A,Monthly expenses on other loans from the last application,previous applications
+PREVIOUS_lastrejectcommoditycat_161M,Category of commodity in the applicant's last rejected application,previous applications
+PREVIOUS_lastrejectcredamount_222A,Credit amount on last rejected application,previous applications
+PREVIOUS_lastrejectdate_50D,Date of most recent rejected application by the applicant,previous applications
+PREVIOUS_lastrejectreason_759M,Reason for rejection on the most recent rejected application,previous applications
+PREVIOUS_lastrejectreasonclient_4145040M,Reason for the client's last loan rejection,previous applications
+PREVIOUS_lastst_736L,Status of the client's previous credit application,previous applications
+PREVIOUS_maxannuity_159A,Maximum annuity previously obtained by client,previous applications
+PREVIOUS_maxlnamtstart6m_4525199A,Maximum loan amount started in the last 6 months,previous applications
+PREVIOUS_numactivecreds_622L,Number of active credits,previous applications
+PREVIOUS_numactivecredschannel_414L,Number of active credits,previous applications
+PREVIOUS_numactiverelcontr_750L,Number of active revolving credits,previous applications
+PREVIOUS_numcontrs3months_479L,Number of contracts in last 3 months,previous applications
+PREVIOUS_numnotactivated_1143L,Number of non-activated credits,previous applications
+PREVIOUS_numpmtchanneldd_318L,Number of previous loan contracts for the applicant that had direct debit as payment channel,previous applications
+PREVIOUS_numrejects9m_859L,Number of credit applications that were rejected in the last 9 months,previous applications
+PREVIOUS_opencred_647L,Number of active loans from the previous application,previous applications
+PAYMENT_actualdpdtolerance_344P,DPD of client with tolerance,instalment payments
+PAYMENT_amtinstpaidbefduel24m_4187115A,Number of instalments paid before due date in the last 24 months,instalment payments
+PAYMENT_avgdbddpdlast24m_3658932P,Average days past or before due of payment during the last 24 months,instalment payments
+PAYMENT_avgdbddpdlast3m_4187120P,Average days past or before due of payment during the last 3 months,instalment payments
+PAYMENT_avgdbdtollast24m_4525197P,Average days of payment before due date within the last 24 months (with tolerance),instalment payments
+PAYMENT_avgdpdtolclosure24_3658938P,"Average DPD (days past due) with tolerance within the past 24 months from the maximum closure date, assuming that the contract is finished. If the contract is ongoing, the calculation is based on the current date",instalment payments
+PAYMENT_avginstallast24m_3658937A,Average instalments paid by the client over the past 24 months,instalment payments
+PAYMENT_avgmaxdpdlast9m_3716943P,Average Days Past Due (DPD) of the client in last 9 months,instalment payments
+PAYMENT_avgoutstandbalancel6m_4187114A,Average outstanding balance of applicant for the last 6 months,instalment payments
+PAYMENT_avgpmtlast12m_4525200A,Average of payments made by the client in the last 12 months,instalment payments
+PAYMENT_cntincpaycont9m_3716944L,Number of incoming payments in the past 9 months,instalment payments
+PAYMENT_cntpmts24_3658933L,Number of months with any incoming payment in last 24 months,instalment payments
+PAYMENT_currdebt_22A,Current debt amount of the client,instalment payments
+PAYMENT_currdebtcredtyperange_828A,Current amount of debt of the applicant,instalment payments
+PAYMENT_datelastinstal40dpd_247D,Date of last instalment that was more than 40 days past due (DPD),instalment payments
+PAYMENT_datelastunpaid_3546854D,Date of the last unpaid instalment,instalment payments
+PAYMENT_daysoverduetolerancedd_3976961L,Number of days that past after the due date (with tolerance),instalment payments
+PAYMENT_dtlastpmtallstes_4499206D,Date of last payment made by the applicant,instalment payments
+PAYMENT_lastdelinqdate_224D,Date of the last delinquency occurrence,instalment payments
+PAYMENT_lastrepayingdate_696D,Date of the last payment made by the applicant,instalment payments
+PAYMENT_maxdbddpdlast1m_3658939P,Maximum number of days past due in the last month. A negative value indicates the number of days before the due date,instalment payments
+PAYMENT_maxdbddpdtollast12m_3658940P,Maximum number of days past due in last 12 months. A negative value implies days before due date,instalment payments
+PAYMENT_maxdbddpdtollast6m_4187119P,Maximum number of days past due in last 6 months. This predictor takes the value as a negative number when it represents days before due date,instalment payments
+PAYMENT_maxdebt4_972A,Maximal principal debt of the client in the history older than 4 months,instalment payments
+PAYMENT_maxdpdfrom6mto36m_3546853P,Maximum Days Past Due (DPD) in the period ranging from 6 to 36 months,instalment payments
+PAYMENT_maxdpdinstldate_3546855D,Date of instalment on which client was most days past due,instalment payments
+PAYMENT_maxdpdinstlnum_3546846P,Instalment number of which client was most days past due,instalment payments
+PAYMENT_maxdpdlast12m_727P,Maximum days past due in the past 12 months,instalment payments
+PAYMENT_maxdpdlast24m_143P,Maximal days past due in the last 24 months,instalment payments
+PAYMENT_maxdpdlast3m_392P,Maximum number of days past due in last 3 months,instalment payments
+PAYMENT_maxdpdlast6m_474P,Maximum days past due in the last 6 months,instalment payments
+PAYMENT_maxdpdlast9m_1059P,Maximum days past due in last 9 months,instalment payments
+PAYMENT_maxdpdtolerance_374P,Maximum number of days past due (with tolerance),instalment payments
+PAYMENT_maxinstallast24m_3658928A,Maximum instalment in the last 24 months,instalment payments
+PAYMENT_maxoutstandbalancel12m_4187113A,Maximum outstanding balance in the last 12 months,instalment payments
+PAYMENT_maxpmtlast3m_4525190A,Maximum payment made by the client in the last 3 months,instalment payments
+PAYMENT_mindbddpdlast24m_3658935P,Minimum days past due (or days before due) in last 24 months,instalment payments
+PAYMENT_mindbdtollast24m_4525191P,Minimum days before due in last 24 months,instalment payments
+PAYMENT_numincomingpmts_3546848L,Number of incoming payments,instalment payments
+PAYMENT_numinstlallpaidearly3d_817L,Number of instalments paid at least 3 days prior to their due date,instalment payments
+PAYMENT_numinstlsallpaid_934L,Number of paid instalments,instalment payments
+PAYMENT_numinstlswithdpd10_728L,Number of instalments that were overdue for 10 or more days,instalment payments
+PAYMENT_numinstlswithdpd5_4187116L,Number of instalments that were overdue by at least 5 days,instalment payments
+PAYMENT_numinstlswithoutdpd_562L,Number of instalments that were not past due date,instalment payments
+PAYMENT_numinstmatpaidtearly2d_4499204L,Number of instalments that have been paid more than 2 days before their due date,instalment payments
+PAYMENT_numinstpaid_4499208L,Number of paid instalments,instalment payments
+PAYMENT_numinstpaidearly3d_3546850L,Number of instalments paid more than three days before the due date,instalment payments
+PAYMENT_numinstpaidearly3dest_4493216L,Number of instalments that have been paid more than 3 days in advance of the due date,instalment payments
+PAYMENT_numinstpaidearly5d_1087L,Number of instalments paid more than 5 days prior to the due date,instalment payments
+PAYMENT_numinstpaidearly5dest_4493211L,Number of instalments that were paid more than 5 days before the due date,instalment payments
+PAYMENT_numinstpaidearly5dobd_4499205L,Number of installments paid more than 5 days prior to the due date,instalment payments
+PAYMENT_numinstpaidearly_338L,Number of installments paid prior to the due date,instalment payments
+PAYMENT_numinstpaidearlyest_4493214L,Number of instalments paid before the due date,instalment payments
+PAYMENT_numinstpaidlastcontr_4325080L,Number of paid installments from the client's last contract,instalment payments
+PAYMENT_numinstpaidlate1d_3546852L,Number of instalments paid more than 1 day past their due date,instalment payments
+PAYMENT_numinstregularpaid_973L,Number of fully paid regular installments in the client's previous contracts,instalment payments
+PAYMENT_numinstregularpaidest_4493210L,Number of fully paid regular installments on clients' previous contracts,instalment payments
+PAYMENT_numinsttopaygr_769L,Number of unpaid instalments,instalment payments
+PAYMENT_numinsttopaygrest_4493213L,Number of unpaid instalments,instalment payments
+PAYMENT_numinstunpaidmax_3546851L,Maximum number of unpaid instalments,instalment payments
+PAYMENT_numinstunpaidmaxest_4493212L,Maximum number of unpaid instalments,instalment payments
+PAYMENT_payvacationpostpone_4187118D,Date of last payment holiday instalment,instalment payments
+PAYMENT_pctinstlsallpaidearl3d_427L,Percentage of installments paid at least 3 days prior to the due date,instalment payments
+PAYMENT_pctinstlsallpaidlat10d_839L,Percentage of installments that were paid 10 or more days after the due date,instalment payments
+PAYMENT_pctinstlsallpaidlate1d_3546856L,Percentage of installments that are paid 1 or more days after the due date,instalment payments
+PAYMENT_pctinstlsallpaidlate4d_3546849L,Percentage of installments that were paid 4 or more days past their due date,instalment payments
+PAYMENT_pctinstlsallpaidlate6d_3546844L,Percentage of installments that were paid 6 or more days past their due date,instalment payments
+PAYMENT_sumoutstandtotal_3546847A,Sum of total outstanding amount,instalment payments
+PAYMENT_sumoutstandtotalest_4493215A,Sum of total outstanding amount,instalment payments
+PAYMENT_totaldebt_9A,Total amount of debt,instalment payments
+PAYMENT_totalsettled_863A,Sum of all payments made by the client,instalment payments
+PAYMENT_totinstallast1m_4525188A,Total amount of monthly instalments paid in the previous month,instalment payments
+PAYMENT_HAS_RECORD,Has instalment payments with the lender,instalment payments
+BUREAU_days120_123L,Number of credit bureau queries for the last 120 days,credit bureau records
+BUREAU_days180_256L,Number of credit bureau queries for last 180 days,credit bureau records
+BUREAU_days30_165L,Number of credit bureau queries for the last 30 days,credit bureau records
+BUREAU_days360_512L,Number of Credit Bureau queries for last 360 days,credit bureau records
+BUREAU_days90_310L,Number of credit bureau queries for the last 90 days,credit bureau records
+BUREAU_firstquarter_103L,Number of results obtained from credit bureau in the first quarter,credit bureau records
+BUREAU_secondquarter_766L,Number of results in second quarter,credit bureau records
+BUREAU_thirdquarter_1082L,Number of results in third quarter,credit bureau records
+BUREAU_fourthquarter_440L,Number of results in fourth quarter,credit bureau records
+BUREAU_for3years_128L,Number of rejected applications in the past 3 years,credit bureau records
+BUREAU_for3years_504L,Client's credit history data over the last three years,credit bureau records
+BUREAU_for3years_584L,Number of cancellations in the last 3 years,credit bureau records
+BUREAU_formonth_206L,Number of cancelations in the previous month,credit bureau records
+BUREAU_formonth_535L,Credit history for the last month,credit bureau records
+BUREAU_forquarter_1017L,Number of cancellations recorded in the credit bureau in the last quarter,credit bureau records
+BUREAU_forquarter_634L,Credit history for the last quarter,credit bureau records
+BUREAU_fortoday_1092L,Client's credit history for today,credit bureau records
+BUREAU_forweek_1077L,Number of cancelations in the last week,credit bureau records
+BUREAU_forweek_528L,Credit history for the last week,credit bureau records
+BUREAU_foryear_618L,Number of application rejections in the previous year,credit bureau records
+BUREAU_foryear_818L,Number of cancelations that occurred in last year,credit bureau records
+BUREAU_foryear_850L,Credit history for the last year,credit bureau records
+BUREAU_numberofqueries_373L,Number of queries to credit bureau,credit bureau records
+BUREAU_riskassesment_940T,Estimate of client's creditworthiness,credit bureau records
+APP_education_1103M,Level of education of the client provided by external source,application details
+APP_education_88M,Education level of the client,application details
+APP_maritalst_385M,Marital status of the client,application details
+APP_maritalst_893M,Marital status of the client,application details
+TAX_SUMMARY_MEAN_AMOUNT,Average tax deduction (summary),tax registry
+TAX_SUMMARY_COUNT,Tax deductions (summary),tax registry
+APP_education_927M,Education level of the person,application details
+APP_empl_employedfrom_271D,Start date of employment,application details
+APP_empl_employedtotal_800L,Employment length of a person,application details
+APP_empl_industry_691L,Employment Industry of the person,application details
+APP_familystate_447L,Family state of the person,application details
+APP_incometype_1044T,Type of income of the person,application details
+APP_mainoccupationinc_384A,Amount of the main income of the client,application details
+APP_type_25L,Contact type of a person,application details
+APP_language1_981M,The primary language of the person,application details
+APP_PERSON_COUNT,People listed on the application,application details
+BUREAU_CONTRACT_COUNT,Loans in the credit bureau,credit bureau records
+BUREAU_ACTIVE_COUNT,Active loans in the credit bureau,credit bureau records
+BUREAU_CLOSED_COUNT,Closed loans in the credit bureau,credit bureau records
+BUREAU_ACTIVE_OUTSTANDING,Outstanding amount on active bureau loans,credit bureau records
+BUREAU_ACTIVE_OVERDUE,Overdue amount on active bureau loans,credit bureau records
+BUREAU_ACTIVE_DEBT,Debt on active bureau loans,credit bureau records
+BUREAU_ACTIVE_DEBT_OVERDUE,Overdue debt on active bureau loans,credit bureau records
+BUREAU_ACTIVE_CREDIT_LIMIT,Credit limit of active bureau loans,credit bureau records
+BUREAU_ACTIVE_INSTALMENT,Instalments on active bureau loans,credit bureau records
+BUREAU_CLOSED_TOTAL_AMOUNT,Total of closed bureau loans,credit bureau records
+BUREAU_PROLONGATIONS,Bureau loan extensions,credit bureau records
+BUREAU_ACTIVE_MAX_DPD,"Most days overdue, active bureau loans",credit bureau records
+BUREAU_CLOSED_MAX_DPD,"Most days overdue, closed bureau loans",credit bureau records
+BUREAU_ACTIVE_MAX_OVERDUE,"Largest overdue amount, active bureau loans",credit bureau records
+BUREAU_CLOSED_MAX_OVERDUE,"Largest overdue amount, closed bureau loans",credit bureau records
+BUREAU_ACTIVE_OVERDUE_INSTALMENTS,"Overdue instalments, active bureau loans",credit bureau records
+BUREAU_CLOSED_OVERDUE_INSTALMENTS,"Overdue instalments, closed bureau loans",credit bureau records
+BUREAU_ACTIVE_MEAN_RATE,Average interest rate of active bureau loans,credit bureau records
+BUREAU_DAYS_SINCE_LAST_CLOSED,Days since a bureau loan was last closed,credit bureau records
+BUREAU_DAYS_SINCE_FIRST_START,Days since the first bureau loan started,credit bureau records
+BUREAU_DAYS_TO_LAST_ACTIVE_END,Days until the last active bureau loan ends,credit bureau records
+BUREAU_PAYMENT_MONTHS,Months of bureau payment history,credit bureau records
+BUREAU_LATE_MONTHS,Months paid late in the bureau history,credit bureau records
+BUREAU_PAYMENT_MAX_DPD,Most days late in the bureau history,credit bureau records
+BUREAU_PAYMENT_OVERDUE_TOTAL,Total overdue in the bureau history,credit bureau records
+BUREAU_B_CONTRACT_COUNT,Secured loans in the credit bureau,credit bureau records
+BUREAU_B_AMOUNT,Amount of secured bureau loans,credit bureau records
+BUREAU_B_DEBT,Debt on secured bureau loans,credit bureau records
+BUREAU_B_DEBT_PAST_DUE,Past-due debt on secured bureau loans,credit bureau records
+BUREAU_B_MAX_DPD,"Most days overdue, secured bureau loans",credit bureau records
+BUREAU_B_DAYS_OVERDUE,"Days overdue, secured bureau loans",credit bureau records
+BUREAU_ACTIVE_OVERDUE_SHARE,Share of active bureau debt overdue,credit bureau records
+BUREAU_LATE_SHARE,Share of bureau months paid late,credit bureau records
+BUREAU_HAS_RECORD,Has a credit bureau record,credit bureau records
+PREVIOUS_APPLICATION_COUNT,Previous applications,previous applications
+PREVIOUS_REJECTED_COUNT,Previous applications rejected,previous applications
+PREVIOUS_CANCELLED_COUNT,Previous applications cancelled,previous applications
+PREVIOUS_CARD_COUNT,Previous card products,previous applications
+PREVIOUS_STATUS_A_COUNT,Previous applications with status A,previous applications
+PREVIOUS_STATUS_D_COUNT,Previous applications with status D,previous applications
+PREVIOUS_STATUS_K_COUNT,Previous applications with status K,previous applications
+PREVIOUS_STATUS_T_COUNT,Previous applications with status T,previous applications
+PREVIOUS_CURRENT_DEBT,Current debt from previous loans,previous applications
+PREVIOUS_OUTSTANDING_DEBT,Outstanding debt from previous loans,previous applications
+PREVIOUS_PAYMENT_COUNT,Payments made on previous loans,previous applications
+PREVIOUS_MEAN_AMOUNT,Average amount of previous applications,previous applications
+PREVIOUS_MAX_AMOUNT,Largest previous application,previous applications
+PREVIOUS_MEAN_ANNUITY,Average instalment of previous loans,previous applications
+PREVIOUS_MEAN_TENOR,Average length of previous loans,previous applications
+PREVIOUS_MEAN_INCOME,Income stated in previous applications,previous applications
+PREVIOUS_MAX_DPD,Most days overdue on previous loans,previous applications
+PREVIOUS_MAX_DPD_TOLERANCE,Most days overdue on previous loans (with tolerance),previous applications
+PREVIOUS_DAYS_SINCE_LAST,Days since the last previous application,previous applications
+PREVIOUS_DAYS_SINCE_FIRST,Days since the first previous application,previous applications
+PREVIOUS_DAYS_SINCE_LAST_PAYMENT,Days since the last payment on a previous loan,previous applications
+PREVIOUS_REJECTED_SHARE,Share of previous applications rejected,previous applications
+PREVIOUS_HAS_RECORD,Has previous applications,previous applications
+TAX_RECORD_COUNT,Tax deduction records,tax registry
+TAX_TOTAL_AMOUNT,Total tax deductions,tax registry
+TAX_MEAN_AMOUNT,Average tax deduction,tax registry
+TAX_MAX_AMOUNT,Largest tax deduction,tax registry
+TAX_MIN_AMOUNT,Smallest tax deduction,tax registry
+TAX_EMPLOYER_COUNT,Employers in the tax registry,tax registry
+TAX_HAS_RECORD,Has tax registry records,tax registry
+ACCOUNT_DEPOSIT_COUNT,Deposit accounts,bank accounts
+ACCOUNT_DEPOSIT_TOTAL_AMOUNT,Total in deposit accounts,bank accounts
+ACCOUNT_DEPOSIT_OPEN_COUNT,Open deposit accounts,bank accounts
+ACCOUNT_DEPOSIT_DAYS_SINCE_FIRST,Days since the first deposit account opened,bank accounts
+ACCOUNT_CARD_COUNT,Debit cards,bank accounts
+ACCOUNT_CARD_BALANCE_180D_AMOUNT,"Average debit card balance, last 180 days",bank accounts
+ACCOUNT_CARD_TURNOVER_180D_AMOUNT,"Debit card turnover, last 180 days",bank accounts
+ACCOUNT_CARD_TURNOVER_30D_AMOUNT,"Debit card turnover, last 30 days",bank accounts
+ACCOUNT_CARD_DAYS_SINCE_FIRST,Days since the first debit card opened,bank accounts
+ACCOUNT_HAS_RECORD,Has deposit or debit card records,bank accounts

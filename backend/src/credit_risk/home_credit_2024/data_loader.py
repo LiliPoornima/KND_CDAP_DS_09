@@ -496,17 +496,18 @@ def cr24_previous(archive: Cr24Archive, base: pd.DataFrame) -> pd.DataFrame:
 
 
 def cr24_tax(archive: Cr24Archive, base: pd.DataFrame) -> pd.DataFrame:
-    """Employer tax deductions, combined over the three registry sources.
+    """Employer tax deductions from registry source A.
 
-    The sources cover different periods (C early, A and B later), so only
-    features that mean the same in every source are kept: no source counts
-    and no dates. Registry dates mark when it was checked, around the
-    decision, so records are not dropped by date.
+    The archive has three registry sources for different periods: C for
+    weeks 0-40, A for weeks 34-91 and B for weeks 62-91. B appears only in
+    the test weeks, with amounts on a different scale, and C ends before the
+    test weeks, so a model trained on them is tested on data it never saw.
+    Source A covers training, validation and test, so only A is used.
+    Registry dates mark when it was checked, around the decision, so records
+    are not dropped by date.
     """
     sources = {
         "A": ("tax_registry_a_1", "amount_4527230A", "name_4527232M"),
-        "B": ("tax_registry_b_1", "amount_4917619A", "name_4917606M"),
-        "C": ("tax_registry_c_1", "pmtamount_36A", "employername_160M"),
     }
     long = []
     for table, amount, employer in sources.values():
@@ -672,6 +673,106 @@ def cr24_data_type(feature: str) -> str:
     return "application details"
 
 
+FEATURE_DICTIONARY = Path("outputs/credit_risk/home_credit_2024/feature_dictionary.csv")
+# Plain names for the features this module builds; the others take their
+# description from the archive's feature_definitions.csv.
+BUILT_FEATURE_NAMES = {
+    "BUREAU_CONTRACT_COUNT": "Loans in the credit bureau",
+    "BUREAU_ACTIVE_COUNT": "Active loans in the credit bureau",
+    "BUREAU_CLOSED_COUNT": "Closed loans in the credit bureau",
+    "BUREAU_ACTIVE_OUTSTANDING": "Outstanding amount on active bureau loans",
+    "BUREAU_ACTIVE_OVERDUE": "Overdue amount on active bureau loans",
+    "BUREAU_ACTIVE_DEBT": "Debt on active bureau loans",
+    "BUREAU_ACTIVE_DEBT_OVERDUE": "Overdue debt on active bureau loans",
+    "BUREAU_ACTIVE_CREDIT_LIMIT": "Credit limit of active bureau loans",
+    "BUREAU_ACTIVE_INSTALMENT": "Instalments on active bureau loans",
+    "BUREAU_CLOSED_TOTAL_AMOUNT": "Total of closed bureau loans",
+    "BUREAU_PROLONGATIONS": "Bureau loan extensions",
+    "BUREAU_ACTIVE_MAX_DPD": "Most days overdue, active bureau loans",
+    "BUREAU_CLOSED_MAX_DPD": "Most days overdue, closed bureau loans",
+    "BUREAU_ACTIVE_MAX_OVERDUE": "Largest overdue amount, active bureau loans",
+    "BUREAU_CLOSED_MAX_OVERDUE": "Largest overdue amount, closed bureau loans",
+    "BUREAU_ACTIVE_OVERDUE_INSTALMENTS": "Overdue instalments, active bureau loans",
+    "BUREAU_CLOSED_OVERDUE_INSTALMENTS": "Overdue instalments, closed bureau loans",
+    "BUREAU_ACTIVE_MEAN_RATE": "Average interest rate of active bureau loans",
+    "BUREAU_DAYS_SINCE_LAST_CLOSED": "Days since a bureau loan was last closed",
+    "BUREAU_DAYS_SINCE_FIRST_START": "Days since the first bureau loan started",
+    "BUREAU_DAYS_TO_LAST_ACTIVE_END": "Days until the last active bureau loan ends",
+    "BUREAU_PAYMENT_MONTHS": "Months of bureau payment history",
+    "BUREAU_LATE_MONTHS": "Months paid late in the bureau history",
+    "BUREAU_PAYMENT_MAX_DPD": "Most days late in the bureau history",
+    "BUREAU_PAYMENT_OVERDUE_TOTAL": "Total overdue in the bureau history",
+    "BUREAU_B_CONTRACT_COUNT": "Secured loans in the credit bureau",
+    "BUREAU_B_AMOUNT": "Amount of secured bureau loans",
+    "BUREAU_B_DEBT": "Debt on secured bureau loans",
+    "BUREAU_B_DEBT_PAST_DUE": "Past-due debt on secured bureau loans",
+    "BUREAU_B_MAX_DPD": "Most days overdue, secured bureau loans",
+    "BUREAU_B_DAYS_OVERDUE": "Days overdue, secured bureau loans",
+    "BUREAU_ACTIVE_OVERDUE_SHARE": "Share of active bureau debt overdue",
+    "BUREAU_LATE_SHARE": "Share of bureau months paid late",
+    "BUREAU_HAS_RECORD": "Has a credit bureau record",
+    "PREVIOUS_APPLICATION_COUNT": "Previous applications",
+    "PREVIOUS_REJECTED_COUNT": "Previous applications rejected",
+    "PREVIOUS_CANCELLED_COUNT": "Previous applications cancelled",
+    "PREVIOUS_CARD_COUNT": "Previous card products",
+    "PREVIOUS_STATUS_A_COUNT": "Previous applications with status A",
+    "PREVIOUS_STATUS_D_COUNT": "Previous applications with status D",
+    "PREVIOUS_STATUS_K_COUNT": "Previous applications with status K",
+    "PREVIOUS_STATUS_T_COUNT": "Previous applications with status T",
+    "PREVIOUS_CURRENT_DEBT": "Current debt from previous loans",
+    "PREVIOUS_OUTSTANDING_DEBT": "Outstanding debt from previous loans",
+    "PREVIOUS_PAYMENT_COUNT": "Payments made on previous loans",
+    "PREVIOUS_MEAN_AMOUNT": "Average amount of previous applications",
+    "PREVIOUS_MAX_AMOUNT": "Largest previous application",
+    "PREVIOUS_MEAN_ANNUITY": "Average instalment of previous loans",
+    "PREVIOUS_MEAN_TENOR": "Average length of previous loans",
+    "PREVIOUS_MEAN_INCOME": "Income stated in previous applications",
+    "PREVIOUS_MAX_DPD": "Most days overdue on previous loans",
+    "PREVIOUS_MAX_DPD_TOLERANCE": "Most days overdue on previous loans (with tolerance)",
+    "PREVIOUS_DAYS_SINCE_LAST": "Days since the last previous application",
+    "PREVIOUS_DAYS_SINCE_FIRST": "Days since the first previous application",
+    "PREVIOUS_DAYS_SINCE_LAST_PAYMENT": "Days since the last payment on a previous loan",
+    "PREVIOUS_REJECTED_SHARE": "Share of previous applications rejected",
+    "PREVIOUS_HAS_RECORD": "Has previous applications",
+    "PAYMENT_HAS_RECORD": "Has instalment payments with the lender",
+    "TAX_RECORD_COUNT": "Tax deduction records",
+    "TAX_TOTAL_AMOUNT": "Total tax deductions",
+    "TAX_MEAN_AMOUNT": "Average tax deduction",
+    "TAX_MAX_AMOUNT": "Largest tax deduction",
+    "TAX_MIN_AMOUNT": "Smallest tax deduction",
+    "TAX_EMPLOYER_COUNT": "Employers in the tax registry",
+    "TAX_SUMMARY_MEAN_AMOUNT": "Average tax deduction (summary)",
+    "TAX_SUMMARY_COUNT": "Tax deductions (summary)",
+    "TAX_HAS_RECORD": "Has tax registry records",
+    "ACCOUNT_DEPOSIT_COUNT": "Deposit accounts",
+    "ACCOUNT_DEPOSIT_TOTAL_AMOUNT": "Total in deposit accounts",
+    "ACCOUNT_DEPOSIT_OPEN_COUNT": "Open deposit accounts",
+    "ACCOUNT_DEPOSIT_DAYS_SINCE_FIRST": "Days since the first deposit account opened",
+    "ACCOUNT_CARD_COUNT": "Debit cards",
+    "ACCOUNT_CARD_BALANCE_180D_AMOUNT": "Average debit card balance, last 180 days",
+    "ACCOUNT_CARD_TURNOVER_180D_AMOUNT": "Debit card turnover, last 180 days",
+    "ACCOUNT_CARD_TURNOVER_30D_AMOUNT": "Debit card turnover, last 30 days",
+    "ACCOUNT_CARD_DAYS_SINCE_FIRST": "Days since the first debit card opened",
+    "ACCOUNT_HAS_RECORD": "Has deposit or debit card records",
+    "APP_PERSON_COUNT": "People listed on the application",
+}
+
+
+def cr24_feature_dictionary(archive: Cr24Archive, features: list[str]) -> pd.DataFrame:
+    """A readable name and the data type of every feature."""
+    definitions = pd.read_csv(archive.zip.open("feature_definitions.csv")).set_index(
+        "Variable"
+    )["Description"]
+    rows = []
+    for feature in features:
+        original = feature.split("_", 1)[1] if "_" in feature else feature
+        name = BUILT_FEATURE_NAMES.get(feature) or str(definitions.get(original, feature))
+        rows.append(
+            {"feature": feature, "name": name.rstrip("."), "data_type": cr24_data_type(feature)}
+        )
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--archive", type=Path, default=ARCHIVE)
@@ -679,8 +780,12 @@ def main() -> None:
     options = parser.parse_args()
     features, groups = cr24_build(Cr24Archive(options.archive))
     print("features", features.shape, flush=True)
+    archive = Cr24Archive(options.archive)
     cr24_save(features, groups, options.output)
-    print(f"Saved to {options.output}")
+    columns = [c for c in features if c != TARGET]
+    FEATURE_DICTIONARY.parent.mkdir(parents=True, exist_ok=True)
+    cr24_feature_dictionary(archive, columns).to_csv(FEATURE_DICTIONARY, index=False)
+    print(f"Saved to {options.output} and {FEATURE_DICTIONARY}")
 
 
 if __name__ == "__main__":

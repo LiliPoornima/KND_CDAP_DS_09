@@ -11,6 +11,8 @@ into ``MODEL_CANDIDATES`` in ``common/cr_models.py``.
 Run from the repository root:
 
     python -m backend.src.credit_risk.experiments.cr_tune_models
+
+The default is Home Credit 2024; ``--dataset home_credit`` tunes on 2018.
 """
 
 import argparse
@@ -26,13 +28,15 @@ from sklearn.metrics import roc_auc_score
 
 from backend.src.credit_risk.common.cr_models import RANDOM_STATE, cr_fit_classifier
 from backend.src.credit_risk.experiments.cr_behaviour_ablation import (
-    DEFAULT_INPUT_DIR,
+    DATASETS,
     _design,
     cr_load,
+    cr_load_2024,
 )
 
 
-DEFAULT_OUTPUT_DIR = Path("outputs/credit_risk/home_credit/tuning")
+# The study's datasets; tuning results go next to each study's outputs.
+TUNING_DIRS = {name: output.parent / "tuning" for name, (_, output) in DATASETS.items()}
 SEARCH_SPACES: dict[str, dict[str, list[Any]]] = {
     "LightGBM": {
         "learning_rate": [0.02],
@@ -73,18 +77,45 @@ def cr_candidates(space: dict[str, list[Any]], count: int, seed: int = RANDOM_ST
     return [grid[i] for i in sorted(chosen)]
 
 
-def cr_tune(data: dict[str, Any], models: list[str]) -> tuple[pd.DataFrame, dict[str, dict]]:
-    """Score every candidate on validation ROC-AUC; return all results and the best."""
+def cr_tune(
+    data: dict[str, Any], models: list[str], output: Path | None = None
+) -> tuple[pd.DataFrame, dict[str, dict]]:
+    """Score every candidate on validation ROC-AUC; return all results and the best.
+
+    With ``output``, each result is saved to ``tuning_results.csv`` as soon as
+    it is done, and candidates already in that file are skipped, so a stopped
+    run continues where it stopped.
+    """
     x, y = data["x"], data["y"]
     rows, best = [], {}
+    saved = output / "tuning_results.csv" if output is not None else None
+    if saved is not None and saved.is_file():
+        rows = pd.read_csv(saved).to_dict("records")
+        for row in rows:
+            if row["model"] in models and (
+                row["model"] not in best
+                or row["validation_roc_auc"] > best[row["model"]]["validation_roc_auc"]
+            ):
+                best[row["model"]] = {
+                    "settings": json.loads(row["settings"]),
+                    "validation_roc_auc": row["validation_roc_auc"],
+                }
+    done = {(row["model"], row["candidate"]) for row in rows}
     for name in models:
+        todo = [
+            (number, settings)
+            for number, settings in enumerate(cr_candidates(SEARCH_SPACES[name], CANDIDATES[name]))
+            if (name, number) not in done
+        ]
+        if not todo:
+            continue
         design = _design(name, x["train"])
         if design is None:
             x_train, x_valid = x["train"], x["validation"]
         else:
             x_train = np.asarray(design.fit_transform(x["train"]), dtype=np.float32)
             x_valid = np.asarray(design.transform(x["validation"]), dtype=np.float32)
-        for number, settings in enumerate(cr_candidates(SEARCH_SPACES[name], CANDIDATES[name])):
+        for number, settings in todo:
             start = time.perf_counter()
             model, used = cr_fit_classifier(
                 name, settings, x_train, y["train"], x_valid, y["validation"]
@@ -100,6 +131,8 @@ def cr_tune(data: dict[str, Any], models: list[str]) -> tuple[pd.DataFrame, dict
                 }
             )
             print(name, number, round(auc, 4), used, flush=True)
+            if saved is not None:
+                pd.DataFrame(rows).to_csv(saved, index=False)
             if name not in best or auc > best[name]["validation_roc_auc"]:
                 best[name] = {"settings": used, "validation_roc_auc": auc}
     return pd.DataFrame(rows), best
@@ -108,12 +141,20 @@ def cr_tune(data: dict[str, Any], models: list[str]) -> tuple[pd.DataFrame, dict
 def main() -> None:
     """Run the search from the command line."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--input", type=Path, default=DEFAULT_INPUT_DIR)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT_DIR)
+    parser.add_argument("--dataset", choices=list(DATASETS), default="home_credit_2024")
+    parser.add_argument("--input", type=Path)
+    parser.add_argument("--output", type=Path)
     parser.add_argument("--models", nargs="+", default=list(SEARCH_SPACES))
     options = parser.parse_args()
-    results, best = cr_tune(cr_load(options.input), options.models)
+    options.input = options.input or DATASETS[options.dataset][0]
+    options.output = options.output or TUNING_DIRS[options.dataset]
+    data = (
+        cr_load_2024(options.input)
+        if options.dataset == "home_credit_2024"
+        else cr_load(options.input)
+    )
     options.output.mkdir(parents=True, exist_ok=True)
+    results, best = cr_tune(data, options.models, options.output)
     results.to_csv(options.output / "tuning_results.csv", index=False)
     (options.output / "best_settings.json").write_text(json.dumps(best, indent=2))
     print(f"Saved to {options.output}")
