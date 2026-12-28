@@ -2,16 +2,15 @@
 
 ## Research scope
 
-The study evaluates fairness-aware and explainable credit-risk methods on two public datasets: Home Credit and Bondora. Its broader motivation is global financial inclusion, but its empirical claims are limited to the populations in those datasets.
+The study tests five types of past-behaviour data, one at a time, for **thin-file borrowers**, meaning applicants with no credit bureau record. For each type, it measures prediction, calibration, fairness and SHAP explanation stability separately for these borrowers. It uses the public Home Credit Default Risk dataset, so its claims are limited to the people in that dataset.
 
-**Main contribution:** accuracy, calibration, fairness, and explanation stability are evaluated together, and the value of each behavioural feature group is measured. The cross-country study is a supporting extension.
+**Main contribution:** the first experiment to measure all four checks, data type by data type, for thin-file borrowers separately. It is turned into an officer tool that marks each reason as stable or as "check by hand".
 
-- **Home Credit** is the main dataset. Its target is payment difficulty on early installments of a sampled loan, and it supplies related prior-history tables. It supports the model comparison, calibration, fairness, explainability, and application-only thin-file work.
-- **Bondora** covers loans from Estonia, Finland, and Spain with one default definition. It supports the cross-country study and identifies customers who are new to the platform.
+- **Home Credit** is the only dataset. Its target is payment difficulty on early instalments of a sampled loan. Its linked tables give the five data types: credit bureau records, previous applications, instalment payments, store and cash loans, and credit card use.
 
-The two datasets have different targets and are never pooled. Neither contains mobile-wallet, telecom, utility-payment, or other direct alternative-data feeds, so repayment-behaviour features should be described as proxies.
+Home Credit contains no mobile-wallet, telecom, utility-payment, or other direct alternative-data feeds, so repayment-behaviour features should be described as proxies.
 
-**Scope change (December 2026):** two earlier benchmark datasets, Give Me Some Credit and Taiwan Default of Credit Card Clients, were removed to keep the study focused. Neither identified thin-file borrowers. Their code and results remain in the Git history.
+**Scope change (December 2026):** two earlier benchmark datasets, Give Me Some Credit and Taiwan Default of Credit Card Clients, and a cross-country study on Bondora loans were removed to keep the study focused on thin-file borrowers. Their code and results remain in the Git history. A second Home Credit dataset (2024) may be added later as a check.
 
 ## Existing work confirmed
 
@@ -29,22 +28,22 @@ The two datasets have different targets and are never pooled. Neither contains m
 |---|---|
 | Home Credit models | Logistic Regression: F1 0.2766, ROC-AUC 0.7695, PR-AUC 0.2578, Brier 0.1933. Random Forest: F1 0.3081, ROC-AUC 0.7614, PR-AUC 0.2371, Brier 0.0750 |
 | Prior-history features | 75 features from six linked tables, using only information available at application time. Removing them lowered Random Forest F1 to 0.2910 and ROC-AUC to 0.7450 |
-| Feature-group study | Logistic Regression, Random Forest, and LightGBM. Behavioural data raised ROC-AUC by 0.016 to 0.020; LightGBM reached 0.781. Five groups added and removed one at a time |
-| Explanations across models | Stable when a model type is refitted (top-10 overlap 0.67 to 0.79); weak agreement between Logistic Regression and tree models (0.06 or less) |
-| Thin-file (application-only) model | ROC-AUC 0.650, PR-AUC 0.137, F1 0.216, Brier 0.073, ECE 0.012 on 61,503 test applicants. Estimates above 30% are rare and not reliable |
-| Fairness | Rates and 95% intervals by age and gender, for both baselines, the ablation, and the thin-file model |
+| Main study (behaviour ablation) | Four models. LightGBM with all features: ROC-AUC 0.781, and 0.768 for the 8,776 thin-file test applicants. Past behaviour adds +0.025 for thin-file borrowers and +0.015 for others. Store and cash loans, instalments and previous applications help thin-file borrowers most |
+| Thin-file fairness | With 30% flagged, 35.5% of thin-file borrowers who repaid were flagged, against 24.8% of others (LightGBM). Age gaps stay large |
+| Explanation stability | Rankings agree across refits (0.95); top 10 overlap 0.84 for thin-file borrowers and 0.68 for others |
+| Officer tool models | LightGBM, application only: ROC-AUC 0.702. With past behaviour: 0.730 (thin-file 0.728), ECE 0.003 |
+| Fairness (baselines) | Rates and 95% intervals by age and gender for both baselines and the ablation |
 | Calibration | Overall and within groups, with 95% intervals for the baselines |
 | Explainability | Global and per-applicant SHAP, with stability checked over three seeds and five training resamples |
-| Extension: cross-country study | Home-country and unseen-country models for Estonia, Finland, and Spain, with fairness, SHAP, and local adaptation |
 
 The [final report](credit_risk_final_report.md) gives the full results and limits.
 
 ## Dashboard
 
-- **Home page, Credit Risk:** key results, the applicant assessment form, model results, fairness, explainability, and the cross-country study (`frontend/components/credit_risk_assessment.py`, `credit_risk_results.py`, and `credit_risk_cross_country.py`).
-- **Credit Risk page:** detailed Home Credit tables, feature ablation, the cross-country study, and the final report (`frontend/pages/1_Credit_Risk.py`).
+- **Home page, Credit Risk:** five tabs: Assess an applicant, Which data helps?, How reliable is it?, Is it fair?, and Why? (SHAP) (`frontend/components/credit_risk_assessment.py` and `credit_risk_results.py`).
+- **Credit Risk page:** detailed Home Credit tables, feature ablation, and the final report (`frontend/pages/1_Credit_Risk.py`).
 
-Both read saved results. The applicant form fits its model once from the saved Home Credit splits.
+Both read saved results. The applicant form fits its two models (with and without past behaviour, each with 5 refits) once from the saved Home Credit splits, which takes about a minute.
 
 ## How to reproduce
 
@@ -57,12 +56,8 @@ Run from the repository root with `python -m backend.src.credit_risk.<module>`.
 | `experiments.run_inspection --complete-uncertainty-review` | Performance intervals and subgroup support |
 | `experiments.run_inspection --complete-group-calibration-review` | Calibration within groups |
 | `experiments.run_inspection --complete-explanation-resampling-review` | Explanation stability across resamples |
-| `experiments.cr_feature_group_study` | Feature groups, LightGBM, and explanations across models |
-| `experiments.cr_application_model_results` | Thin-file model results |
-| `bondora.audit` | Bondora data checks |
-| `experiments.cr_country_transfer` | Cross-country performance |
-| `experiments.cr_transfer_fairness_shap` | Cross-country fairness and SHAP |
-| `experiments.cr_local_adaptation` | Adaptation with local loans |
+| `experiments.cr_behaviour_ablation` | Main study: data types one at a time, four models, thin-file results (about one hour) |
+| `experiments.cr_form_model_results` | Results of the two officer tool models |
 | `experiments.write_manifests --home-credit-source <home-credit-default-risk.zip>` | Home Credit run manifest |
 
 ## Ownership and change boundary
@@ -71,5 +66,4 @@ Changes are limited to `backend/src/credit_risk/`, its tests, credit-risk data a
 
 ## Next items
 
-- Improve the thin-file model so that very high estimates are reliable, then update its reported results.
-- Record the Kaggle page and licence name for the Bondora data.
+- If there is time: repeat the main study on the 2024 Home Credit dataset as a check.
