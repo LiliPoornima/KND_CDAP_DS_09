@@ -135,6 +135,27 @@ If the dashboard still shows `No module named 'plotly'`, stop any older
 Streamlit process and restart it with the command above. The dashboard must
 be launched by the project `.venv` interpreter, where Plotly is installed.
 
+## Run the React web app
+
+From the repository root, install the web dependencies and start the app:
+
+```powershell
+Set-Location frontend\web
+npm install
+npm run dev
+```
+
+`npm run dev` starts both the FastAPI service and the Vite development server.
+Open the Vite URL printed in the terminal, normally `http://localhost:5173/`.
+Press Ctrl+C to stop both services. The FastAPI service uses the repository
+`.venv` when present; otherwise, it uses `python` on Windows or `python3` on
+macOS/Linux. Install the project Python dependencies from the repository root
+with `python -m pip install -r requirements.txt` before starting the app.
+
+Banking features also require PostgreSQL to be running and configured. The web
+app and API can start without PostgreSQL, but database-backed banking
+operations will remain unavailable.
+
 ## Run the financial-inclusion processing stages
 
 The financial-inclusion preparation and modelling scripts are run from the
@@ -157,7 +178,7 @@ analytical data and saved research outputs to be available in the repository.
 backend/src/       Research and modelling code
 data/              Dataset documentation and local data folders
 docs/              Architecture, setup, integration, and research notes
-frontend/          Streamlit application and dashboard pages
+frontend/          Streamlit and React applications, API, and dashboard pages
 models/            Saved model artefacts and model documentation
 outputs/           Evaluation metrics, reports, figures, and audit results
 tests/             Automated tests

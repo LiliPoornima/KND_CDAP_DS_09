@@ -57,6 +57,21 @@ def get_overview() -> dict[str, Any]:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     profiles = loader.calculate_cluster_profiles(df)
     dim_summary = loader.calculate_dimension_summary(df)
+    profile_labels = read_json_safe(
+        CLUSTER_REPORTS / "fi_clustering_profile_labels_5D_k5.json"
+    )
+    saved_profiles = (
+        profile_labels.get("cluster_profiles", {})
+        if isinstance(profile_labels, dict)
+        else {}
+    )
+    if not isinstance(saved_profiles, dict):
+        saved_profiles = {}
+    profile_descriptions = {
+        str(cluster_id): definition["description"]
+        for cluster_id, definition in saved_profiles.items()
+        if isinstance(definition, dict) and definition.get("description")
+    }
 
     cluster_dist = []
     if "cluster_5d_k5" in df.columns:
@@ -81,6 +96,7 @@ def get_overview() -> dict[str, Any]:
         "dimension_summary": df_to_records(dim_summary),
         "cluster_names": {str(k): v for k, v in CLUSTER_NAMES.items()},
         "cluster_labels": {str(k): v for k, v in CLUSTER_LABELS.items()},
+        "profile_descriptions": profile_descriptions,
     }
 
 
@@ -362,10 +378,16 @@ def assess_individual(payload: IndividualInclusionPayload) -> dict[str, Any]:
         result = profile_individual(entries)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+    profile = result.get("profile") or {}
+    cluster_id = profile.get("cluster_id")
     shap_global = df_to_records(read_csv_safe(SHAP_REPORTS / "fi_shap_global_importance.csv"))
+    if cluster_id is not None:
+        shap_global = [row for row in shap_global if row.get("cluster_id") == cluster_id]
+    else:
+        shap_global = []
     return {
         "result": clean_value(result),
-        "shap_global": shap_global[:10],
+        "shap_global": shap_global,
     }
 
 

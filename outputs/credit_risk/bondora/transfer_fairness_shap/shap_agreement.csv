@@ -1,0 +1,16 @@
+model_a,model_b,importance_rank_correlation
+EST home_country,EST unseen_country,0.41818181818181815
+EST home_country,FIN home_country,0.38181818181818183
+EST home_country,FIN unseen_country,0.32121212121212117
+EST home_country,ESP home_country,0.4787878787878787
+EST home_country,ESP unseen_country,0.8545454545454544
+EST unseen_country,FIN home_country,0.7212121212121211
+EST unseen_country,FIN unseen_country,0.406060606060606
+EST unseen_country,ESP home_country,0.5393939393939393
+EST unseen_country,ESP unseen_country,0.6363636363636362
+FIN home_country,FIN unseen_country,0.6727272727272726
+FIN home_country,ESP home_country,0.2606060606060606
+FIN home_country,ESP unseen_country,0.6
+FIN unseen_country,ESP home_country,0.41818181818181815
+FIN unseen_country,ESP unseen_country,0.5030303030303029
+ESP home_country,ESP unseen_country,0.5151515151515151

@@ -51,14 +51,14 @@ const MODULES = [
     number: "02",
     title: "Digital Financial Inclusion",
     description:
-      "Identifies an individual's financial inclusion profile and gaps across connectivity, financial access, digital usage, digital safety, and resilience.",
+      "Assesses an individual's financial inclusion profile across connectivity, financial access, digital usage, digital safety, and resilience.",
     highlights: [
-      "Five-dimensional respondent profiling (K-Means k=5)",
-      "Economy & regional gap analysis with recommendations",
-      "Explainable individual insights & PDF export",
+      "Five-dimensional questionnaire and saved profile assignment",
+      "Dimension scores, profile evidence, and missing-input handling",
+      "Suggested follow-up actions and PDF report",
     ],
     primaryTo: "/financial-inclusion",
-    primaryLabel: "Open Inclusion Dashboard",
+    primaryLabel: "Open Financial Inclusion Assessment",
     icon: Smartphone,
   },
   {
@@ -139,7 +139,7 @@ const TRANSPARENCY_CARDS = [
   {
     title: "Digital Financial Inclusion",
     detail:
-      "Uses 5 normalized dimensions (0–100) and K-Means clustering; incomplete dimensions are flagged explicitly rather than imputed silently.",
+      "Uses five operational dimensions (0–1 scores) and K-Means clustering; incomplete dimensions are flagged explicitly rather than imputed silently.",
   },
   {
     title: "Financial Well-being & Capability",
@@ -159,7 +159,7 @@ const FAQS = [
   },
   {
     q: "What do the 5 Financial Inclusion dimensions measure?",
-    a: "They measure Connectivity, Financial Access, Digital Financial Usage, Digital Safety, and Financial Resilience on normalized 0–100 scales, assigning an interpretable K-Means cluster profile and follow-up actions.",
+    a: "They measure Connectivity, Financial Access, Digital Financial Usage, Digital Safety, and Financial Resilience on operational 0–1 scales, assigning an interpretable K-Means cluster profile and follow-up actions.",
   },
   {
     q: "How does Financial Well-being support lending officers?",
