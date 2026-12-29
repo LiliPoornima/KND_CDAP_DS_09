@@ -1,19 +1,19 @@
 borrower_type,level_without,level_with,applicants,recorded_difficulty,difficulty_rate
-Thin-file,Average,Average,403,12,0.02977667493796526
-Thin-file,Average,Higher,517,33,0.06382978723404255
-Thin-file,Average,Lower,732,15,0.020491803278688523
-Thin-file,Higher,Average,375,14,0.037333333333333336
-Thin-file,Higher,Higher,1371,132,0.0962800875273523
-Thin-file,Higher,Lower,298,12,0.040268456375838924
-Thin-file,Lower,Average,549,20,0.03642987249544627
-Thin-file,Lower,Higher,390,21,0.05384615384615385
-Thin-file,Lower,Lower,5891,57,0.009675776608385672
-With bureau record,Average,Average,6487,151,0.023277323878526282
-With bureau record,Average,Higher,16426,1070,0.06514063070741508
-With bureau record,Average,Lower,37190,339,0.009115353589674644
-With bureau record,Higher,Average,9955,243,0.02440984429934706
-With bureau record,Higher,Higher,38858,3259,0.08386947346749704
-With bureau record,Higher,Lower,28673,298,0.010393052697659819
-With bureau record,Lower,Average,9353,211,0.022559606543355072
-With bureau record,Lower,Higher,18739,1156,0.06168952452105235
-With bureau record,Lower,Lower,115439,718,0.006219735098190386
+Thin-file,Average,Average,359,13,0.036211699164345405
+Thin-file,Average,Higher,520,37,0.07115384615384615
+Thin-file,Average,Lower,684,15,0.021929824561403508
+Thin-file,Higher,Average,339,16,0.0471976401179941
+Thin-file,Higher,Higher,1406,125,0.08890469416785206
+Thin-file,Higher,Lower,288,8,0.027777777777777776
+Thin-file,Lower,Average,574,18,0.0313588850174216
+Thin-file,Lower,Higher,423,21,0.04964539007092199
+Thin-file,Lower,Lower,5933,63,0.010618574077195348
+With bureau record,Average,Average,6162,149,0.02418046088932165
+With bureau record,Average,Higher,15832,1078,0.06808994441637191
+With bureau record,Average,Lower,36813,315,0.008556759840273816
+With bureau record,Higher,Average,9988,256,0.025630756908289948
+With bureau record,Higher,Higher,38663,3214,0.08312857253705093
+With bureau record,Higher,Lower,29131,318,0.010916206103463664
+With bureau record,Lower,Average,9281,221,0.023812089214524296
+With bureau record,Lower,Higher,18896,1159,0.061335732430143945
+With bureau record,Lower,Lower,116354,735,0.006316929370713513
