@@ -21,33 +21,35 @@ from xgboost import XGBClassifier
 
 RANDOM_STATE = 42
 MODEL_NAMES = ["Logistic Regression", "Random Forest", "XGBoost", "LightGBM"]
-# Chosen by experiments/cr_tune_models.py on validation ROC-AUC (December 2026);
-# all candidates and scores are in outputs/credit_risk/home_credit/tuning/.
+# Chosen by experiments/cr_tune_models.py on validation ROC-AUC of Home Credit
+# 2024 (December 2026); all candidates and scores are in
+# outputs/credit_risk/home_credit_2024/tuning/. The 2018 tuning is in
+# outputs/credit_risk/home_credit/tuning/.
 # LightGBM and XGBoost choose their number of trees by early stopping.
 MODEL_CANDIDATES: dict[str, list[dict[str, Any]]] = {
-    "Logistic Regression": [{"C": 1.0}],
+    "Logistic Regression": [{"C": 0.01}],
     "Random Forest": [
-        {"n_estimators": 500, "min_samples_leaf": 25, "max_features": "sqrt", "max_samples": 0.8}
+        {"n_estimators": 500, "min_samples_leaf": 25, "max_features": 0.1, "max_samples": 0.8}
     ],
     "XGBoost": [
         {
             "learning_rate": 0.02,
-            "max_depth": 4,
-            "min_child_weight": 100,
-            "colsample_bytree": 0.5,
-            "subsample": 0.7,
-            "reg_lambda": 1.0,
+            "max_depth": 6,
+            "min_child_weight": 10,
+            "colsample_bytree": 0.3,
+            "subsample": 0.9,
+            "reg_lambda": 10.0,
         }
     ],
     "LightGBM": [
         {
             "learning_rate": 0.02,
             "num_leaves": 31,
-            "min_child_samples": 100,
-            "colsample_bytree": 0.5,
-            "subsample": 0.9,
+            "min_child_samples": 50,
+            "colsample_bytree": 0.8,
+            "subsample": 0.7,
             "reg_lambda": 10.0,
-            "min_split_gain": 0.02,
+            "min_split_gain": 0.0,
         }
     ],
 }

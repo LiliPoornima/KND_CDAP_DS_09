@@ -1,64 +1,76 @@
-# Credit Risk Research: Component 1 Completion Plan
+# Credit Risk Research: Component 1 Summary
 
 ## Research scope
 
-The study tests five types of past-behaviour data, one at a time, for **thin-file borrowers**, meaning applicants with no credit bureau record. For each type, it measures prediction, calibration, fairness and SHAP explanation stability separately for these borrowers. It uses the public Home Credit Default Risk dataset, so its claims are limited to the people in that dataset.
+The study tests five types of behavioural data, one at a time, for **thin-file borrowers**, meaning applicants with no credit bureau record. For each type, it measures prediction, calibration, fairness and SHAP explanation stability separately for these borrowers. The tool and the research are not tied to one country.
 
-**Main contribution:** the first experiment to measure all four checks, data type by data type, for thin-file borrowers separately. It is turned into an officer tool that marks each reason as stable or as "check by hand".
+**Main contribution:** the first experiment to measure all four checks, data type by data type, for thin-file borrowers separately, on a split by time. It is turned into an officer tool that marks each reason as stable or as "check by hand".
 
-- **Home Credit** is the only dataset. Its target is payment difficulty on early instalments of a sampled loan. Its linked tables give the five data types: credit bureau records, previous applications, instalment payments, store and cash loans, and credit card use.
+- **Main dataset:** Home Credit – Credit Risk Model Stability (Kaggle, 2024). Its target is payment difficulty on a consumer loan. Its linked tables give the five data types: credit bureau records, previous applications, instalment payments, tax registry and bank accounts.
+- **Time split:** training weeks 32–52, validation weeks 53–60, test weeks 61–91. Weeks 0–31 are left out, because bureau data was collected incompletely and payment fields begin in week 32.
 
-Home Credit contains no mobile-wallet, telecom, utility-payment, or other direct alternative-data feeds, so repayment-behaviour features should be described as proxies.
+The dataset has no mobile-wallet, telecom or utility-payment data. Tax-registry and bank-account records are the closest to alternative data.
 
-**Scope change (December 2026):** two earlier benchmark datasets, Give Me Some Credit and Taiwan Default of Credit Card Clients, and a cross-country study on Bondora loans were removed to keep the study focused on thin-file borrowers. Their code and results remain in the Git history. A second Home Credit dataset (2024) may be added later as a check.
+**Scope changes (December 2026):**
 
-## Existing work confirmed
+- Give Me Some Credit, Taiwan Default of Credit Card Clients and the cross-country study on Bondora loans were removed. Their code and results remain in the Git history.
+- The earlier Home Credit Default Risk dataset (2018) is kept in the repository, with its code, outputs and tests, but no model or page uses it. The paper and report mention it only as a short supporting note.
 
-- Held-out Logistic Regression and Random Forest results are available for Home Credit, with validation-selected thresholds, calibration summaries, and performance uncertainty intervals.
-- The completed analyses include supported-group fairness and calibration audits, subgroup results for the feature ablation, SHAP explanations, three-seed and training-row-resampling stability checks, and a reproducibility manifest. `run_inspection.py` runs the saved-split analyses.
-- The raw dataset archives are outside the repository. Large or licensed raw data is not copied into Git.
+## Data
 
-## Dataset audit observations
+| Item | Value |
+|---|---|
+| Applications in the dataset | 1,526,659 (3.14% payment difficulty) |
+| Applications used (weeks 32–91) | 954,421 |
+| Training | 516,598, of which 27,415 thin-file |
+| Validation | 146,177, of which 6,386 thin-file |
+| Test | 291,646, of which 10,526 thin-file (316 with payment difficulty) |
+| Features | 268: 68 application, 58 bureau, 50 previous applications, 73 instalments, 9 tax, 10 bank accounts |
 
-- **Home Credit:** the archive's `application_train.csv` has 307,511 rows and 122 columns, with 282,686 target-zero and 24,825 target-one applications (8.07%). It contains `CODE_GENDER` and `DAYS_BIRTH`; the `XNA` gender category has only four records and cannot support a reliable standalone subgroup conclusion. Sixty-seven columns contain missing values (9,152,465 missing cells overall). The archive also has linked history tables; they require application-time-safe aggregation before model use.
+Two data fixes: only the tax source present in both training and test is used, and the bank-account table that starts in week 54 is left out.
 
-## Completed work
+## Methods
+
+- **Feature sets (13):** application only, conventional, full, and each data type added to the conventional set or removed from the full set.
+- **Models:** LightGBM on all 13 sets; logistic regression, random forest and XGBoost on application only, conventional and full. Settings chosen from 42 candidates by validation ROC-AUC. Early stopping on validation; Platt calibration on validation.
+- **Checks:** ROC-AUC; ECE, Brier score and mean bias; false-positive rate gaps (thin-file against others, age, gender) at a threshold that flags 30% of validation applicants; SHAP stability across 5 refits on 70% samples.
+- **Uncertainty:** paired stratified bootstrap, 1,000 resamples, seed 42.
+
+## Main results
 
 | Area | Result |
 |---|---|
-| Home Credit models | Logistic Regression: F1 0.2766, ROC-AUC 0.7695, PR-AUC 0.2578, Brier 0.1933. Random Forest: F1 0.3081, ROC-AUC 0.7614, PR-AUC 0.2371, Brier 0.0750 |
-| Prior-history features | 75 features from six linked tables, using only information available at application time. Removing them lowered Random Forest F1 to 0.2910 and ROC-AUC to 0.7450 |
-| Main study (behaviour ablation) | Four models. LightGBM with all features: ROC-AUC 0.781, and 0.768 for the 8,776 thin-file test applicants. Past behaviour adds +0.025 for thin-file borrowers and +0.015 for others. Store and cash loans, instalments and previous applications help thin-file borrowers most |
-| Thin-file fairness | With 30% flagged, 35.5% of thin-file borrowers who repaid were flagged, against 24.8% of others (LightGBM). Age gaps stay large |
-| Explanation stability | Rankings agree across refits (0.95); top 10 overlap 0.84 for thin-file borrowers and 0.68 for others |
-| Officer tool models | LightGBM, application only: ROC-AUC 0.702. With past behaviour: 0.730 (thin-file 0.728), ECE 0.003 |
-| Fairness (baselines) | Rates and 95% intervals by age and gender for both baselines and the ablation |
-| Calibration | Overall and within groups, with 95% intervals for the baselines |
-| Explainability | Global and per-applicant SHAP, with stability checked over three seeds and five training resamples |
+| Prediction, all features | LightGBM ROC-AUC 0.852 overall, 0.763 thin-file, 0.855 with a bureau record. XGBoost 0.852 / 0.763; random forest 0.831 / 0.755; logistic regression 0.830 / 0.744 |
+| Gain from behavioural data (LightGBM) | +0.096 for borrowers with a record; +0.015 for thin-file borrowers, not significant |
+| Which data type | Only previous applications helped thin-file borrowers (+0.012, 0.001–0.024). Bureau, previous applications and instalments helped others. Tax and bank records made no measurable difference |
+| Why so little for thin-file | 70.3% of thin-file test applicants had no record of the other four types |
+| Calibration | Thin-file ECE 0.010 or less. All models overestimate risk by about 1.3 points, because payment difficulty fell from 4.5% (validation) to 2.7% (test) |
+| Fairness | Thin-file borrowers who repaid went from being flagged 12 points less often than others to 8 points more often (LightGBM), because "no record" became a risk signal |
+| Explanation stability | Rank correlation 0.91 or higher for every feature set; top-10 overlap 0.75–1.00 |
+| Officer tool models | Application only: ROC-AUC 0.675 (thin-file 0.724). With past records: 0.816 (thin-file 0.760), thin-file ECE 0.008 |
 
-The [final report](credit_risk_final_report.md) gives the full results and limits.
+The [final report](credit_risk_final_report.md) and the [paper](credit_risk_paper.md) give the full results and limits.
 
 ## Dashboard
 
 - **Home page, Credit Risk:** five tabs: Assess an applicant, Which data helps?, How reliable is it?, Is it fair?, and Why? (SHAP) (`frontend/components/credit_risk_assessment.py` and `credit_risk_results.py`).
-- **Credit Risk page:** detailed Home Credit tables, feature ablation, and the final report (`frontend/pages/1_Credit_Risk.py`).
+- **Credit Risk page** (`frontend/pages/1_Credit_Risk.py`): the same assessment for the sidebar. The old 2018 page is kept in `frontend/components/archive/` but is not linked.
 
-Both read saved results. The applicant form fits its two models (with and without past behaviour, each with 5 refits) once from the saved Home Credit splits, which takes about a minute.
+Both read saved results from `outputs/credit_risk/home_credit_2024/`. The form loads its two models from `data/credit_risk/home_credit_2024/processed/form_models.joblib`, and refits them from the saved splits if the file is missing or out of date.
 
 ## How to reproduce
 
-Run from the repository root with `python -m backend.src.credit_risk.<module>`.
+1. Download the competition zip from Kaggle and put it at `data/credit_risk/home_credit_2024/raw/home-credit-credit-risk-model-stability.zip`. The raw and processed data folders are not committed.
+2. Run from the repository root with `python -m backend.src.credit_risk.<module>`:
 
 | Module | Output |
 |---|---|
-| `experiments.run_inspection --home-credit-archive <home-credit-default-risk.zip>` | Home Credit splits and baselines |
-| `experiments.run_inspection --run-extended-analysis` | Feature ablation and three-seed explanation stability |
-| `experiments.run_inspection --complete-uncertainty-review` | Performance intervals and subgroup support |
-| `experiments.run_inspection --complete-group-calibration-review` | Calibration within groups |
-| `experiments.run_inspection --complete-explanation-resampling-review` | Explanation stability across resamples |
-| `experiments.cr_behaviour_ablation` | Main study: data types one at a time, four models, thin-file results (about one hour) |
-| `experiments.cr_form_model_results` | Results of the two officer tool models |
-| `experiments.write_manifests --home-credit-source <home-credit-default-risk.zip>` | Home Credit run manifest |
+| `home_credit_2024.data_loader` | Training, validation and test splits in `data/credit_risk/home_credit_2024/processed/` |
+| `experiments.cr_tune_models` | `outputs/credit_risk/home_credit_2024/tuning/` (stops and resumes safely) |
+| `experiments.cr_behaviour_ablation` | Main study: `outputs/credit_risk/home_credit_2024/behaviour_ablation/` |
+| `experiments.cr_form_model_results` | Officer tool models: `outputs/credit_risk/home_credit_2024/form_models/` |
+
+Each experiment has a `--dataset` option. The default is `home_credit_2024`.
 
 ## Ownership and change boundary
 
@@ -66,4 +78,5 @@ Changes are limited to `backend/src/credit_risk/`, its tests, credit-risk data a
 
 ## Next items
 
-- If there is time: repeat the main study on the 2024 Home Credit dataset as a check.
+- Check the paper's references and fill in the author and acknowledgment details.
+- Future work: data that thin-file borrowers are more likely to have (mobile money, utilities), models that do not penalise missing records, and other lenders and countries.
