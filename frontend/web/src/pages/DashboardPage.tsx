@@ -514,6 +514,13 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/integrated-assessment"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-bold text-blue-800 hover:bg-blue-100"
+            >
+              Integrated Report
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
             <button
               type="button"
               onClick={() => setShowIntakeModal(true)}

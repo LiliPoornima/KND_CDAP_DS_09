@@ -10,6 +10,7 @@ import {
   History,
   Home,
   Landmark,
+  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -60,6 +61,7 @@ const SIDEBAR_SECTIONS = [
   {
     title: "DECISION MANAGEMENT",
     items: [
+      { to: "/integrated-assessment", label: "Integrated Report", icon: Layers },
       { to: "/dashboard?section=decisions", label: "Loan Decisions", icon: ClipboardCheck },
       { to: "/dashboard?section=reports", label: "Reports & Documents", icon: FileText },
       { to: "/dashboard?section=history", label: "Decision History", icon: History },
