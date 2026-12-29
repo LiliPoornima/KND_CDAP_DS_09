@@ -28,15 +28,48 @@ from frontend.api.utils import (
     read_text_safe,
 )
 from frontend.components.credit_risk_assessment import (
-    APPLICATION_AMOUNT_COLUMNS,
-    FEATURE_LABELS,
     _build_pdf,
     _build_summary,
-    _classify_risk_category,
-    _evaluate_loan_recommendation,
     _out_of_training_range,
     _validate_application,
 )
+
+APPLICATION_AMOUNT_COLUMNS = (
+    "AMT_INCOME_TOTAL",
+    "AMT_CREDIT",
+    "AMT_ANNUITY",
+    "AMT_GOODS_PRICE",
+)
+
+FEATURE_LABELS: dict[str, str] = {
+    "AMT_INCOME_TOTAL": "Annual income",
+    "AMT_CREDIT": "Requested loan amount",
+    "AMT_ANNUITY": "Estimated annual installment",
+    "AMT_GOODS_PRICE": "Goods / asset price",
+    "CNT_CHILDREN": "Children",
+    "CNT_FAM_MEMBERS": "Household size",
+    "DAYS_EMPLOYED": "Years employed",
+}
+
+
+def _evaluate_loan_recommendation(probability: float, threshold: float) -> tuple[str, str]:
+    if probability <= threshold:
+        return (
+            "YES",
+            f"Estimated default probability ({probability:.1%}) is within the bank cutoff ({threshold:.1%}).",
+        )
+    return (
+        "NO",
+        f"Estimated default probability ({probability:.1%}) exceeds the bank cutoff ({threshold:.1%}).",
+    )
+
+
+def _classify_risk_category(probability: float, threshold: float) -> tuple[str, str]:
+    if probability <= threshold * 0.7:
+        return "Low Risk", "emerald"
+    if probability <= threshold:
+        return "Moderate Risk", "amber"
+    return "High Risk", "rose"
 
 router = APIRouter(prefix="/api/credit-risk", tags=["credit-risk"])
 
