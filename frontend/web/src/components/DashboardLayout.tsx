@@ -76,7 +76,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const currentPath = `${pathname}${search}`;
   const navigate = useNavigate();
   const { user, isAdmin, signOut } = useAuth();
-  const { dbStatus } = useLoanCase();
+  const { dbStatus, selectCase } = useLoanCase();
   const { isDark, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pinned, setPinned] = useState<boolean>(() => {
@@ -172,6 +172,30 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     const merged = Array.from(new Set([...readIds, ...allIds]));
     setReadIds(merged);
     saveReadNotificationIds(merged);
+  }
+
+  async function handleNotificationClick(n: NotificationRecord) {
+    if (!readIds.includes(n.notification_id)) {
+      const nextRead = Array.from(new Set([...readIds, n.notification_id]));
+      setReadIds(nextRead);
+      saveReadNotificationIds(nextRead);
+    }
+    setNotifOpen(false);
+
+    const combined = `${n.title} ${n.detail}`;
+    const caseMatch = combined.match(/(APP-\d{4}-\d+)/i);
+    if (caseMatch) {
+      await selectCase(caseMatch[1].toUpperCase());
+      navigate("/dashboard");
+      return;
+    }
+    if (/audit|export|report|pdf/i.test(combined)) {
+      navigate("/dashboard?section=reports");
+      return;
+    }
+    if (/credit risk|cutoff|screening/i.test(combined)) {
+      navigate("/applicant-assessment");
+    }
   }
 
   const renderSidebar = (isCollapsed: boolean) => (
@@ -453,7 +477,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                       </button>
                     </div>
                   </div>
-                  <div className="mt-2 space-y-2 max-h-64 overflow-y-auto">
+                  <div className="sidebar-scroll mt-2 space-y-2 max-h-64 overflow-y-auto pr-1">
                     {notifications.length === 0 ? (
                       <div className="p-3 text-center text-xs text-slate-400">
                         No active notifications.
@@ -462,12 +486,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                       notifications.map((n) => {
                         const isUnread = !readIds.includes(n.notification_id);
                         return (
-                          <div
+                          <button
                             key={n.notification_id}
-                            className={`rounded-xl p-2.5 text-xs ${
+                            type="button"
+                            onClick={() => handleNotificationClick(n)}
+                            className={`w-full text-left rounded-xl p-2.5 text-xs transition hover:border-blue-300 hover:bg-sky-100/70 dark:hover:bg-sky-900/50 ${
                               isUnread
                                 ? "bg-sky-50 border border-sky-100 dark:bg-sky-950/60 dark:border-sky-400/20"
-                                : "bg-slate-50/70 dark:bg-navy-800/60"
+                                : "bg-slate-50/70 border border-transparent dark:bg-navy-800/60"
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2 font-bold text-slate-900 dark:text-white">
@@ -479,7 +505,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                             <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">
                               {n.detail}
                             </p>
-                          </div>
+                          </button>
                         );
                       })
                     )}
