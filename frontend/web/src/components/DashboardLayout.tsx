@@ -180,7 +180,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         isCollapsed ? "p-3 items-center" : "px-4 py-5"
       }`}
     >
-      <div className={`space-y-5 overflow-y-auto ${isCollapsed ? "w-full flex flex-col items-center" : ""}`}>
+      <div className={`sidebar-scroll space-y-5 overflow-y-auto ${isCollapsed ? "w-full flex flex-col items-center" : "pr-1"}`}>
         {/* Brand + Pin Toggle */}
         <div
           className={`flex items-center ${
