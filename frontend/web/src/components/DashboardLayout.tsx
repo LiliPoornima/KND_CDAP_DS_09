@@ -2,6 +2,7 @@ import { ReactNode, useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
+  Activity,
   Briefcase,
   CheckCheck,
   ClipboardCheck,
@@ -35,6 +36,7 @@ import {
 const SIDEBAR_ITEMS = [
   { to: "/dashboard", label: "Loan Approval Dashboard", icon: LayoutDashboard },
   { to: "/applicant-assessment", label: "Applicant Credit Screening", icon: ClipboardCheck },
+  { to: "/__component02__", label: "Component 02 · Inclusion", icon: Activity },
   { to: "/credit-risk", label: "Credit Risk & Fairness", icon: ShieldCheck },
   { to: "/financial-inclusion", label: "Financial Inclusion", icon: Smartphone },
   { to: "/financial-wellbeing", label: "Financial Well-being", icon: Briefcase },
@@ -46,6 +48,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { user, isAdmin, signOut } = useAuth();
   const { loanCase, dbStatus } = useLoanCase();
+  const component02Path = `/assessments/${encodeURIComponent(loanCase.applicantReference)}/component-02/overview`;
   const { isDark, toggleTheme } = useTheme();
   const completedChecks = [
     loanCase.creditRisk,
@@ -241,11 +244,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           )}
           {SIDEBAR_ITEMS.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.to;
+            const href = item.to === "/__component02__" ? component02Path : item.to;
+            const active = item.to === "/__component02__"
+              ? pathname.startsWith("/assessments/") && pathname.includes("/component-02/")
+              : pathname === item.to;
             return (
               <Link
                 key={item.to}
-                to={item.to}
+                to={href}
                 title={item.label}
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center transition ${
@@ -357,7 +363,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 Bank Officer Portal
               </span>
               <div className="text-sm font-bold text-slate-900 dark:text-white">
-                {pathname === "/admin/users"
+                {pathname.startsWith("/assessments/") && pathname.includes("/component-02/")
+                  ? "Component 02 · Financial Inclusion"
+                  : pathname === "/admin/users"
                   ? "User Management"
                   : pathname === "/admin/notifications"
                   ? "Notification Management"
