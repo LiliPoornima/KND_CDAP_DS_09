@@ -1,0 +1,103 @@
+{
+  "stage": "2O-S",
+  "model_type": "sklearn.cluster.KMeans",
+  "cluster_count": 5,
+  "feature_columns": [
+    "connectivity__score",
+    "financial_access__score",
+    "digital_financial_usage__score",
+    "digital_safety__score",
+    "financial_resilience__score"
+  ],
+  "feature_range": [
+    0.0,
+    1.0
+  ],
+  "random_seed": 42,
+  "model_configuration": {
+    "n_init": 30,
+    "max_iter": 500,
+    "algorithm": "lloyd"
+  },
+  "profile_id_mapping": {
+    "0": {
+      "profile_id": "C02-P00",
+      "profile_name": "Broadly Strong Multidimensional Inclusion",
+      "dimension_means": {
+        "connectivity__score": 0.9753864356736571,
+        "financial_access__score": 0.8266901133255177,
+        "digital_financial_usage__score": 0.9233033737136902,
+        "digital_safety__score": 0.7979733837002302,
+        "financial_resilience__score": 0.7114251805537463
+      }
+    },
+    "1": {
+      "profile_id": "C02-P01",
+      "profile_name": "Digitally Connected but Financially Underserved",
+      "dimension_means": {
+        "connectivity__score": 0.9668077491194182,
+        "financial_access__score": 0.12979585653145476,
+        "digital_financial_usage__score": 0.09132295572472825,
+        "digital_safety__score": 0.7820702192932621,
+        "financial_resilience__score": 0.4373303538739284
+      }
+    },
+    "2": {
+      "profile_id": "C02-P02",
+      "profile_name": "Connectivity-Constrained but Financially Active",
+      "dimension_means": {
+        "connectivity__score": 0.39252992463425446,
+        "financial_access__score": 0.6506822324023446,
+        "digital_financial_usage__score": 0.8785823358455249,
+        "digital_safety__score": 0.6025565243091473,
+        "financial_resilience__score": 0.48286209217936715
+      }
+    },
+    "3": {
+      "profile_id": "C02-P03",
+      "profile_name": "Connectivity and Financial Activity Constrained",
+      "dimension_means": {
+        "connectivity__score": 0.39414611251375675,
+        "financial_access__score": 0.09192723506182429,
+        "digital_financial_usage__score": 0.13628859972810253,
+        "digital_safety__score": 0.6422606331326471,
+        "financial_resilience__score": 0.34310869424483714
+      }
+    },
+    "4": {
+      "profile_id": "C02-P04",
+      "profile_name": "Digitally Active but Financially Resilience-Constrained",
+      "dimension_means": {
+        "connectivity__score": 0.9635724296726399,
+        "financial_access__score": 0.6953148463309641,
+        "digital_financial_usage__score": 0.8697767544298728,
+        "digital_safety__score": 0.7924383488504021,
+        "financial_resilience__score": 0.3148880435145326
+      }
+    }
+  },
+  "overall_dimension_means": {
+    "connectivity__score": 0.8205773266753511,
+    "financial_access__score": 0.5570415400202634,
+    "digital_financial_usage__score": 0.6581730351715155,
+    "digital_safety__score": 0.7476172383847156,
+    "financial_resilience__score": 0.4983017320403338
+  },
+  "scoring_configuration_reference": "C:\\SLIIT\\Github_Projects\\KND_CDAP_DS_09\\scripts\\financial_inclusion\\c02_stage2o_z_final_feature_dataset.py",
+  "scenario": "A conservative transaction scoring; primary",
+  "survey_weight_used_as_feature": false,
+  "respondents": 46060,
+  "economies": 75,
+  "input_dataset": "C:\\SLIIT\\Github_Projects\\KND_CDAP_DS_09\\data\\financial_inclusion\\processed\\fi_component02_final_clustering_matrix.csv",
+  "input_dataset_sha256": "77a884827be6a711ba2737b85e22c0d741dcb50e9a4d515f13ad0a70b1ea734a",
+  "stage2o_r_assignment_reproduction_ari": 1.0,
+  "fit_to_stable_cluster_id_mapping": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4
+  },
+  "model_artifact": "C:\\SLIIT\\Github_Projects\\KND_CDAP_DS_09\\models\\financial_inclusion\\component02_kmeans_k5_stage2os.joblib",
+  "model_artifact_sha256": "6650ca30f84eeed564b4c17f3ea4c035d71932fd2a740b2aff9949f0c3ed36fc"
+}
