@@ -1,0 +1,701 @@
+model,scenario,data_type,reference_model,reference,measure,difference,lower,upper
+LightGBM,application only,,LightGBM,conventional,roc_auc,-0.08202977636732534,-0.08728091044754654,-0.07703333836253713
+LightGBM,application only,,LightGBM,conventional,brier,0.0005651083081279866,0.0005022520066800425,0.0006294212863256792
+LightGBM,application only,,LightGBM,conventional,ece,0.0016281402909881452,0.0015054136917720656,0.001747064390281867
+LightGBM,application only,,LightGBM,conventional,flagged_share,0.005060930031613675,0.003414841965945026,0.0066656151635887135
+LightGBM,application only,,LightGBM,conventional,fpr,0.008598552230656753,0.006896894869401321,0.010137996019514917
+LightGBM,application only,,LightGBM,conventional,tpr,-0.12433964695271227,-0.1354206932096379,-0.11261113258600697
+LightGBM,application only,,LightGBM,conventional,roc_auc_thin_file,-0.0220649586530951,-0.04078998856296265,-0.002883512689222532
+LightGBM,application only,,LightGBM,conventional,brier_thin_file,5.089380179525843e-05,-0.00021001886289525448,0.00030005399224811104
+LightGBM,application only,,LightGBM,conventional,ece_thin_file,0.004102662181983787,0.0021919856776615723,0.005806221371173601
+LightGBM,application only,,LightGBM,conventional,bias_thin_file,0.004531161340865167,0.004136434552061477,0.0048984927669965305
+LightGBM,application only,,LightGBM,conventional,fpr_thin_file,0.0446620959843291,0.03809745347698335,0.05093290891283055
+LightGBM,application only,,LightGBM,conventional,tpr_thin_file,0.06329113924050633,0.009493670886075944,0.11392405063291139
+LightGBM,application only,,LightGBM,conventional,roc_auc_with_record,-0.08517366224454193,-0.09066142668721387,-0.08004521129125539
+LightGBM,application only,,LightGBM,conventional,brier_with_record,0.0005843620854958619,0.0005192448517083528,0.0006497645574992833
+LightGBM,application only,,LightGBM,conventional,ece_with_record,0.0015194422276308805,0.0013907315064345701,0.0016416272650276733
+LightGBM,application only,,LightGBM,conventional,bias_with_record,0.0015261631602962594,0.0014019430074991555,0.0016462971357449454
+LightGBM,application only,,LightGBM,conventional,fpr_with_record,0.007253128711062373,0.005488078925733107,0.008853658536585346
+LightGBM,application only,,LightGBM,conventional,tpr_with_record,-0.13230355943586297,-0.1439892545332438,-0.12034586971121558
+LightGBM,application only,,LightGBM,conventional,thin_file_fpr_gap,0.03740896727326673,0.030598184897100627,0.044145189845795164
+LightGBM,application only,,LightGBM,conventional,thin_file_tpr_gap,0.1955946986763693,0.14066024262311805,0.24855583349627225
+LightGBM,application only,,LightGBM,conventional,age_fpr_gap,0.03418261394443722,0.024209388514668476,0.04383135078322839
+LightGBM,application only,,LightGBM,conventional,gender_fpr_gap,0.029286234447800014,0.025895183145740297,0.03243193254792714
+LightGBM,application only,,LightGBM,conventional,age_tpr_gap,0.14358512414217972,0.09208514080698627,0.1928347933594656
+LightGBM,application only,,LightGBM,conventional,gender_tpr_gap,0.0493370749883682,0.013352726348924673,0.06685183648318611
+LightGBM,application only,,LightGBM,conventional,age_fpr_gap_thin_file,0.07913698475495007,0.05167575116187041,0.10207445261713445
+LightGBM,application only,,LightGBM,conventional,gender_fpr_gap_thin_file,0.03492059377138153,0.022058608194392613,0.048184745897497404
+LightGBM,application only,,LightGBM,conventional,age_tpr_gap_thin_file,0.10105363984674332,-0.10770467836257305,0.2512081413210444
+LightGBM,application only,,LightGBM,conventional,gender_tpr_gap_thin_file,0.0020712705361766726,-0.10915607689801232,0.10724309842308394
+LightGBM,conventional,,LightGBM,full,roc_auc,-0.09449063292593607,-0.09891881560507026,-0.09008849706729753
+LightGBM,conventional,,LightGBM,full,brier,0.00117652949340738,0.0010629568255702423,0.0012850036639629595
+LightGBM,conventional,,LightGBM,full,ece,0.0007653464434881352,0.0005900713036669101,0.0009489563538389843
+LightGBM,conventional,,LightGBM,full,flagged_share,-0.010135575320765589,-0.011562647867620384,-0.008338533701816595
+LightGBM,conventional,,LightGBM,full,fpr,-0.0054810926959860395,-0.006946650932595949,-0.0036174859538193275
+LightGBM,conventional,,LightGBM,full,tpr,-0.1803891251127432,-0.19160224197912634,-0.1696946269810592
+LightGBM,conventional,,LightGBM,full,roc_auc_thin_file,-0.015037689532476195,-0.03345878172305624,0.0032938822698025242
+LightGBM,conventional,,LightGBM,full,brier_thin_file,0.00040786711334291417,9.856849173323244e-05,0.0007437463420440963
+LightGBM,conventional,,LightGBM,full,ece_thin_file,-0.0093150514081623,-0.010628570037915817,-0.007487794108812526
+LightGBM,conventional,,LightGBM,full,bias_thin_file,-0.010453423840028273,-0.011032075202399107,-0.009856607911701691
+LightGBM,conventional,,LightGBM,full,fpr_thin_file,-0.1901077375122429,-0.19843290891283055,-0.1815842311459354
+LightGBM,conventional,,LightGBM,full,tpr_thin_file,-0.27531645569620256,-0.3259493670886076,-0.2183544303797469
+LightGBM,conventional,,LightGBM,full,roc_auc_with_record,-0.095992449608999,-0.10043673959206222,-0.09131570355807384
+LightGBM,conventional,,LightGBM,full,brier_with_record,0.0012053105840895105,0.0010902344618029611,0.0013168754987776966
+LightGBM,conventional,,LightGBM,full,ece_with_record,0.0011854118106061906,0.0009998228620006623,0.001372574845563091
+LightGBM,conventional,,LightGBM,full,bias_with_record,0.0011765093824011256,0.0010109763641472803,0.0013723655717009396
+LightGBM,conventional,,LightGBM,full,fpr_with_record,0.001406778112724938,-8.815200511555763e-05,0.0032235315611582925
+LightGBM,conventional,,LightGBM,full,tpr_with_record,-0.17635997313633311,-0.18778038952316994,-0.1654768300873069
+LightGBM,conventional,,LightGBM,full,thin_file_fpr_gap,-0.19151451562496785,-0.19977259562523983,-0.18279432484197078
+LightGBM,conventional,,LightGBM,full,thin_file_tpr_gap,-0.09895648255986944,-0.15419651282400054,-0.04071348114017566
+LightGBM,conventional,,LightGBM,full,age_fpr_gap,-0.13877187549169478,-0.14894704835712272,-0.12906061287689422
+LightGBM,conventional,,LightGBM,full,gender_fpr_gap,-0.011599752387864898,-0.014919940840284088,-0.00831518284135672
+LightGBM,conventional,,LightGBM,full,age_tpr_gap,-0.07168196477300914,-0.11767096282977178,-0.026982698321406703
+LightGBM,conventional,,LightGBM,full,gender_tpr_gap,-0.00364517748193971,-0.018778542728770074,0.018236261708335852
+LightGBM,conventional,,LightGBM,full,age_fpr_gap_thin_file,-0.3053614293334689,-0.33596261433591734,-0.28575754202224035
+LightGBM,conventional,,LightGBM,full,gender_fpr_gap_thin_file,-0.09941819070642056,-0.11716807366216825,-0.08270170069764529
+LightGBM,conventional,,LightGBM,full,age_tpr_gap_thin_file,-0.1714559386973179,-0.42166238331560907,0.08059120813397132
+LightGBM,conventional,,LightGBM,full,gender_tpr_gap_thin_file,0.06387986630890169,-0.05325957491582491,0.18515636033046173
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,roc_auc,0.0833203495637227,0.07901222742489085,0.0876290094751437
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,brier,-0.001085404990442445,-0.0011778765280170537,-0.0009914919139662984
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,ece,-0.0033081268823946085,-0.0034580825231493237,-0.0031600873598564483
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,flagged_share,-0.013859267742400039,-0.015550101835787245,-0.012480712919086817
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,fpr,-0.017781848283635993,-0.01948694013420927,-0.01635133945083396
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,tpr,0.12962247133101412,0.11931130009019453,0.1412189150882618
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,roc_auc_thin_file,-0.006534298714340636,-0.017736342193679484,0.004757675832827024
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,brier_thin_file,-1.1738089501216187e-05,-0.00014479308805048972,0.0001330129861144126
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,ece_thin_file,0.0031857569242616534,0.00185885863331659,0.004789230499337677
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,bias_thin_file,0.00419742801556449,0.003965908054703654,0.004436044071147738
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,fpr_thin_file,0.05905974534769834,0.053572477962781584,0.06406219392752203
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,tpr_thin_file,0.12658227848101267,0.07911392405063294,0.1708860759493671
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,roc_auc_with_record,0.08523824228379706,0.08073730065055491,0.0895837733587
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,brier_with_record,-0.0011256063912652506,-0.0012210384089828069,-0.0010274890550855693
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,ece_with_record,-0.003589158010936913,-0.003744411829938352,-0.003436099719811981
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,bias_with_record,-0.0035917868835940604,-0.00374281426410355,-0.003443505845396
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,fpr_with_record,-0.020648579519503052,-0.02237005572302914,-0.019197497031150087
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,tpr_with_record,0.1297515110812626,0.11873404969778373,0.14143720617864342
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,thin_file_fpr_gap,0.07970832486720139,0.07415434740460383,0.08505111539554795
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,thin_file_tpr_gap,-0.003169232600249927,-0.05237240820872052,0.04014156557370079
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,age_fpr_gap,0.023938924710190768,0.014293783169954381,0.03385398689658937
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,gender_fpr_gap,-0.00207409038670342,-0.005356437355108079,0.0011949337387048872
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,age_tpr_gap,0.023289245191868257,-0.01732317881495641,0.06087034240475927
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,gender_tpr_gap,6.231072618700928e-05,-0.017611753159455946,0.015410005177815284
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,age_fpr_gap_thin_file,0.05016828612142271,0.03724132523001951,0.07768062278891018
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,gender_fpr_gap_thin_file,0.03132463767310846,0.02099225661837132,0.04268325397811242
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,age_tpr_gap_thin_file,0.12049808429118769,-0.07126508232635526,0.27400970347791614
+LightGBM,conventional + credit bureau records,credit bureau records,LightGBM,conventional,gender_tpr_gap_thin_file,-0.02560843572000182,-0.11814902277512573,0.06374639838213984
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,roc_auc,-0.031005555460278833,-0.033551894406365565,-0.028565652634997687
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,brier,0.0005560254811944748,0.00048243589768314063,0.0006324188652930365
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,ece,0.0008067806741202978,0.000679597940456695,0.0009200555531035944
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,flagged_share,-0.0015223935867456073,-0.002713135102144333,-0.00020907195709871242
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,fpr,1.7612765732616387e-05,-0.0011765327509379038,0.0013420927488243528
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,tpr,-0.05785336941115826,-0.06622857879139288,-0.049607009406004376
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,roc_auc_thin_file,0.004609219058009706,-0.002523517214445947,0.012288995958293513
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,brier_thin_file,-0.00024185283692744128,-0.00045921905212759,-2.8716069926194027e-05
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,ece_thin_file,-0.007677745010359083,-0.008603674019572906,-0.005719955858778258
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,bias_thin_file,-0.008593631286512622,-0.008904165531898088,-0.008263431866247162
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,fpr_thin_file,-0.12321253672869736,-0.12987512242899119,-0.11645445641527913
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,tpr_thin_file,-0.10443037974683544,-0.139240506329114,-0.06645569620253167
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,roc_auc_with_record,-0.03157818374299082,-0.03421501728549485,-0.0291148888505659
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,brier_with_record,0.0005859005067229105,0.0005094962606061793,0.0006643165922041784
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,ece_with_record,0.0011587610963511071,0.001028229900577528,0.0012760390797596183
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,bias_with_record,0.0011467185722298014,0.0010262458286024174,0.0012691295393411509
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,fpr_with_record,0.004614963003562622,0.0034305289120306857,0.005981821503608267
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,tpr_with_record,-0.05587642713230356,-0.06447280053727333,-0.04741437206178645
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,thin_file_fpr_gap,-0.12782749973225999,-0.13456408372027023,-0.12082428533096919
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,thin_file_tpr_gap,-0.04855395261453188,-0.08363459674745599,-0.00955897042446297
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,age_fpr_gap,-0.05166059954213886,-0.05989820319824072,-0.042829422074461033
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,gender_fpr_gap,-0.0014141118941097541,-0.004195189463247422,0.0011519372994416965
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,age_tpr_gap,-0.03335973330192821,-0.06157161430887027,-0.00145347856081634
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,gender_tpr_gap,0.012391929419086067,-0.01861311192916486,0.0320261851464263
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,age_fpr_gap_thin_file,-0.1869570463320464,-0.2108782593445476,-0.16826986282600237
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,gender_fpr_gap_thin_file,-0.06182202104352247,-0.07667934503191562,-0.04830573684391382
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,age_tpr_gap_thin_file,-0.04857690202517778,-0.17449902329352796,0.12824980798771116
+LightGBM,without credit bureau records,credit bureau records,LightGBM,full,gender_tpr_gap_thin_file,0.027820929247281412,-0.04877513020291441,0.1093952154040649
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,roc_auc,0.05273425002820342,0.04908799852572005,0.05635657591263045
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,brier,-0.0004935543938144153,-0.0005670163774154637,-0.00041628245333870183
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,ece,-0.000982154007423677,-0.0011060208530524482,-0.000856150137237343
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,flagged_share,-0.004889489312385559,-0.006278330578852459,-0.003479989439251659
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,fpr,-0.007249414375539387,-0.008644785740704848,-0.005882311499374726
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,tpr,0.08143280505089556,0.07189473006055913,0.09109650818193538
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,roc_auc_thin_file,0.011940391028899433,0.0007669556404120788,0.02383328270868721
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,brier_thin_file,-0.00026996306484711186,-0.0004729789061855091,-6.0230902587384225e-05
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,ece_thin_file,0.0007050496204742431,-0.0017391329933208479,0.0029732972960556476
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,bias_thin_file,-0.0012987665694906268,-0.0015851939897814835,-0.000995339826997848
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,fpr_thin_file,-0.002742409402546525,-0.007933398628795302,0.0020592556317335867
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,tpr_thin_file,0.04113924050632911,0.0030854430379746505,0.08227848101265822
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,roc_auc_with_record,0.05396190706513582,0.05022360222337512,0.05774260621249591
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,brier_with_record,-0.0005019263429063038,-0.0005776267816518599,-0.00042258354746463534
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,ece_with_record,-0.0009702990564123756,-0.0010941892734442676,-0.0008406032409138479
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,bias_with_record,-0.0009607675014039821,-0.001085588859282996,-0.0008358473893981169
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,fpr_with_record,-0.007417557321640622,-0.008824700831277984,-0.005937699826436492
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,tpr_with_record,0.08314304902619207,0.07346877098723975,0.09322028206850236
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,thin_file_fpr_gap,0.004675147919094097,-0.0004707849332287002,0.009805989315271754
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,thin_file_tpr_gap,-0.04200380851986296,-0.0822465591553247,-0.0015321322610536462
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,age_fpr_gap,-0.03922744371281367,-0.04380835388331783,-0.034491642619095285
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,gender_fpr_gap,-0.014126310943834097,-0.017117360645418186,-0.011052357886409524
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,age_tpr_gap,-0.013968716134170611,-0.05231150780009852,0.027240143260005154
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,gender_tpr_gap,0.056928886322649364,0.024439269897916293,0.07043795448375464
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,age_fpr_gap_thin_file,0.0032497840885998552,-0.015894035566661316,0.018131175810617208
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,gender_fpr_gap_thin_file,-0.005917159763313612,-0.015880407173143714,0.0034178784113741284
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,age_tpr_gap_thin_file,-0.010057471264367845,-0.18559051218311912,0.16666666666666663
+LightGBM,conventional + previous applications,previous applications,LightGBM,conventional,gender_tpr_gap_thin_file,-0.14889610695287858,-0.20462924302067564,0.06503110181571993
+LightGBM,without previous applications,previous applications,LightGBM,full,roc_auc,-0.0019582744842628896,-0.002877845595511777,-0.0009717055219007065
+LightGBM,without previous applications,previous applications,LightGBM,full,brier,2.4791024710035803e-06,-3.284395104857481e-05,4.5358151738442844e-05
+LightGBM,without previous applications,previous applications,LightGBM,full,ece,-0.00030785823317297165,-0.0003833739172988273,-0.00025278507246569366
+LightGBM,without previous applications,previous applications,LightGBM,full,flagged_share,-0.004814055395925221,-0.0055617940928386015,-0.004004769480808941
+LightGBM,without previous applications,previous applications,LightGBM,full,fpr,-0.004709653556898036,-0.005470789228032481,-0.003909945928809179
+LightGBM,without previous applications,previous applications,LightGBM,full,tpr,-0.008632908130395522,-0.013142636258214102,-0.0038654812524159254
+LightGBM,without previous applications,previous applications,LightGBM,full,roc_auc_thin_file,-0.006427677010624966,-0.012028439169838511,-0.0009954096876975884
+LightGBM,without previous applications,previous applications,LightGBM,full,brier_thin_file,0.00029506200185124704,0.00013037971738161653,0.0004458878457613817
+LightGBM,without previous applications,previous applications,LightGBM,full,ece_thin_file,1.3477362896426037e-06,-0.0007058306457513071,0.001215308047350086
+LightGBM,without previous applications,previous applications,LightGBM,full,bias_thin_file,0.00015675628464132361,-7.850074670851502e-05,0.00037578290991230345
+LightGBM,without previous applications,previous applications,LightGBM,full,fpr_thin_file,-0.006660137120470144,-0.010479921645445645,-0.002935847208618981
+LightGBM,without previous applications,previous applications,LightGBM,full,tpr_thin_file,-0.006329113924050667,-0.02848101265822789,0.015822784810126556
+LightGBM,without previous applications,previous applications,LightGBM,full,roc_auc_with_record,-0.0018031657875607898,-0.0027517626382638745,-0.0008093753264937333
+LightGBM,without previous applications,previous applications,LightGBM,full,brier_with_record,-8.476103842580684e-06,-4.597791015612989e-05,3.492998544052626e-05
+LightGBM,without previous applications,previous applications,LightGBM,full,ece_with_record,-0.00032525483396482133,-0.00040389338693906293,-0.0002672300007253288
+LightGBM,without previous applications,previous applications,LightGBM,full,bias_with_record,-0.000338206234289205,-0.00039803612810195677,-0.00028045253582942303
+LightGBM,without previous applications,previous applications,LightGBM,full,fpr_with_record,-0.004636886818306402,-0.005440942724033977,-0.0038037818580433083
+LightGBM,without previous applications,previous applications,LightGBM,full,tpr_with_record,-0.008730691739422425,-0.013300873069173987,-0.0037575554063129014
+LightGBM,without previous applications,previous applications,LightGBM,full,thin_file_fpr_gap,-0.0020232503021637427,-0.005936165946743458,0.0017676573092311324
+LightGBM,without previous applications,previous applications,LightGBM,full,thin_file_tpr_gap,0.002401577815371758,-0.021709370829118117,0.026030978228528182
+LightGBM,without previous applications,previous applications,LightGBM,full,age_fpr_gap,-0.0029448275196160556,-0.007459296472717913,0.001473669420805632
+LightGBM,without previous applications,previous applications,LightGBM,full,gender_fpr_gap,0.00012468757468167557,-0.0015204666972230114,0.0016742429452426425
+LightGBM,without previous applications,previous applications,LightGBM,full,age_tpr_gap,0.006299207457990175,-0.012745758363915675,0.029971274778757752
+LightGBM,without previous applications,previous applications,LightGBM,full,gender_tpr_gap,0.0071707157124270005,-0.008433572170338938,0.015614955191769695
+LightGBM,without previous applications,previous applications,LightGBM,full,age_fpr_gap_thin_file,-0.009147657996342318,-0.020852385004576982,0.003757874973620399
+LightGBM,without previous applications,previous applications,LightGBM,full,gender_fpr_gap_thin_file,-0.00019072678942932964,-0.007994844902007742,0.007107485953428191
+LightGBM,without previous applications,previous applications,LightGBM,full,age_tpr_gap_thin_file,0.0900383141762453,-0.04445121951219508,0.190465561181171
+LightGBM,without previous applications,previous applications,LightGBM,full,gender_tpr_gap_thin_file,0.0652450218895636,0.0026113837176900425,0.12072474439616725
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,roc_auc,0.052430095651070485,0.048781045889510766,0.0556815290904396
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,brier,-0.000643294402477828,-0.000721911197997809,-0.000558130586397064
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,ece,-0.001847415067511387,-0.001968122630385588,-0.001715661222313737
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,flagged_share,-0.014339301756238737,-0.015649194571501043,-0.013097385186150324
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,fpr,-0.016679289148775034,-0.018018739982739482,-0.015414252250030817
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,tpr,0.0712537044195336,0.0619733281793583,0.08104625692565393
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,roc_auc_thin_file,0.003602821755786745,-0.0038327093070829707,0.012444697739867833
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,brier_thin_file,-0.00012481401249863494,-0.00032532820294669954,4.329951483305512e-05
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,ece_thin_file,0.0008575307151705716,-0.0017181599742773393,0.002287346385136182
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,bias_thin_file,-0.0014148729617259215,-0.0016268246600516817,-0.0012069603962028457
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,fpr_thin_file,-0.005288932419196868,-0.009304603330068564,-0.0013712047012732621
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,tpr_thin_file,0.0,-0.03164556962025317,0.03164556962025317
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,roc_auc_with_record,0.053890397490614084,0.05012643820279927,0.057360224914192105
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,brier_with_record,-0.0006627079076888497,-0.0007435869362729862,-0.0005745580302673501
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,ece_with_record,-0.0018636107782594377,-0.0019924589790757,-0.0017296347355773066
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,bias_with_record,-0.0018615954927167881,-0.001992995304376957,-0.0017392356763794316
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,fpr_with_record,-0.01710422946926099,-0.018521969489357804,-0.01579172375993423
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,tpr_with_record,0.074278038952317,0.06460040295500336,0.08408327736736065
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,thin_file_fpr_gap,0.011815297050064122,0.007398138810922937,0.01641159734369684
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,thin_file_tpr_gap,-0.074278038952317,-0.10591269520789581,-0.04235711674643589
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,age_fpr_gap,-0.05223937178892746,-0.05645548948677034,-0.04765703275690398
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,gender_fpr_gap,-0.010371327279407594,-0.012981795010726379,-0.007452309383945987
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,age_tpr_gap,-0.09957482972311116,-0.13637929436519292,-0.047957145230432645
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,gender_tpr_gap,0.054452798894190524,0.020573719416416766,0.06708101948813108
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,age_fpr_gap_thin_file,-0.005481926945742732,-0.02014440986413574,0.006928305412537202
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,gender_fpr_gap_thin_file,-0.00668515914113689,-0.014903810691216378,0.0009918781393246751
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,age_tpr_gap_thin_file,0.05555555555555558,-0.06444623655913981,0.17594177469225286
+LightGBM,conventional + instalment payments,instalment payments,LightGBM,conventional,gender_tpr_gap_thin_file,-0.0743774419808878,-0.13483858320042533,0.012288764189886435
+LightGBM,without instalment payments,instalment payments,LightGBM,full,roc_auc,-0.003955208092898177,-0.00502151393320339,-0.0027577672121002817
+LightGBM,without instalment payments,instalment payments,LightGBM,full,brier,9.182587963023348e-05,4.699218186189642e-05,0.000138090018678412
+LightGBM,without instalment payments,instalment payments,LightGBM,full,ece,-0.00016944410481198845,-0.00025212687483916794,-0.00010116319596860744
+LightGBM,without instalment payments,instalment payments,LightGBM,full,flagged_share,-0.001604685131975092,-0.0024346296537583424,-0.0007406239070654186
+LightGBM,without instalment payments,instalment payments,LightGBM,full,fpr,-0.0013244799830917364,-0.0021667224404248024,-0.00047202212163374653
+LightGBM,without instalment payments,instalment payments,LightGBM,full,tpr,-0.011854142507408794,-0.01687926813554952,-0.006313619378946034
+LightGBM,without instalment payments,instalment payments,LightGBM,full,roc_auc_thin_file,-0.0005916884662591215,-0.003551579798906518,0.0020873058183215804
+LightGBM,without instalment payments,instalment payments,LightGBM,full,brier_thin_file,9.34413177163737e-05,-4.740060155658616e-06,0.00019208406858755542
+LightGBM,without instalment payments,instalment payments,LightGBM,full,ece_thin_file,6.071853353880469e-06,-0.0007805957754001506,0.0007059797364484764
+LightGBM,without instalment payments,instalment payments,LightGBM,full,bias_thin_file,-8.487973926681915e-05,-0.00023905750182419202,7.212584153253579e-05
+LightGBM,without instalment payments,instalment payments,LightGBM,full,fpr_thin_file,-0.006562193927522053,-0.009402546523016642,-0.0038173359451518004
+LightGBM,without instalment payments,instalment payments,LightGBM,full,tpr_thin_file,-0.006329113924050667,-0.01898734177215189,0.0031645569620253333
+LightGBM,without instalment payments,instalment payments,LightGBM,full,roc_auc_with_record,-0.003992579424288878,-0.005072047314114985,-0.002761598931735404
+LightGBM,without instalment payments,instalment payments,LightGBM,full,brier_with_record,9.17653926449831e-05,4.4653652670827764e-05,0.0001398782949712538
+LightGBM,without instalment payments,instalment payments,LightGBM,full,ece_with_record,-0.00017261045552250005,-0.0002594480520634372,-0.00010310790905175018
+LightGBM,without instalment payments,instalment payments,LightGBM,full,bias_with_record,-0.0001846882712607089,-0.0002509009395951539,-0.00011430100864832319
+LightGBM,without instalment payments,instalment payments,LightGBM,full,fpr_with_record,-0.0011290764593039349,-0.0020024664291586622,-0.00023732529460124223
+LightGBM,without instalment payments,instalment payments,LightGBM,full,tpr_with_record,-0.012088650100738674,-0.017327065144392195,-0.00644392209536599
+LightGBM,without instalment payments,instalment payments,LightGBM,full,thin_file_fpr_gap,-0.005433117468218118,-0.008357443042951045,-0.002418867480721589
+LightGBM,without instalment payments,instalment payments,LightGBM,full,thin_file_tpr_gap,0.005759536176688007,-0.008185746104343194,0.017419929695403347
+LightGBM,without instalment payments,instalment payments,LightGBM,full,age_fpr_gap,0.004668971211364392,0.0006804751270852713,0.008989687119920499
+LightGBM,without instalment payments,instalment payments,LightGBM,full,gender_fpr_gap,0.0024902564967155816,0.0006040737598005116,0.004141415702350011
+LightGBM,without instalment payments,instalment payments,LightGBM,full,age_tpr_gap,0.040520831973259896,0.015038058132711283,0.06293092902386294
+LightGBM,without instalment payments,instalment payments,LightGBM,full,gender_tpr_gap,-0.000934195887385636,-0.009853200826878638,0.008889020429979225
+LightGBM,without instalment payments,instalment payments,LightGBM,full,age_fpr_gap_thin_file,-0.008688052479170927,-0.01806480796938939,0.000752757720965647
+LightGBM,without instalment payments,instalment payments,LightGBM,full,gender_fpr_gap_thin_file,-0.002342652713366311,-0.008140853001994873,0.0035950944734109112
+LightGBM,without instalment payments,instalment payments,LightGBM,full,age_tpr_gap_thin_file,-0.045019157088122486,-0.09763706140350877,0.019607843137254836
+LightGBM,without instalment payments,instalment payments,LightGBM,full,gender_tpr_gap_thin_file,0.005743068304853272,-0.01802211302211295,0.03297598292238751
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,roc_auc,-0.0005835101798211673,-0.0028657372502554346,0.0016854912943929739
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,brier,5.812231001161433e-05,2.5835551323436217e-05,8.804337478344704e-05
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,ece,0.0008054692531984341,0.0007417093918632019,0.0008703042963528509
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,flagged_share,0.014946201902306222,0.013793863108014535,0.016029878688547047
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,fpr,0.01500255385103122,0.013839406802050123,0.01605579724184089
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,tpr,0.012884937508053085,0.005666151269166259,0.020615900012884936
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,roc_auc_thin_file,0.0038980460952900975,-0.009660557873268987,0.01772089521938036
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,brier_thin_file,-0.0001540574244266353,-0.00027945670947626997,-2.3199498818858407e-05
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,ece_thin_file,0.002300328161506223,0.0009907371661954257,0.0036093833815428553
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,bias_thin_file,0.002979643174980954,0.0026893139967830632,0.00324671745236655
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,fpr_thin_file,0.06376101860920666,0.057590597453477,0.06963761018609205
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,tpr_thin_file,0.12658227848101267,0.07594936708860761,0.16780063291139238
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,roc_auc_with_record,-0.0013500441684867193,-0.0035169948275724366,0.0009672508538761004
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,brier_with_record,6.606697380179966e-05,3.368158344521531e-05,9.655638699878526e-05
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,ece_with_record,0.0007240614746676314,0.0006576763151958959,0.0007883542568977702
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,bias_with_record,0.0007263129704778073,0.0006606909782939257,0.0007806991716444858
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,fpr_with_record,0.01318352059925093,0.012006759842879328,0.014272677445875598
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,tpr_with_record,0.008059100067159153,0.0012021490933512573,0.015849563465412997
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,thin_file_fpr_gap,0.05057749800995573,0.04423294218685399,0.056551455248675254
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,thin_file_tpr_gap,0.11852317841385351,0.06813791645059553,0.16270944733956186
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,age_fpr_gap,0.1416249631369777,0.13208415850364094,0.15188334091289782
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,gender_fpr_gap,0.031210013293378386,0.02888280324464602,0.03348105057126196
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,age_tpr_gap,0.1947916802674014,0.16437818429466727,0.22772741978754302
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,gender_tpr_gap,0.041036528965718966,0.00023671551109393258,0.05593769410882426
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,age_fpr_gap_thin_file,0.10616014275553748,0.09343947768099545,0.13067745928137398
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,gender_fpr_gap_thin_file,0.045013219712014926,0.0337410452950955,0.05713361386824184
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,age_tpr_gap_thin_file,0.09549808429118778,-0.06445549636047852,0.2794569187672597
+LightGBM,conventional + tax registry,tax registry,LightGBM,conventional,gender_tpr_gap_thin_file,-0.02560843572000182,-0.1282001799847963,0.07060412011021187
+LightGBM,without tax registry,tax registry,LightGBM,full,roc_auc,0.0016926759740817365,0.00048557018737414306,0.002780320539037623
+LightGBM,without tax registry,tax registry,LightGBM,full,brier,-0.0001750155357687841,-0.0002131504642597322,-0.00013796892662008029
+LightGBM,without tax registry,tax registry,LightGBM,full,ece,-0.0027906158839430314,-0.0028660340760729764,-0.0027302829335466537
+LightGBM,without tax registry,tax registry,LightGBM,full,flagged_share,-0.022136425666732962,-0.023058948176899376,-0.021255220369900518
+LightGBM,without tax registry,tax registry,LightGBM,full,fpr,-0.02208640822868413,-0.02301301583387639,-0.021218979516353455
+LightGBM,without tax registry,tax registry,LightGBM,full,tpr,-0.023965983764978716,-0.0295097281278186,-0.018167761886354935
+LightGBM,without tax registry,tax registry,LightGBM,full,roc_auc_thin_file,-0.002230067320447726,-0.016993639891394678,0.013123481260615648
+LightGBM,without tax registry,tax registry,LightGBM,full,brier_thin_file,1.5157923165913523e-05,-0.00018983764702058467,0.00022161801999940684
+LightGBM,without tax registry,tax registry,LightGBM,full,ece_thin_file,-0.006115140645871233,-0.006987987276971873,-0.00398590994683305
+LightGBM,without tax registry,tax registry,LightGBM,full,bias_thin_file,-0.006514939384589214,-0.00689510559095108,-0.006070974910820202
+LightGBM,without tax registry,tax registry,LightGBM,full,fpr_thin_file,-0.11909892262487759,-0.12693437806072477,-0.11106513222331049
+LightGBM,without tax registry,tax registry,LightGBM,full,tpr_thin_file,-0.07278481012658233,-0.11392405063291133,-0.03164556962025311
+LightGBM,without tax registry,tax registry,LightGBM,full,roc_auc_with_record,0.0017878755586704376,0.0006222543529379482,0.002818338961832184
+LightGBM,without tax registry,tax registry,LightGBM,full,brier_with_record,-0.00018213621671907265,-0.00022107036880098934,-0.00014386184972582086
+LightGBM,without tax registry,tax registry,LightGBM,full,ece_with_record,-0.002651165723272536,-0.002727216312954911,-0.0025895744430012445
+LightGBM,without tax registry,tax registry,LightGBM,full,bias_with_record,-0.0026531255390840596,-0.00271508959047737,-0.0025947400149266497
+LightGBM,without tax registry,tax registry,LightGBM,full,fpr_with_record,-0.018467159952498396,-0.019366127706220898,-0.01759386133187177
+LightGBM,without tax registry,tax registry,LightGBM,full,tpr_with_record,-0.021893888515782334,-0.02753525856279382,-0.01625251846877096
+LightGBM,without tax registry,tax registry,LightGBM,full,thin_file_fpr_gap,-0.1006317626723792,-0.10872296959788538,-0.09277326195567695
+LightGBM,without tax registry,tax registry,LightGBM,full,thin_file_tpr_gap,-0.0508909216108,-0.09224938579116038,-0.008391707968137558
+LightGBM,without tax registry,tax registry,LightGBM,full,age_fpr_gap,-0.12421887347864732,-0.13053664935362308,-0.1175530773066165
+LightGBM,without tax registry,tax registry,LightGBM,full,gender_fpr_gap,-0.020456946168348866,-0.022541320007993346,-0.018428801095098497
+LightGBM,without tax registry,tax registry,LightGBM,full,age_tpr_gap,-0.10680123777565964,-0.13216680573893702,-0.08371335485517131
+LightGBM,without tax registry,tax registry,LightGBM,full,gender_tpr_gap,0.012999625072773413,-0.019724489525011643,0.03010013928322871
+LightGBM,without tax registry,tax registry,LightGBM,full,age_fpr_gap_thin_file,-0.23497034393415978,-0.26128443673301993,-0.21401161544280203
+LightGBM,without tax registry,tax registry,LightGBM,full,gender_fpr_gap_thin_file,-0.06791355076804567,-0.08437779257136166,-0.050636854854238134
+LightGBM,without tax registry,tax registry,LightGBM,full,age_tpr_gap_thin_file,-0.12198960043787616,-0.3247103051747015,0.08341074681238612
+LightGBM,without tax registry,tax registry,LightGBM,full,gender_tpr_gap_thin_file,-0.0008944122769853902,-0.08260625351057849,0.08252054613022276
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,roc_auc,0.00023660133015934726,-0.0005237612208960213,0.0010481820354432845
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,brier,-2.5432984076950715e-06,-1.607701846140794e-05,1.0575777204283037e-05
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,ece,3.827712522918095e-05,1.2385668986759306e-05,7.465008177147415e-05
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,flagged_share,-0.001066361273598826,-0.0017042064694870157,-0.00041822963455698394
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,fpr,-0.0010849463691283423,-0.001733184211916805,-0.00042975148387552827
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,tpr,-0.00038654812524152593,-0.00450972812781858,0.0036077825022547997
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,roc_auc_thin_file,-0.0002470276100621227,-0.003071968100274022,0.0027309336217904894
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,brier_thin_file,8.887352660965492e-06,-3.9767952438789485e-05,5.9602994136062455e-05
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,ece_thin_file,2.644867653233264e-05,-0.0009457773622027164,0.0009547266999777479
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,bias_thin_file,5.6923943486767944e-05,-1.1909815844262252e-05,0.00012418876011043194
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,fpr_thin_file,-0.006268364348677752,-0.0089128305582762,-0.0036214495592556185
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,tpr_thin_file,-0.01898734177215189,-0.04113924050632911,0.003164556962025279
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,roc_auc_with_record,0.00024411679376112883,-0.0005482238587374511,0.001044138867268387
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,brier_with_record,-2.971297245024651e-06,-1.6642326777679613e-05,1.0221829993945113e-05
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,ece_with_record,3.7578930831767485e-05,1.1158681994864142e-05,7.598801339352722e-05
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,bias_with_record,4.5912238832398686e-05,1.9234477089916797e-05,6.938114092814671e-05
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,fpr_with_record,-0.0008915684662464674,-0.0015385036996437569,-0.00021914679820955678
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,tpr_with_record,0.0004029550033579632,-0.0037642713230356365,0.004432505036937484
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,thin_file_fpr_gap,-0.0053767958824312845,-0.00800480451309924,-0.002491591889584278
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,thin_file_tpr_gap,-0.019390296775509852,-0.04303165194549058,0.0026897246474144013
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,age_fpr_gap,3.001314844150449e-05,-0.00214858141935331,0.0021660251195182146
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,gender_fpr_gap,-0.00017109781270444047,-0.00161264558810965,0.0012409553061532778
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,age_tpr_gap,-0.012047228042079805,-0.028256936280393694,0.010320994025258969
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,gender_tpr_gap,0.0018181047601408817,-0.007670947122047217,0.009290154618319807
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,age_fpr_gap_thin_file,-0.01239744208494209,-0.021118094374288486,-0.0011260390507899405
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,gender_fpr_gap_thin_file,-0.0021025468198776903,-0.007482580420978406,0.0033854913237998
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,age_tpr_gap_thin_file,0.0,-0.061232339089482016,0.08402220173074193
+LightGBM,conventional + bank accounts,bank accounts,LightGBM,conventional,gender_tpr_gap_thin_file,-0.05714823706632771,-0.10424997672991033,-0.005382607645115329
+LightGBM,without bank accounts,bank accounts,LightGBM,full,roc_auc,-2.380911872279512e-05,-0.000663553550751883,0.0005768072186930871
+LightGBM,without bank accounts,bank accounts,LightGBM,full,brier,3.0615254463517427e-06,-2.307247620692574e-05,3.036097725198092e-05
+LightGBM,without bank accounts,bank accounts,LightGBM,full,ece,6.847296583571867e-05,1.0107337892137142e-05,0.00011597879455627676
+LightGBM,without bank accounts,bank accounts,LightGBM,full,flagged_share,-0.0006480459186822274,-0.0013032066272124164,-6.163293856251286e-05
+LightGBM,without bank accounts,bank accounts,LightGBM,full,fpr,-0.0006551948852528133,-0.0013069552811878112,-5.2750233369158126e-05
+LightGBM,without bank accounts,bank accounts,LightGBM,full,tpr,-0.00038654812524152593,-0.003994330627496434,0.0034789331271742885
+LightGBM,without bank accounts,bank accounts,LightGBM,full,roc_auc_thin_file,0.0012655128379970293,-0.0007978185943291694,0.0032424620935047055
+LightGBM,without bank accounts,bank accounts,LightGBM,full,brier_thin_file,1.3163008568316259e-05,-5.6774137081799615e-05,8.624426136692272e-05
+LightGBM,without bank accounts,bank accounts,LightGBM,full,ece_thin_file,-1.6765670987149706e-05,-0.0005231922622595554,0.0006181705222249824
+LightGBM,without bank accounts,bank accounts,LightGBM,full,bias_thin_file,5.320189409409662e-06,-0.00010679117115642377,0.0001106441019782558
+LightGBM,without bank accounts,bank accounts,LightGBM,full,fpr_thin_file,0.001469147894221312,-0.001273261508325131,0.004211557296767867
+LightGBM,without bank accounts,bank accounts,LightGBM,full,tpr_thin_file,0.0,-0.009493670886076,0.009493670886075889
+LightGBM,without bank accounts,bank accounts,LightGBM,full,roc_auc_with_record,-7.073436374527287e-05,-0.0007176231065816995,0.000557426364025268
+LightGBM,without bank accounts,bank accounts,LightGBM,full,brier_with_record,2.6832947571768517e-06,-2.364512375490806e-05,3.0504808869775448e-05
+LightGBM,without bank accounts,bank accounts,LightGBM,full,ece_with_record,7.083760059886125e-05,8.554707857715656e-06,0.00012303445189284948
+LightGBM,without bank accounts,bank accounts,LightGBM,full,bias_with_record,5.470808312622519e-05,1.5736772690863902e-05,9.428645813262262e-05
+LightGBM,without bank accounts,bank accounts,LightGBM,full,fpr_with_record,-0.0007344477939161542,-0.0013778204074175481,-0.00011318169361468352
+LightGBM,without bank accounts,bank accounts,LightGBM,full,tpr_with_record,-0.0004029550033579632,-0.0041672263263936,0.003495634654130325
+LightGBM,without bank accounts,bank accounts,LightGBM,full,thin_file_fpr_gap,0.0022035956881374663,-0.0005910843511256834,0.004939371266793693
+LightGBM,without bank accounts,bank accounts,LightGBM,full,thin_file_tpr_gap,0.0004029550033579632,-0.009359352551623238,0.00995758983601269
+LightGBM,without bank accounts,bank accounts,LightGBM,full,age_fpr_gap,0.0007386971514517504,-0.0030786597326958472,0.004059526364947596
+LightGBM,without bank accounts,bank accounts,LightGBM,full,gender_fpr_gap,-0.0006780354131451782,-0.0020210861382074135,0.0005538065616422559
+LightGBM,without bank accounts,bank accounts,LightGBM,full,age_tpr_gap,-0.01151079136690647,-0.028203130340162537,0.0053059957215541576
+LightGBM,without bank accounts,bank accounts,LightGBM,full,gender_tpr_gap,0.0017908022990931194,-0.007061417161477257,0.009138854769597894
+LightGBM,without bank accounts,bank accounts,LightGBM,full,age_fpr_gap_thin_file,-0.0025385465352572023,-0.012373971929265004,0.006081437850516576
+LightGBM,without bank accounts,bank accounts,LightGBM,full,gender_fpr_gap_thin_file,0.0012005294674432287,-0.0041232786487593156,0.0064378152268274895
+LightGBM,without bank accounts,bank accounts,LightGBM,full,age_tpr_gap_thin_file,0.0,-0.0625,0.010007731958762891
+LightGBM,without bank accounts,bank accounts,LightGBM,full,gender_tpr_gap_thin_file,0.0,-0.013637920298879233,0.013392857142857095
+Logistic Regression,application only,,Logistic Regression,conventional,roc_auc,-0.07107375941479888,-0.07668959704772013,-0.0658801469117986
+Logistic Regression,application only,,Logistic Regression,conventional,brier,0.00030884923914074186,0.0002553008455949482,0.0003672345067181672
+Logistic Regression,application only,,Logistic Regression,conventional,ece,0.0024420323040920105,0.0023407415037747406,0.0025462790401149997
+Logistic Regression,application only,,Logistic Regression,conventional,flagged_share,0.028832900159782737,0.02708377622185799,0.030526734465756433
+Logistic Regression,application only,,Logistic Regression,conventional,fpr,0.03187206086971839,0.03009634182855735,0.03358419782658471
+Logistic Regression,application only,,Logistic Regression,conventional,tpr,-0.08233475067645918,-0.09431774255894854,-0.07099278443499546
+Logistic Regression,application only,,Logistic Regression,conventional,roc_auc_thin_file,-0.015660372680048162,-0.035333890204440825,0.0038272697405125774
+Logistic Regression,application only,,Logistic Regression,conventional,brier_thin_file,0.0002775860915055113,8.376536239863997e-05,0.0004767162475856048
+Logistic Regression,application only,,Logistic Regression,conventional,ece_thin_file,0.012743689828449433,0.011468768936314587,0.014652317036662008
+Logistic Regression,application only,,Logistic Regression,conventional,bias_thin_file,0.012942018913733803,0.012597714661047296,0.0132830718711551
+Logistic Regression,application only,,Logistic Regression,conventional,fpr_thin_file,0.18765915768854063,0.17952742409402547,0.19549461312438784
+Logistic Regression,application only,,Logistic Regression,conventional,tpr_thin_file,0.20569620253164556,0.1487341772151899,0.2626582278481013
+Logistic Regression,application only,,Logistic Regression,conventional,roc_auc_with_record,-0.07457355965610735,-0.08032932430466763,-0.06936640978453909
+Logistic Regression,application only,,Logistic Regression,conventional,brier_with_record,0.0003100198278288731,0.00025622753495089287,0.00037069274344380093
+Logistic Regression,application only,,Logistic Regression,conventional,ece_with_record,0.0020481848074179448,0.0019442766520079353,0.00215376785392406
+Logistic Regression,application only,,Logistic Regression,conventional,bias_with_record,0.00205388135341056,0.0019460032032666086,0.0021540832183014466
+Logistic Regression,application only,,Logistic Regression,conventional,fpr_with_record,0.02606010779208917,0.0242696629213483,0.02779967114277887
+Logistic Regression,application only,,Logistic Regression,conventional,tpr_with_record,-0.09456010745466753,-0.10691739422431157,-0.08287441235728676
+Logistic Regression,application only,,Logistic Regression,conventional,thin_file_fpr_gap,0.16159904989645146,0.1534321523068096,0.16997894865538143
+Logistic Regression,application only,,Logistic Regression,conventional,thin_file_tpr_gap,0.3002563099863131,0.2437882233424863,0.358109118769712
+Logistic Regression,application only,,Logistic Regression,conventional,age_fpr_gap,0.22003460546877565,0.2100276898243549,0.2299636012063978
+Logistic Regression,application only,,Logistic Regression,conventional,gender_fpr_gap,0.05781373109956256,0.054162750520945886,0.06155627339481926
+Logistic Regression,application only,,Logistic Regression,conventional,age_tpr_gap,0.24864236969049663,0.2022789094895414,0.29779671474635705
+Logistic Regression,application only,,Logistic Regression,conventional,gender_tpr_gap,0.09457466220013461,0.05299066808030401,0.11071758223339147
+Logistic Regression,application only,,Logistic Regression,conventional,age_fpr_gap_thin_file,0.3130312025802065,0.2831285316864303,0.3443278734513629
+Logistic Regression,application only,,Logistic Regression,conventional,gender_fpr_gap_thin_file,0.09925539397272483,0.08301381413631018,0.11600191270050621
+Logistic Regression,application only,,Logistic Regression,conventional,age_tpr_gap_thin_file,0.27222222222222225,-0.07660265607349115,0.4216873065015479
+Logistic Regression,application only,,Logistic Regression,conventional,gender_tpr_gap_thin_file,0.014169373440662825,-0.08807473544973549,0.11137786564986107
+Logistic Regression,conventional,,Logistic Regression,full,roc_auc,-0.11223637265695663,-0.11692441544561531,-0.10736967562103436
+Logistic Regression,conventional,,Logistic Regression,full,brier,0.0010669256937759115,0.0009458333811968271,0.00119006852528
+Logistic Regression,conventional,,Logistic Regression,full,ece,0.0016203455818567924,0.0014560120123788829,0.0017973846245323115
+Logistic Regression,conventional,,Logistic Regression,full,flagged_share,-0.001988712343046012,-0.0036079699361554556,-0.00041480082017239804
+Logistic Regression,conventional,,Logistic Regression,full,fpr,0.0034485795304436684,0.0018129700406854814,0.004991545872448366
+Logistic Regression,conventional,,Logistic Regression,full,tpr,-0.20087617575054761,-0.21312330885195208,-0.1891476613838422
+Logistic Regression,conventional,,Logistic Regression,full,roc_auc_thin_file,-0.03539189675051757,-0.05227007370535217,-0.018859860647912736
+Logistic Regression,conventional,,Logistic Regression,full,brier_thin_file,0.0003488978297607262,0.00020302539747683407,0.0004915275459941693
+Logistic Regression,conventional,,Logistic Regression,full,ece_thin_file,-0.005435262434155556,-0.007156516332889501,-0.0037575801248931717
+Logistic Regression,conventional,,Logistic Regression,full,bias_thin_file,-0.002841921105058127,-0.0031081033681725104,-0.0025792846396165596
+Logistic Regression,conventional,,Logistic Regression,full,fpr_thin_file,-0.1258570029382958,-0.13232370225269344,-0.11900097943192949
+Logistic Regression,conventional,,Logistic Regression,full,tpr_thin_file,-0.24683544303797467,-0.29430379746835444,-0.1962025316455696
+Logistic Regression,conventional,,Logistic Regression,full,roc_auc_with_record,-0.1137896583716782,-0.11885643949174982,-0.10864965188214068
+Logistic Regression,conventional,,Logistic Regression,full,brier_with_record,0.0010938108719796072,0.0009682762999444,0.0012230874507100568
+Logistic Regression,conventional,,Logistic Regression,full,ece_with_record,0.0017874266118311707,0.0016126987156952982,0.0019699694816416057
+Logistic Regression,conventional,,Logistic Regression,full,bias_with_record,0.001782890628597076,0.0016104504671776473,0.001961154902981806
+Logistic Regression,conventional,,Logistic Regression,full,fpr_with_record,0.008272586096647466,0.006554946560701573,0.009862519411710987
+Logistic Regression,conventional,,Logistic Regression,full,tpr_with_record,-0.19892545332437883,-0.21168569509738078,-0.18696440564137007
+Logistic Regression,conventional,,Logistic Regression,full,thin_file_fpr_gap,-0.13412958903494326,-0.14095081161686615,-0.12724054139582874
+Logistic Regression,conventional,,Logistic Regression,full,thin_file_tpr_gap,-0.047909989713595835,-0.10014461536499725,0.0037767999081874835
+Logistic Regression,conventional,,Logistic Regression,full,age_fpr_gap,-0.152517141590905,-0.16337022610594035,-0.142136892778065
+Logistic Regression,conventional,,Logistic Regression,full,gender_fpr_gap,-0.004803410984150297,-0.007998737131514104,-0.00154804499748268
+Logistic Regression,conventional,,Logistic Regression,full,age_tpr_gap,-0.13552413428549898,-0.1711404572132213,-0.0850409584886285
+Logistic Regression,conventional,,Logistic Regression,full,gender_tpr_gap,-0.01017710860693144,-0.023067237653865032,0.016017062877313817
+Logistic Regression,conventional,,Logistic Regression,full,age_fpr_gap_thin_file,-0.19045846245681775,-0.2128431602970425,-0.16971874164742962
+Logistic Regression,conventional,,Logistic Regression,full,gender_fpr_gap_thin_file,-0.05886259245851459,-0.07336231770404296,-0.04403839711539309
+Logistic Regression,conventional,,Logistic Regression,full,age_tpr_gap_thin_file,-0.11904761904761901,-0.3263829621769341,0.0900983855906724
+Logistic Regression,conventional,,Logistic Regression,full,gender_tpr_gap_thin_file,0.030598314738972787,-0.09074239634691797,0.09887156824656836
+Random Forest,application only,,Random Forest,conventional,roc_auc,-0.07859002841001972,-0.08398582175649139,-0.07308464060461625
+Random Forest,application only,,Random Forest,conventional,brier,0.00045996631752980716,0.00041695836568841064,0.0005037185689876389
+Random Forest,application only,,Random Forest,conventional,ece,0.00211263164809373,0.0019247818047254687,0.002308631774665631
+Random Forest,application only,,Random Forest,conventional,flagged_share,0.008654327506634779,0.006956892945557295,0.010204580210254905
+Random Forest,application only,,Random Forest,conventional,fpr,0.011761804956232275,0.010081282913855965,0.013364830829385133
+Random Forest,application only,,Random Forest,conventional,tpr,-0.1050122406906327,-0.11725615255766003,-0.09328372632392734
+Random Forest,application only,,Random Forest,conventional,roc_auc_thin_file,-0.018046188274092212,-0.03880019976072107,0.001406492145947749
+Random Forest,application only,,Random Forest,conventional,brier_thin_file,4.8517053408900224e-05,-0.00013700357944867667,0.00023978914852867776
+Random Forest,application only,,Random Forest,conventional,ece_thin_file,0.005037308629217606,0.001729360116017433,0.007361090407451266
+Random Forest,application only,,Random Forest,conventional,bias_thin_file,0.01060741203198413,0.010275363903826539,0.010935328031525162
+Random Forest,application only,,Random Forest,conventional,fpr_thin_file,0.0859941234084231,0.0792335945151812,0.09285259549461314
+Random Forest,application only,,Random Forest,conventional,tpr_thin_file,0.12341772151898739,0.06329113924050633,0.18354430379746828
+Random Forest,application only,,Random Forest,conventional,roc_auc_with_record,-0.08300915032150458,-0.08860207190969513,-0.07755391350461227
+Random Forest,application only,,Random Forest,conventional,brier_with_record,0.0004753722472186847,0.0004315851671341018,0.000519301666329438
+Random Forest,application only,,Random Forest,conventional,ece_with_record,0.001793431759337381,0.0016107167490152273,0.0019997775760826606
+Random Forest,application only,,Random Forest,conventional,bias_with_record,0.0019338375985700589,0.001834163844431616,0.0020319953266362692
+Random Forest,application only,,Random Forest,conventional,fpr_with_record,0.008992418014067777,0.0072894857038457985,0.010658993331506357
+Random Forest,application only,,Random Forest,conventional,tpr_with_record,-0.11470785762256547,-0.12706514439220956,-0.10221625251846878
+Random Forest,application only,,Random Forest,conventional,thin_file_fpr_gap,0.07700170539435533,0.07007706237881801,0.08402758178551864
+Random Forest,application only,,Random Forest,conventional,thin_file_tpr_gap,0.23812557914155286,0.17450000425058015,0.2975206471933418
+Random Forest,application only,,Random Forest,conventional,age_fpr_gap,0.11505320343742634,0.10532987761106469,0.1243444285272909
+Random Forest,application only,,Random Forest,conventional,gender_fpr_gap,0.05669752533427766,0.052923559879472774,0.05989312614552036
+Random Forest,application only,,Random Forest,conventional,age_tpr_gap,0.2263491501450593,0.1762723913643372,0.2729763962454864
+Random Forest,application only,,Random Forest,conventional,gender_tpr_gap,0.07214539151729138,0.03385627720759547,0.10036114239385265
+Random Forest,application only,,Random Forest,conventional,age_fpr_gap_thin_file,0.1697406663581733,0.14118528014952927,0.19718669389447605
+Random Forest,application only,,Random Forest,conventional,gender_fpr_gap_thin_file,0.06777644659943086,0.053359301197554825,0.0819389557086629
+Random Forest,application only,,Random Forest,conventional,age_tpr_gap_thin_file,0.23611111111111105,-0.19506998302650486,0.3692868244858919
+Random Forest,application only,,Random Forest,conventional,gender_tpr_gap_thin_file,0.20783316857317707,0.0068188805169253006,0.2799725038225824
+Random Forest,conventional,,Random Forest,full,roc_auc,-0.08668368090246314,-0.09160033883706958,-0.08158828480975529
+Random Forest,conventional,,Random Forest,full,brier,0.0008141027957318629,0.0007123554906558854,0.0009141755547814164
+Random Forest,conventional,,Random Forest,full,ece,0.0006414633976648074,0.0004085108399928887,0.0008811374055719391
+Random Forest,conventional,,Random Forest,full,flagged_share,-0.012700328480418077,-0.0143911625738052,-0.011037096342826576
+Random Forest,conventional,,Random Forest,full,fpr,-0.008605597336949822,-0.010314299804498295,-0.006875671486693562
+Random Forest,conventional,,Random Forest,full,tpr,-0.16247906197654938,-0.17420435510887777,-0.15087939698492459
+Random Forest,conventional,,Random Forest,full,roc_auc_thin_file,-0.0024510593982072226,-0.020790364373473508,0.015575408509899663
+Random Forest,conventional,,Random Forest,full,brier_thin_file,7.127461764691936e-05,-0.0001570460746733052,0.0002955161332597467
+Random Forest,conventional,,Random Forest,full,ece_thin_file,-0.00019950694969946264,-0.0016008098401100808,0.0010170689854506483
+Random Forest,conventional,,Random Forest,full,bias_thin_file,0.0001971353668423874,-0.00022015197756994936,0.0006242944680445163
+Random Forest,conventional,,Random Forest,full,fpr_thin_file,-0.03712047012732614,-0.043295788442703244,-0.03094760039177278
+Random Forest,conventional,,Random Forest,full,tpr_thin_file,-0.06645569620253167,-0.11400316455696202,-0.022072784810126606
+Random Forest,conventional,,Random Forest,full,roc_auc_with_record,-0.08913795101534139,-0.09421605282623416,-0.08395538387135823
+Random Forest,conventional,,Random Forest,full,brier_with_record,0.0008419165741984334,0.0007390826900750715,0.0009439464404592299
+Random Forest,conventional,,Random Forest,full,ece_with_record,0.0006487471112489058,0.00040766283506526394,0.0009005136111134729
+Random Forest,conventional,,Random Forest,full,bias_with_record,0.0004934260331590414,0.0003199557699086098,0.0006727551246938449
+Random Forest,conventional,,Random Forest,full,fpr_with_record,-0.007541792271855308,-0.009311226820133389,-0.005804512651868091
+Random Forest,conventional,,Random Forest,full,tpr_with_record,-0.16655473472128945,-0.17837810611148414,-0.1547347212894561
+Random Forest,conventional,,Random Forest,full,thin_file_fpr_gap,-0.02957867785547083,-0.036020500699345,-0.023328667812423962
+Random Forest,conventional,,Random Forest,full,thin_file_tpr_gap,0.10009903851875779,0.05022502571601023,0.147481244314849
+Random Forest,conventional,,Random Forest,full,age_fpr_gap,0.02811683247148808,0.021555693586714553,0.03357707479803533
+Random Forest,conventional,,Random Forest,full,gender_fpr_gap,0.023989004781019785,0.018645512884995916,0.02702456022808572
+Random Forest,conventional,,Random Forest,full,age_tpr_gap,0.04739902674543256,0.0006934494856291205,0.09789285867389724
+Random Forest,conventional,,Random Forest,full,gender_tpr_gap,-0.036795480253611346,-0.0572480747308791,-0.011762037365225866
+Random Forest,conventional,,Random Forest,full,age_fpr_gap_thin_file,-0.02982911247713882,-0.051565223279789914,-0.005891586472796217
+Random Forest,conventional,,Random Forest,full,gender_fpr_gap_thin_file,0.010892258806994667,-0.0015371749227382828,0.023331614917857353
+Random Forest,conventional,,Random Forest,full,age_tpr_gap_thin_file,-0.030158730158730163,-0.2037143133242796,0.18439926573893559
+Random Forest,conventional,,Random Forest,full,gender_tpr_gap_thin_file,-0.0188768064774279,-0.09176738251155622,0.07459359522776277
+XGBoost,application only,,XGBoost,conventional,roc_auc,-0.07720004260015367,-0.08229779152665842,-0.07239681614753253
+XGBoost,application only,,XGBoost,conventional,brier,0.0004178185306107189,0.0003546184081481647,0.0004786494610645897
+XGBoost,application only,,XGBoost,conventional,ece,-0.00028118767636845995,-0.00040177885922436786,-0.00016796980723782516
+XGBoost,application only,,XGBoost,conventional,flagged_share,-0.012258011424809562,-0.013938301913964165,-0.010598122381243033
+XGBoost,application only,,XGBoost,conventional,fpr,-0.008831040738327134,-0.010571446184194307,-0.007122426334607323
+XGBoost,application only,,XGBoost,conventional,tpr,-0.13761113258600693,-0.14985182321865737,-0.12614353820383972
+XGBoost,application only,,XGBoost,conventional,roc_auc_thin_file,-0.018802303524715236,-0.038536101829926034,-0.0006831072787909479
+XGBoost,application only,,XGBoost,conventional,brier_thin_file,-3.1759921874322666e-05,-0.0002804714539767824,0.0002345055593502416
+XGBoost,application only,,XGBoost,conventional,ece_thin_file,0.0039720712150202436,0.00232181543020222,0.005690256257438834
+XGBoost,application only,,XGBoost,conventional,bias_thin_file,0.004803728617924532,0.0044333452892131855,0.005175398144167956
+XGBoost,application only,,XGBoost,conventional,fpr_thin_file,0.05847208619000979,0.05142017629774731,0.06513467189030363
+XGBoost,application only,,XGBoost,conventional,tpr_thin_file,0.11392405063291139,0.05696202531645567,0.1708860759493671
+XGBoost,application only,,XGBoost,conventional,roc_auc_with_record,-0.08062729128434498,-0.08577614215215958,-0.07576151503645716
+XGBoost,application only,,XGBoost,conventional,brier_with_record,0.00043465213473300665,0.00036910373614914085,0.0004979408910309496
+XGBoost,application only,,XGBoost,conventional,ece_with_record,-0.0004715826283946366,-0.0006014464538338006,-0.000349751096077585
+XGBoost,application only,,XGBoost,conventional,bias_with_record,-0.00047023678780682386,-0.0005946224822178524,-0.00034684494976399674
+XGBoost,application only,,XGBoost,conventional,fpr_with_record,-0.011341920160774621,-0.013118479948844412,-0.009536768064309836
+XGBoost,application only,,XGBoost,conventional,tpr_with_record,-0.14828744123572868,-0.16105104096709194,-0.13606111484217598
+XGBoost,application only,,XGBoost,conventional,thin_file_fpr_gap,0.06981400635078441,0.06252196345010914,0.07697777176238786
+XGBoost,application only,,XGBoost,conventional,thin_file_tpr_gap,0.26221149186864007,0.2041618918482373,0.31908389370149026
+XGBoost,application only,,XGBoost,conventional,age_fpr_gap,0.05547792000896953,0.045513236329578835,0.06519118322571003
+XGBoost,application only,,XGBoost,conventional,gender_fpr_gap,0.034840928136205485,0.03156428277291427,0.038171236951880655
+XGBoost,application only,,XGBoost,conventional,age_tpr_gap,0.14802736549713863,0.0943333433433062,0.19484547090608975
+XGBoost,application only,,XGBoost,conventional,gender_tpr_gap,0.04728234889914623,0.009863731452298897,0.0736738040199789
+XGBoost,application only,,XGBoost,conventional,age_fpr_gap_thin_file,0.11311013831274655,0.08451520781693322,0.13884724189014802
+XGBoost,application only,,XGBoost,conventional,gender_fpr_gap_thin_file,0.045023944236177796,0.03158035602781363,0.058620965526779145
+XGBoost,application only,,XGBoost,conventional,age_tpr_gap_thin_file,0.08659003831417622,-0.1777527695352072,0.3016308678643872
+XGBoost,application only,,XGBoost,conventional,gender_tpr_gap_thin_file,0.10488160805912539,-0.01784148098830128,0.21166215473948521
+XGBoost,conventional,,XGBoost,full,roc_auc,-0.09486795188023567,-0.09925997189305782,-0.09022398576402882
+XGBoost,conventional,,XGBoost,full,brier,0.0013550537246191721,0.0012433805538622034,0.0014692538870210053
+XGBoost,conventional,,XGBoost,full,ece,0.0037837659446917117,0.0036054659711650195,0.003965828568987845
+XGBoost,conventional,,XGBoost,full,flagged_share,0.01201456560350564,0.010556805167909036,0.013725629701761718
+XGBoost,conventional,,XGBoost,full,fpr,0.01679905595575673,0.015326364549025117,0.0185257234443525
+XGBoost,conventional,,XGBoost,full,tpr,-0.16299445947687152,-0.17497745135936094,-0.15178134261048826
+XGBoost,conventional,,XGBoost,full,roc_auc_thin_file,-0.011620525917752533,-0.030092178182223945,0.00652639119627065
+XGBoost,conventional,,XGBoost,full,brier_thin_file,0.0005125059676990944,0.0002498059793636529,0.0007953878859820156
+XGBoost,conventional,,XGBoost,full,ece_thin_file,-0.004152665674529754,-0.0064029123107306836,-0.0018407729638032974
+XGBoost,conventional,,XGBoost,full,bias_thin_file,-0.004069751587315686,-0.004533187442876875,-0.003602041974262628
+XGBoost,conventional,,XGBoost,full,fpr_thin_file,-0.13780607247796275,-0.14515181194906954,-0.13006611165523999
+XGBoost,conventional,,XGBoost,full,tpr_thin_file,-0.28164556962025317,-0.33544303797468356,-0.2246835443037975
+XGBoost,conventional,,XGBoost,full,roc_auc_with_record,-0.09648714794887858,-0.10115888968786227,-0.09170324774419868
+XGBoost,conventional,,XGBoost,full,brier_with_record,0.0013866013117326548,0.0012733160616356445,0.001503260737230658
+XGBoost,conventional,,XGBoost,full,ece_with_record,0.004077825867649739,0.0038946138511780923,0.0042605487862185775
+XGBoost,conventional,,XGBoost,full,bias_with_record,0.0040787559898551595,0.003909826375713865,0.004262959517846902
+XGBoost,conventional,,XGBoost,full,fpr_with_record,0.02256691330958252,0.020998903809262805,0.024375902073627498
+XGBoost,conventional,,XGBoost,full,tpr_with_record,-0.15795836131631968,-0.16951309603760917,-0.14680658159838816
+XGBoost,conventional,,XGBoost,full,thin_file_fpr_gap,-0.16037298578754527,-0.16807470344828576,-0.15226970577764629
+XGBoost,conventional,,XGBoost,full,thin_file_tpr_gap,-0.12368720830393348,-0.1809151499179638,-0.06669915881017761
+XGBoost,conventional,,XGBoost,full,age_fpr_gap,-0.1457440540321571,-0.1560824620001091,-0.13588381777025077
+XGBoost,conventional,,XGBoost,full,gender_fpr_gap,-0.011527818115590643,-0.015035261695723685,-0.008203181374233119
+XGBoost,conventional,,XGBoost,full,age_tpr_gap,-0.11978547833239761,-0.16360898060401047,-0.07355947839889106
+XGBoost,conventional,,XGBoost,full,gender_tpr_gap,0.0073196503052960216,-0.015432647931867114,0.0266301441094792
+XGBoost,conventional,,XGBoost,full,age_fpr_gap_thin_file,-0.24302415667547247,-0.26644448543735855,-0.22025878336129223
+XGBoost,conventional,,XGBoost,full,gender_fpr_gap_thin_file,-0.08503837836553314,-0.10128476198547975,-0.07003540508469616
+XGBoost,conventional,,XGBoost,full,age_tpr_gap_thin_file,-0.14750957854406127,-0.3561960022735885,0.14469163792323894
+XGBoost,conventional,,XGBoost,full,gender_tpr_gap_thin_file,-0.03450548415948784,-0.1384042877518659,0.08183424424966525
+Logistic Regression,full,,Logistic Regression,conventional,roc_auc,0.11223637265695663,0.10736967562103436,0.11692441544561531
+Logistic Regression,full,,Logistic Regression,conventional,brier,-0.0010669256937759115,-0.00119006852528,-0.0009458333811968272
+Logistic Regression,full,,Logistic Regression,conventional,ece,-0.0016203455818567924,-0.0017973846245323115,-0.0014560120123788829
+Logistic Regression,full,,Logistic Regression,conventional,flagged_share,0.001988712343046012,0.00041480082017239793,0.0036079699361554547
+Logistic Regression,full,,Logistic Regression,conventional,fpr,-0.0034485795304436684,-0.004991545872448366,-0.0018129700406854822
+Logistic Regression,full,,Logistic Regression,conventional,tpr,0.20087617575054761,0.1891476613838422,0.21312330885195208
+Logistic Regression,full,,Logistic Regression,conventional,roc_auc_thin_file,0.03539189675051757,0.018859860647912736,0.05227007370535217
+Logistic Regression,full,,Logistic Regression,conventional,brier_thin_file,-0.0003488978297607262,-0.0004915275459941693,-0.0002030253974768341
+Logistic Regression,full,,Logistic Regression,conventional,ece_thin_file,0.005435262434155556,0.003757580124893171,0.007156516332889501
+Logistic Regression,full,,Logistic Regression,conventional,bias_thin_file,0.002841921105058127,0.0025792846396165596,0.0031081033681725104
+Logistic Regression,full,,Logistic Regression,conventional,fpr_thin_file,0.1258570029382958,0.11900097943192949,0.13232370225269344
+Logistic Regression,full,,Logistic Regression,conventional,tpr_thin_file,0.24683544303797467,0.1962025316455696,0.29430379746835444
+Logistic Regression,full,,Logistic Regression,conventional,roc_auc_with_record,0.1137896583716782,0.10864965188214068,0.11885643949174982
+Logistic Regression,full,,Logistic Regression,conventional,brier_with_record,-0.0010938108719796072,-0.0012230874507100568,-0.0009682762999444
+Logistic Regression,full,,Logistic Regression,conventional,ece_with_record,-0.0017874266118311707,-0.0019699694816416057,-0.0016126987156952982
+Logistic Regression,full,,Logistic Regression,conventional,bias_with_record,-0.001782890628597076,-0.001961154902981806,-0.0016104504671776473
+Logistic Regression,full,,Logistic Regression,conventional,fpr_with_record,-0.008272586096647466,-0.009862519411710987,-0.006554946560701573
+Logistic Regression,full,,Logistic Regression,conventional,tpr_with_record,0.19892545332437883,0.18696440564137007,0.21168569509738078
+Logistic Regression,full,,Logistic Regression,conventional,thin_file_fpr_gap,0.13412958903494326,0.12724054139582872,0.14095081161686615
+Logistic Regression,full,,Logistic Regression,conventional,thin_file_tpr_gap,0.047909989713595835,-0.003776799908187516,0.10014461536499725
+Logistic Regression,full,,Logistic Regression,conventional,age_fpr_gap,0.152517141590905,0.142136892778065,0.16337022610594035
+Logistic Regression,full,,Logistic Regression,conventional,gender_fpr_gap,0.004803410984150297,0.0015480449974826797,0.007998737131514102
+Logistic Regression,full,,Logistic Regression,conventional,age_tpr_gap,0.13552413428549898,0.0850409584886285,0.17114045721322127
+Logistic Regression,full,,Logistic Regression,conventional,gender_tpr_gap,0.01017710860693144,-0.016017062877313824,0.023067237653865032
+Logistic Regression,full,,Logistic Regression,conventional,age_fpr_gap_thin_file,0.19045846245681775,0.16971874164742962,0.2128431602970425
+Logistic Regression,full,,Logistic Regression,conventional,gender_fpr_gap_thin_file,0.05886259245851459,0.04403839711539309,0.07336231770404296
+Logistic Regression,full,,Logistic Regression,conventional,age_tpr_gap_thin_file,0.11904761904761901,-0.09009838559067242,0.326382962176934
+Logistic Regression,full,,Logistic Regression,conventional,gender_tpr_gap_thin_file,-0.030598314738972787,-0.09887156824656837,0.09074239634691797
+Random Forest,full,,Random Forest,conventional,roc_auc,0.08668368090246314,0.08158828480975529,0.09160033883706958
+Random Forest,full,,Random Forest,conventional,brier,-0.0008141027957318629,-0.0009141755547814164,-0.0007123554906558854
+Random Forest,full,,Random Forest,conventional,ece,-0.0006414633976648074,-0.0008811374055719392,-0.0004085108399928887
+Random Forest,full,,Random Forest,conventional,flagged_share,0.012700328480418077,0.011037096342826576,0.0143911625738052
+Random Forest,full,,Random Forest,conventional,fpr,0.008605597336949822,0.006875671486693562,0.010314299804498295
+Random Forest,full,,Random Forest,conventional,tpr,0.16247906197654938,0.15087939698492459,0.17420435510887777
+Random Forest,full,,Random Forest,conventional,roc_auc_thin_file,0.0024510593982072226,-0.015575408509899679,0.020790364373473508
+Random Forest,full,,Random Forest,conventional,brier_thin_file,-7.127461764691936e-05,-0.0002955161332597467,0.0001570460746733051
+Random Forest,full,,Random Forest,conventional,ece_thin_file,0.00019950694969946264,-0.0010170689854506487,0.0016008098401100808
+Random Forest,full,,Random Forest,conventional,bias_thin_file,-0.0001971353668423874,-0.0006242944680445164,0.00022015197756994933
+Random Forest,full,,Random Forest,conventional,fpr_thin_file,0.03712047012732614,0.030947600391772776,0.043295788442703244
+Random Forest,full,,Random Forest,conventional,tpr_thin_file,0.06645569620253167,0.02207278481012654,0.11400316455696195
+Random Forest,full,,Random Forest,conventional,roc_auc_with_record,0.08913795101534139,0.08395538387135823,0.09421605282623416
+Random Forest,full,,Random Forest,conventional,brier_with_record,-0.0008419165741984334,-0.0009439464404592299,-0.0007390826900750716
+Random Forest,full,,Random Forest,conventional,ece_with_record,-0.0006487471112489058,-0.0009005136111134729,-0.00040766283506526394
+Random Forest,full,,Random Forest,conventional,bias_with_record,-0.0004934260331590414,-0.0006727551246938449,-0.0003199557699086098
+Random Forest,full,,Random Forest,conventional,fpr_with_record,0.007541792271855308,0.00580451265186809,0.009311226820133387
+Random Forest,full,,Random Forest,conventional,tpr_with_record,0.16655473472128945,0.1547347212894561,0.17837810611148414
+Random Forest,full,,Random Forest,conventional,thin_file_fpr_gap,0.02957867785547083,0.023328667812423962,0.036020500699345
+Random Forest,full,,Random Forest,conventional,thin_file_tpr_gap,-0.10009903851875779,-0.147481244314849,-0.05022502571601027
+Random Forest,full,,Random Forest,conventional,age_fpr_gap,-0.02811683247148808,-0.03357707479803533,-0.021555693586714556
+Random Forest,full,,Random Forest,conventional,gender_fpr_gap,-0.023989004781019785,-0.02702456022808572,-0.01864551288499592
+Random Forest,full,,Random Forest,conventional,age_tpr_gap,-0.04739902674543256,-0.09789285867389726,-0.0006934494856291218
+Random Forest,full,,Random Forest,conventional,gender_tpr_gap,0.036795480253611346,0.011762037365225865,0.0572480747308791
+Random Forest,full,,Random Forest,conventional,age_fpr_gap_thin_file,0.02982911247713882,0.005891586472796216,0.051565223279789914
+Random Forest,full,,Random Forest,conventional,gender_fpr_gap_thin_file,-0.010892258806994667,-0.023331614917857353,0.001537174922738282
+Random Forest,full,,Random Forest,conventional,age_tpr_gap_thin_file,0.030158730158730163,-0.18439926573893567,0.20371431332427958
+Random Forest,full,,Random Forest,conventional,gender_tpr_gap_thin_file,0.0188768064774279,-0.07459359522776278,0.09176738251155622
+XGBoost,full,,XGBoost,conventional,roc_auc,0.09486795188023567,0.09022398576402882,0.09925997189305782
+XGBoost,full,,XGBoost,conventional,brier,-0.0013550537246191721,-0.0014692538870210053,-0.0012433805538622034
+XGBoost,full,,XGBoost,conventional,ece,-0.0037837659446917117,-0.003965828568987845,-0.0036054659711650195
+XGBoost,full,,XGBoost,conventional,flagged_share,-0.01201456560350564,-0.013725629701761718,-0.010556805167909036
+XGBoost,full,,XGBoost,conventional,fpr,-0.01679905595575673,-0.0185257234443525,-0.015326364549025117
+XGBoost,full,,XGBoost,conventional,tpr,0.16299445947687152,0.15178134261048826,0.17497745135936094
+XGBoost,full,,XGBoost,conventional,roc_auc_thin_file,0.011620525917752533,-0.006526391196270655,0.030092178182223938
+XGBoost,full,,XGBoost,conventional,brier_thin_file,-0.0005125059676990944,-0.0007953878859820157,-0.0002498059793636529
+XGBoost,full,,XGBoost,conventional,ece_thin_file,0.004152665674529754,0.001840772963803297,0.006402912310730683
+XGBoost,full,,XGBoost,conventional,bias_thin_file,0.004069751587315686,0.003602041974262628,0.004533187442876875
+XGBoost,full,,XGBoost,conventional,fpr_thin_file,0.13780607247796275,0.13006611165523999,0.14515181194906954
+XGBoost,full,,XGBoost,conventional,tpr_thin_file,0.28164556962025317,0.2246835443037975,0.33544303797468356
+XGBoost,full,,XGBoost,conventional,roc_auc_with_record,0.09648714794887858,0.09170324774419868,0.10115888968786227
+XGBoost,full,,XGBoost,conventional,brier_with_record,-0.0013866013117326548,-0.001503260737230658,-0.0012733160616356445
+XGBoost,full,,XGBoost,conventional,ece_with_record,-0.004077825867649739,-0.0042605487862185775,-0.0038946138511780923
+XGBoost,full,,XGBoost,conventional,bias_with_record,-0.0040787559898551595,-0.004262959517846902,-0.003909826375713865
+XGBoost,full,,XGBoost,conventional,fpr_with_record,-0.02256691330958252,-0.024375902073627498,-0.020998903809262805
+XGBoost,full,,XGBoost,conventional,tpr_with_record,0.15795836131631968,0.14680658159838816,0.16951309603760917
+XGBoost,full,,XGBoost,conventional,thin_file_fpr_gap,0.16037298578754527,0.15226970577764629,0.16807470344828576
+XGBoost,full,,XGBoost,conventional,thin_file_tpr_gap,0.12368720830393348,0.06669915881017757,0.1809151499179638
+XGBoost,full,,XGBoost,conventional,age_fpr_gap,0.1457440540321571,0.13588381777025077,0.1560824620001091
+XGBoost,full,,XGBoost,conventional,gender_fpr_gap,0.011527818115590643,0.008203181374233117,0.015035261695723685
+XGBoost,full,,XGBoost,conventional,age_tpr_gap,0.11978547833239761,0.07355947839889106,0.16360898060401047
+XGBoost,full,,XGBoost,conventional,gender_tpr_gap,-0.0073196503052960216,-0.0266301441094792,0.015432647931867112
+XGBoost,full,,XGBoost,conventional,age_fpr_gap_thin_file,0.24302415667547247,0.22025878336129223,0.26644448543735855
+XGBoost,full,,XGBoost,conventional,gender_fpr_gap_thin_file,0.08503837836553314,0.07003540508469616,0.10128476198547975
+XGBoost,full,,XGBoost,conventional,age_tpr_gap_thin_file,0.14750957854406127,-0.14469163792323894,0.35619600227358844
+XGBoost,full,,XGBoost,conventional,gender_tpr_gap_thin_file,0.03450548415948784,-0.08183424424966525,0.13840428775186586
+LightGBM,full,,LightGBM,conventional,roc_auc,0.09449063292593607,0.09008849706729753,0.09891881560507026
+LightGBM,full,,LightGBM,conventional,brier,-0.00117652949340738,-0.0012850036639629595,-0.0010629568255702423
+LightGBM,full,,LightGBM,conventional,ece,-0.0007653464434881352,-0.0009489563538389843,-0.0005900713036669104
+LightGBM,full,,LightGBM,conventional,flagged_share,0.010135575320765589,0.008338533701816595,0.011562647867620384
+LightGBM,full,,LightGBM,conventional,fpr,0.0054810926959860395,0.003617485953819327,0.006946650932595949
+LightGBM,full,,LightGBM,conventional,tpr,0.1803891251127432,0.1696946269810592,0.19160224197912634
+LightGBM,full,,LightGBM,conventional,roc_auc_thin_file,0.015037689532476195,-0.0032938822698025255,0.03345878172305623
+LightGBM,full,,LightGBM,conventional,brier_thin_file,-0.00040786711334291417,-0.0007437463420440964,-9.856849173323251e-05
+LightGBM,full,,LightGBM,conventional,ece_thin_file,0.0093150514081623,0.007487794108812526,0.010628570037915817
+LightGBM,full,,LightGBM,conventional,bias_thin_file,0.010453423840028273,0.009856607911701691,0.011032075202399107
+LightGBM,full,,LightGBM,conventional,fpr_thin_file,0.1901077375122429,0.1815842311459354,0.19843290891283055
+LightGBM,full,,LightGBM,conventional,tpr_thin_file,0.27531645569620256,0.2183544303797469,0.3259493670886076
+LightGBM,full,,LightGBM,conventional,roc_auc_with_record,0.095992449608999,0.09131570355807384,0.10043673959206222
+LightGBM,full,,LightGBM,conventional,brier_with_record,-0.0012053105840895105,-0.0013168754987776966,-0.0010902344618029611
+LightGBM,full,,LightGBM,conventional,ece_with_record,-0.0011854118106061906,-0.001372574845563091,-0.0009998228620006623
+LightGBM,full,,LightGBM,conventional,bias_with_record,-0.0011765093824011256,-0.0013723655717009396,-0.0010109763641472805
+LightGBM,full,,LightGBM,conventional,fpr_with_record,-0.001406778112724938,-0.003223531561158293,8.815200511555723e-05
+LightGBM,full,,LightGBM,conventional,tpr_with_record,0.17635997313633311,0.1654768300873069,0.18778038952316994
+LightGBM,full,,LightGBM,conventional,thin_file_fpr_gap,0.19151451562496785,0.18279432484197078,0.19977259562523983
+LightGBM,full,,LightGBM,conventional,thin_file_tpr_gap,0.09895648255986944,0.040713481140175645,0.15419651282400051
+LightGBM,full,,LightGBM,conventional,age_fpr_gap,0.13877187549169478,0.12906061287689422,0.14894704835712272
+LightGBM,full,,LightGBM,conventional,gender_fpr_gap,0.011599752387864898,0.00831518284135672,0.014919940840284088
+LightGBM,full,,LightGBM,conventional,age_tpr_gap,0.07168196477300914,0.026982698321406696,0.11767096282977178
+LightGBM,full,,LightGBM,conventional,gender_tpr_gap,0.00364517748193971,-0.018236261708335852,0.01877854272877007
+LightGBM,full,,LightGBM,conventional,age_fpr_gap_thin_file,0.3053614293334689,0.28575754202224035,0.33596261433591734
+LightGBM,full,,LightGBM,conventional,gender_fpr_gap_thin_file,0.09941819070642056,0.08270170069764529,0.11716807366216825
+LightGBM,full,,LightGBM,conventional,age_tpr_gap_thin_file,0.1714559386973179,-0.08059120813397136,0.42166238331560907
+LightGBM,full,,LightGBM,conventional,gender_tpr_gap_thin_file,-0.06387986630890169,-0.1851563603304618,0.05325957491582488
+Logistic Regression,full,,LightGBM,full,roc_auc,-0.021916347795837732,-0.024161743511712717,-0.019740021110400983
+Logistic Regression,full,,LightGBM,full,brier,0.0005400741613440681,0.0004488938495712475,0.0006328941173283349
+Logistic Regression,full,,LightGBM,full,ece,-0.00047218211996126296,-0.0006092110902085385,-0.00035513024985616006
+Logistic Regression,full,,LightGBM,full,flagged_share,-0.01861503329378769,-0.019794974043875136,-0.017380317233906855
+Logistic Regression,full,,LightGBM,full,fpr,-0.017662081476654268,-0.018849974461489685,-0.016432534300861272
+Logistic Regression,full,,LightGBM,full,tpr,-0.0534724906584203,-0.061722071897951314,-0.04561267877850794
+Logistic Regression,full,,LightGBM,full,roc_auc_thin_file,-0.01852505610037314,-0.03417292630084674,-0.002845985878823121
+Logistic Regression,full,,LightGBM,full,brier_thin_file,0.00044409316378609537,0.00010914089369483987,0.0007877250939031723
+Logistic Regression,full,,LightGBM,full,ece_thin_file,-0.0029711910167891254,-0.004838131393056992,-0.0014681877445109081
+Logistic Regression,full,,LightGBM,full,bias_thin_file,-0.005823926002381164,-0.006382849800033412,-0.005243870882421223
+Logistic Regression,full,,LightGBM,full,fpr_thin_file,-0.08971596474045054,-0.09765426052889323,-0.08187561214495594
+Logistic Regression,full,,LightGBM,full,tpr_thin_file,-0.09177215189873422,-0.13291139240506333,-0.05379746835443033
+Logistic Regression,full,,LightGBM,full,roc_auc_with_record,-0.021991174155370885,-0.02428191569331279,-0.01985891889016762
+Logistic Regression,full,,LightGBM,full,brier_with_record,0.0005436679859751777,0.00045367040007072474,0.0006419454255058043
+Logistic Regression,full,,LightGBM,full,ece_with_record,-0.0002717963199244805,-0.00040940705796688886,-0.00015668102232754922
+Logistic Regression,full,,LightGBM,full,bias_with_record,-0.00027232775588003147,-0.00040381777661989236,-0.00014756271901374354
+Logistic Regression,full,,LightGBM,full,fpr_with_record,-0.014973965469991773,-0.01619439115739471,-0.013731615967845084
+Logistic Regression,full,,LightGBM,full,tpr_with_record,-0.05184687709872393,-0.06044660846205513,-0.044187374076561425
+Logistic Regression,full,,LightGBM,full,thin_file_fpr_gap,-0.07474199927045877,-0.08256479577005654,-0.06702396539394197
+Logistic Regression,full,,LightGBM,full,thin_file_tpr_gap,-0.03992527480001029,-0.08166946850745127,0.0006533885625388704
+Logistic Regression,full,,LightGBM,full,age_fpr_gap,-0.032244181349437684,-0.03994983481713127,-0.02486115732828591
+Logistic Regression,full,,LightGBM,full,gender_fpr_gap,-0.012256826835937457,-0.014880940810879584,-0.009908118573384242
+Logistic Regression,full,,LightGBM,full,age_tpr_gap,0.051848176631108966,0.019261297255756493,0.08344544058484457
+Logistic Regression,full,,LightGBM,full,gender_tpr_gap,0.005019401354680486,-0.01923052317163898,0.024797132239385303
+Logistic Regression,full,,LightGBM,full,age_fpr_gap_thin_file,-0.1436152141333063,-0.17390692448943276,-0.12331644375568332
+Logistic Regression,full,,LightGBM,full,gender_fpr_gap_thin_file,-0.06162735935673844,-0.07784938329286326,-0.04677963888347009
+Logistic Regression,full,,LightGBM,full,age_tpr_gap_thin_file,-0.04857690202517778,-0.17505365013109425,0.10732927014405466
+Logistic Regression,full,,LightGBM,full,gender_tpr_gap_thin_file,-0.08779362613566821,-0.14017802684501604,0.08547270737796513
+Random Forest,full,,LightGBM,full,roc_auc,-0.020264234513696633,-0.022746371717495616,-0.017889636634118796
+Random Forest,full,,LightGBM,full,brier,0.00040129080943803255,0.00031887884183179956,0.0004859820136190645
+Random Forest,full,,LightGBM,full,ece,-0.00021416367213328465,-0.0003349792526514874,-7.252895221183822e-05
+Random Forest,full,,LightGBM,full,flagged_share,-0.01265575389341872,-0.013866553972967228,-0.011390435665155714
+Random Forest,full,,LightGBM,full,fpr,-0.011497613470243223,-0.01273755217781847,-0.010222449231202774
+Random Forest,full,,LightGBM,full,tpr,-0.05501868315938663,-0.06262079628913797,-0.04702680067001675
+Random Forest,full,,LightGBM,full,roc_auc_thin_file,-0.007280805613756658,-0.028009905125280503,0.014770875692731106
+Random Forest,full,,LightGBM,full,brier_thin_file,0.0002729981217569344,-5.544353578273561e-05,0.0006144334492517797
+Random Forest,full,,LightGBM,full,ece_thin_file,-0.006295965310332482,-0.008114160914816461,-0.004211412450451229
+Random Forest,full,,LightGBM,full,bias_thin_file,-0.014412820748752046,-0.014991054324310794,-0.013788176916053866
+Random Forest,full,,LightGBM,full,fpr_thin_file,-0.18805093046033303,-0.19657198824681685,-0.17864593535749265
+Random Forest,full,,LightGBM,full,tpr_thin_file,-0.24050632911392406,-0.29113924050632917,-0.18354430379746833
+Random Forest,full,,LightGBM,full,roc_auc_with_record,-0.019215010377554576,-0.021706810989858112,-0.016851261837133053
+Random Forest,full,,LightGBM,full,brier_with_record,0.00040609448342256507,0.0003211591742041852,0.000492070109067232
+Random Forest,full,,LightGBM,full,ece_with_record,0.00031747784888435694,0.00018767232799009624,0.0004668846881203231
+Random Forest,full,,LightGBM,full,bias_with_record,0.0003181069756877618,0.0001941686306168428,0.00044830149248233916
+Random Forest,full,,LightGBM,full,fpr_with_record,-0.0049109345026034645,-0.006161322736822882,-0.00366118571298074
+Random Forest,full,,LightGBM,full,tpr_with_record,-0.04714573539288114,-0.05507051712558764,-0.039086635325721986
+Random Forest,full,,LightGBM,full,thin_file_fpr_gap,-0.18313999595772956,-0.19172027000899264,-0.173709987986816
+Random Forest,full,,LightGBM,full,thin_file_tpr_gap,-0.19336059372104292,-0.24359283479694982,-0.135467776351472
+Random Forest,full,,LightGBM,full,age_fpr_gap,-0.18881004014916514,-0.19786721127019102,-0.17878649657190582
+Random Forest,full,,LightGBM,full,gender_fpr_gap,-0.04272897163122763,-0.045448719871322416,-0.036484981656223825
+Random Forest,full,,LightGBM,full,age_tpr_gap,-0.12198226899424192,-0.15529637968957638,-0.09214861299318511
+Random Forest,full,,LightGBM,full,gender_tpr_gap,0.04270975132307342,0.010640276184361442,0.06302052380782235
+Random Forest,full,,LightGBM,full,age_fpr_gap_thin_file,-0.3286782729628125,-0.36398726347509436,-0.30928490206108294
+Random Forest,full,,LightGBM,full,gender_fpr_gap_thin_file,-0.1426392575604809,-0.1599635579540186,-0.1258567396959849
+Random Forest,full,,LightGBM,full,age_tpr_gap_thin_file,-0.11802134646962226,-0.35974923693817706,0.20513032273029544
+Random Forest,full,,LightGBM,full,gender_tpr_gap_thin_file,-0.06703384644353433,-0.17086039555652976,0.11517695971406629
+XGBoost,full,,LightGBM,full,roc_auc,0.0004587516141092429,-0.000441908927467935,0.0013096437242952673
+XGBoost,full,,LightGBM,full,brier,-0.00011527108424124605,-0.00015146125579573784,-7.909311735605461e-05
+XGBoost,full,,LightGBM,full,ece,-0.0018746813055559204,-0.0019368018640158729,-0.0018173518787816551
+XGBoost,full,,LightGBM,full,flagged_share,-0.016098283535519092,-0.016856394395945738,-0.015370946284193842
+XGBoost,full,,LightGBM,full,fpr,-0.016147383623650424,-0.01691186572027405,-0.015414692569174132
+XGBoost,full,,LightGBM,full,tpr,-0.014302280633938902,-0.0189408581368381,-0.009148305630717776
+XGBoost,full,,LightGBM,full,roc_auc_thin_file,0.00016892101315424402,-0.0055475016737128015,0.005623415396917952
+XGBoost,full,,LightGBM,full,brier_thin_file,-0.00012653597847662318,-0.0002794370279675976,2.711201038959446e-05
+XGBoost,full,,LightGBM,full,ece_thin_file,-0.004759718364380341,-0.006391110680904899,-0.0025221337091114993
+XGBoost,full,,LightGBM,full,bias_thin_file,-0.006006613964738594,-0.006236734932227978,-0.0057584530496233985
+XGBoost,full,,LightGBM,full,fpr_thin_file,-0.06444662095984333,-0.06944172380019592,-0.05935357492654264
+XGBoost,full,,LightGBM,full,tpr_thin_file,-0.025316455696202556,-0.053797468354430444,0.0
+XGBoost,full,,LightGBM,full,roc_auc_with_record,0.0005579230486126852,-0.00034581613480135496,0.001413451213714686
+XGBoost,full,,LightGBM,full,brier_with_record,-0.00011484929185108517,-0.00015169962888202617,-7.773112691760288e-05
+XGBoost,full,,LightGBM,full,ece_with_record,-0.001719969000595449,-0.001783943776686939,-0.0016613323398493869
+XGBoost,full,,LightGBM,full,bias_with_record,-0.0017216158365855206,-0.0017756022133523822,-0.001663644592967608
+XGBoost,full,,LightGBM,full,fpr_with_record,-0.014345482780670521,-0.015123960902530376,-0.013596327761030425
+XGBoost,full,,LightGBM,full,tpr_with_record,-0.013834788448623181,-0.01867024848891874,-0.008727333781061112
+XGBoost,full,,LightGBM,full,thin_file_fpr_gap,-0.050101138179172805,-0.055253711297251235,-0.0450037767224452
+XGBoost,full,,LightGBM,full,thin_file_tpr_gap,-0.011481667247579375,-0.04112925164284914,0.01565763914274293
+XGBoost,full,,LightGBM,full,age_fpr_gap,-0.010042931214354012,-0.014711692345759928,-0.00477426041981029
+XGBoost,full,,LightGBM,full,gender_fpr_gap,-0.004350043425158295,-0.006041513854282856,-0.0028539532571799768
+XGBoost,full,,LightGBM,full,age_tpr_gap,0.028335661779106736,0.009068261582265067,0.04873621393424814
+XGBoost,full,,LightGBM,full,gender_tpr_gap,-0.0017939909076826188,-0.009901897300796245,0.008354986913942097
+XGBoost,full,,LightGBM,full,age_fpr_gap_thin_file,-0.0842324349725666,-0.11243766517002322,-0.07012600685812155
+XGBoost,full,,LightGBM,full,gender_fpr_gap_thin_file,-0.02955586273473207,-0.04049869706528021,-0.019026257123239385
+XGBoost,full,,LightGBM,full,age_tpr_gap_thin_file,-0.03448275862068956,-0.12450823501520089,0.07500087657784006
+XGBoost,full,,LightGBM,full,gender_tpr_gap_thin_file,0.02297227321941342,-0.04220809116654314,0.08822990603131527

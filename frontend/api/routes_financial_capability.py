@@ -226,8 +226,11 @@ def simulate_what_if(payload: WhatIfPayload) -> dict[str, Any]:
 def _build_export_inputs(payload: AssessmentPayload):
     bundle, explainer = _get_bundle_and_explainer()
     cleaned_input = {k: v for k, v in payload.response.items() if v is not None}
-    validated_df = validate_response(cleaned_input)
-    pred = predict_assessment(bundle, cleaned_input)
+    try:
+        validated_df = validate_response(cleaned_input)
+        pred = predict_assessment(bundle, cleaned_input)
+    except InvalidResponseError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     row_dict = validated_df.iloc[0].to_dict()
     gaps = identify_capability_gaps(row_dict)
     strengths = identify_capability_strengths(row_dict)
@@ -235,22 +238,45 @@ def _build_export_inputs(payload: AssessmentPayload):
     guidance = generate_officer_guidance(gaps)
     questions = generate_officer_questions(gaps, row_dict)
     local_exp = explainer.explain_individual(pred["row"])
-    return cleaned_input, pred, gaps, strengths, resilience, guidance, questions, local_exp
+    shap_reasons = describe_local_explanation(local_exp, top_n=5)
+    selected_model_name = str(bundle.metadata.get("selected_model", "XGBoost"))
+    return (
+        cleaned_input,
+        pred,
+        gaps,
+        strengths,
+        resilience,
+        guidance,
+        questions,
+        shap_reasons,
+        selected_model_name,
+    )
 
 
 @router.post("/export/pdf")
 def export_capability_pdf(payload: AssessmentPayload) -> Response:
-    cleaned_input, pred, gaps, strengths, resilience, guidance, questions, local_exp = _build_export_inputs(payload)
+    (
+        cleaned_input,
+        pred,
+        gaps,
+        strengths,
+        resilience,
+        guidance,
+        questions,
+        shap_reasons,
+        selected_model_name,
+    ) = _build_export_inputs(payload)
     pdf_bytes = build_capability_assessment_pdf(
         response=cleaned_input,
         result=pred,
         gaps=gaps,
+        shap_reasons=shap_reasons,
+        assessment_date=date.today(),
         strengths=strengths,
-        resilience=resilience,
-        guidance=guidance,
-        questions=questions,
-        local_exp=local_exp,
-        assessment_date=str(date.today()),
+        resilience_items=resilience,
+        officer_questions=questions,
+        officer_guidance=guidance,
+        selected_model_name=selected_model_name,
     )
     return Response(
         content=pdf_bytes,
@@ -261,17 +287,28 @@ def export_capability_pdf(payload: AssessmentPayload) -> Response:
 
 @router.post("/export/txt")
 def export_capability_txt(payload: AssessmentPayload) -> Response:
-    cleaned_input, pred, gaps, strengths, resilience, guidance, questions, local_exp = _build_export_inputs(payload)
+    (
+        cleaned_input,
+        pred,
+        gaps,
+        strengths,
+        resilience,
+        guidance,
+        questions,
+        shap_reasons,
+        selected_model_name,
+    ) = _build_export_inputs(payload)
     txt_content = build_capability_assessment_txt(
         response=cleaned_input,
         result=pred,
         gaps=gaps,
+        shap_reasons=shap_reasons,
+        assessment_date=date.today(),
         strengths=strengths,
-        resilience=resilience,
-        guidance=guidance,
-        questions=questions,
-        local_exp=local_exp,
-        assessment_date=str(date.today()),
+        resilience_items=resilience,
+        officer_questions=questions,
+        officer_guidance=guidance,
+        selected_model_name=selected_model_name,
     )
     return Response(
         content=txt_content.encode("utf-8"),

@@ -472,3 +472,30 @@ html.dark main .bg-rose-50 {
 .animate-eq-5 {
   animation: eqPulse 1.6s ease-in-out 1s infinite;
 }
+
+/* Sleek dark-navy sidebar scrollbar */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(125, 211, 252, 0.25) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(125, 211, 252, 0.22);
+  border-radius: 9999px;
+}
+
+.sidebar-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(125, 211, 252, 0.45);
+}
+
+.sidebar-scroll::-webkit-scrollbar-button {
+  display: none;
+}

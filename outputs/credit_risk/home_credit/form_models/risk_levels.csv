@@ -1,0 +1,13 @@
+level,applicants,recorded_difficulty,difficulty_rate,borrower_type,model
+Lower,34664,1476,0.04258019847680591,All,Application only
+Average,11676,997,0.08538883179170949,All,Application only
+Higher,15163,2492,0.1643474246521137,All,Application only
+Lower,4331,200,0.04617871161394597,Thin-file,Application only
+Average,1653,161,0.09739866908650938,Thin-file,Application only
+Higher,2792,529,0.18946991404011462,Thin-file,Application only
+Lower,36506,1432,0.03922642853229606,All,With past behaviour
+Average,9855,806,0.08178589548452563,All,With past behaviour
+Higher,15142,2727,0.1800950997226258,All,With past behaviour
+Lower,3988,165,0.04137412236710131,Thin-file,With past behaviour
+Average,1672,149,0.08911483253588516,Thin-file,With past behaviour
+Higher,3116,576,0.18485237483953787,Thin-file,With past behaviour

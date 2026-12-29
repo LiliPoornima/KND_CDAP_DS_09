@@ -1,249 +1,315 @@
-"""User-facing Component 1 credit-risk assessment form."""
+"""User-facing Component 1 credit-risk assessment form (Home Credit 2024 data)."""
 
 from pathlib import Path
 from typing import Any
 from io import BytesIO
+import re
+import textwrap
 
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
-from backend.src.credit_risk.home_credit.prediction import (
-    APPLICATION_FEATURES,
-    cr_prepare_home_credit_application,
-    cr_predict_home_credit_application,
-    cr_compute_home_credit_counterfactuals,
+from backend.src.credit_risk.home_credit_2024.prediction import (
+    BEHAVIOUR_INPUTS,
+    DOWN_PAYMENT,
+    EMPLOYED_FROM,
+    FAMILY,
+    FAMILY_STATES,
+    FEATURE_DATA_TYPES,
+    INCOME,
+    INCOME_TYPE,
+    INCOME_TYPES,
+    INSTALMENT,
+    LOAN,
+    LOAN_TYPE,
+    LOAN_TYPES,
+    NOT_EMPLOYED,
+    OCCUPATION_INCOME,
+    OFFER,
+    PRICE,
+    RATE,
+    SERIOUS_BURDEN,
+    SUGGESTIONS,
+    TERM,
+    UNSTABLE_AT_MOST,
+    cr24_counterfactuals,
+    cr24_predict,
+    cr24_prepare_application,
+    cr24_reason_points,
+    cr24_reason_stability,
+    cr_loan_suggestion,
+    cr_risk_level,
+    cr_stability_label,
+)
+from frontend.components.credit_risk_results import (
+    BLUE,
+    GRID,
+    INK,
+    ORANGE,
+    _show_chart,
+    _style,
+    render_data_type_results,
+    render_explanation_results,
+    render_fairness_results,
+    render_model_results,
 )
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-OUTPUT_ROOT = PROJECT_ROOT / "outputs" / "credit_risk"
+PROCESSED_DIR = PROJECT_ROOT / "data" / "credit_risk" / "home_credit_2024" / "processed"
+SPLIT_FILES = ("train.parquet", "validation.parquet", "test.parquet")
+# The fitted form models are kept next to the (git-ignored) processed data, so
+# they are fitted once and not on every visit.
+MODEL_FILE = PROCESSED_DIR / "form_models.joblib"
 
-APPLICATION_AMOUNT_COLUMNS = (
-    "AMT_INCOME_TOTAL",
-    "AMT_CREDIT",
-    "AMT_ANNUITY",
-    "AMT_GOODS_PRICE",
-)
-APPLICATION_AMOUNT_LABELS = {
-    "AMT_INCOME_TOTAL": "Annual income",
-    "AMT_CREDIT": "Requested loan amount",
-    "AMT_ANNUITY": "Estimated installment",
-    "AMT_GOODS_PRICE": "Purchase price / goods value",
+AMOUNT_LABELS = {
+    INCOME: "Monthly income",
+    LOAN: "Requested loan amount",
+    INSTALMENT: "Monthly instalment",
+    PRICE: "Price of the goods",
 }
+# Estimates above this are rare in testing; the page says so.
+RELIABLE_UP_TO = 0.20
 
 
-@st.cache_resource(show_spinner="Preparing the credit-risk assessment model…")
-def _load_application_only_model(
-    prepared_dir: str,
-    signature: tuple[int, int, int],
-) -> dict[str, Any]:
-    del signature
-    from backend.src.credit_risk.home_credit.prediction import (
-        cr_fit_home_credit_application_model,
+def _fit_form_models() -> dict[str, dict[str, Any]]:
+    from backend.src.credit_risk.home_credit_2024.prediction import cr24_fit_form_model
+
+    return {
+        "without": cr24_fit_form_model(PROCESSED_DIR, include_behaviour=False, refits=0),
+        "with": cr24_fit_form_model(PROCESSED_DIR, include_behaviour=True),
+    }
+
+
+@st.cache_resource(show_spinner="Preparing the assessment models. The first time takes a few minutes…")
+def _load_form_models(signature: tuple[int, ...]) -> dict[str, dict[str, Any]]:
+    """Load the two form models, fitting and saving them if the data changed."""
+    import joblib
+
+    if MODEL_FILE.is_file():
+        saved = joblib.load(MODEL_FILE)
+        if saved.get("signature") == signature:
+            return saved["models"]
+    models = _fit_form_models()
+    joblib.dump({"signature": signature, "models": models}, MODEL_FILE)
+    return models
+
+
+def _show_missing() -> None:
+    st.error("The assessment model data is not available.")
+    st.info(
+        f"Expected the processed Home Credit 2024 data in "
+        f"`{PROCESSED_DIR.relative_to(PROJECT_ROOT)}`. Build it with "
+        "`python -m backend.src.credit_risk.home_credit_2024.data_loader`."
     )
 
-    bundle = cr_fit_home_credit_application_model(prepared_dir)
-    if "training_amount_ranges" not in bundle:
-        train = pd.read_csv(
-            Path(prepared_dir) / "train_processed.csv",
-            usecols=list(APPLICATION_AMOUNT_COLUMNS),
-        )
-        bundle["training_amount_ranges"] = {
-            column: {
-                "lower_supported": float(train[column].quantile(0.01)),
-                "upper_supported": float(train[column].quantile(0.99)),
-            }
-            for column in APPLICATION_AMOUNT_COLUMNS
-        }
-    return bundle
 
-
-def _show_missing(path: Path) -> None:
-    st.error("The assessment model data is not available.")
-    st.info(f"Expected prepared data at `{path.relative_to(PROJECT_ROOT)}`.")
-
-
-def _out_of_training_range(raw: pd.DataFrame, bundle: dict[str, Any]) -> list[str]:
-    """Flag monetary inputs that fall outside typical benchmark ranges."""
+def _out_of_training_range(raw: dict[str, Any], bundle: dict[str, Any]) -> list[str]:
+    """Flag amounts outside the usual range of the training data."""
     warnings = []
-    for column in APPLICATION_AMOUNT_COLUMNS:
-        value = float(raw.loc[0, column])
-        if pd.isna(value):
+    for column, label in AMOUNT_LABELS.items():
+        value = raw.get(column)
+        if value is None or pd.isna(value):
             continue
         observed = bundle["training_amount_ranges"][column]
         if value < observed["lower_supported"]:
             warnings.append(
-                f"{APPLICATION_AMOUNT_LABELS[column]} ({value:,.0f}) is below standard benchmark limits "
+                f"{label} ({value:,.0f}) is below the usual range in the training data "
                 f"({observed['lower_supported']:,.0f})."
             )
         elif value > observed["upper_supported"]:
             warnings.append(
-                f"{APPLICATION_AMOUNT_LABELS[column]} ({value:,.0f}) exceeds standard benchmark limits "
+                f"{label} ({value:,.0f}) is above the usual range in the training data "
                 f"({observed['upper_supported']:,.0f})."
             )
     return warnings
 
 
-def _validate_application(raw: pd.DataFrame) -> tuple[list[str], list[str]]:
-    """Return blocking validation errors and non-blocking affordability warnings."""
-    row = raw.iloc[0]
-    errors = []
-    warnings = []
-    if row["AMT_INCOME_TOTAL"] <= 0:
-        errors.append("Annual income must be greater than zero.")
-    if row["AMT_ANNUITY"] > row["AMT_INCOME_TOTAL"] / 12:
+def _validate_application(raw: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """Return blocking validation errors and non-blocking warnings."""
+    errors, warnings = [], []
+    if raw[INCOME] <= 0:
+        errors.append("Monthly income must be greater than zero.")
+    if raw[LOAN] <= 0:
+        errors.append("The requested loan amount must be greater than zero.")
+    if raw[INSTALMENT] > raw[INCOME]:
         warnings.append(
-            "The installment is higher than the entered monthly income; "
-            "the affordability estimate may indicate higher payment difficulty."
+            "The monthly instalment is higher than the monthly income. Check both amounts."
         )
-    if row["CNT_FAM_MEMBERS"] < row["CNT_CHILDREN"] + 1:
-        errors.append("Household size must be at least the number of children plus one.")
     return errors, warnings
 
 
-def _evaluate_loan_recommendation(
-    probability: float,
-    model_threshold: float,
-) -> tuple[str, str]:
-    """Determine first-line loan recommendation based on default probability and risk cutoff."""
-    if probability < model_threshold:
-        return (
-            "YES",
-            f"Payment-difficulty probability ({probability:.1%}) is below the "
-            f"{model_threshold:.1%} risk cutoff. The applicant qualifies for loan approval "
-            "under first-line credit risk screening.",
-        )
-    return (
-        "NO",
-        f"Payment-difficulty probability ({probability:.1%}) meets or exceeds the "
-        f"{model_threshold:.1%} risk cutoff. The loan is not recommended under current terms; "
-        "review actionable parameter adjustments below to qualify for approval.",
-    )
+def _employment_text(days: float) -> str:
+    """Describe employment length from the employment start, in days before the application."""
+    return "not given" if pd.isna(days) else f"{-days / 365.25:.0f} years"
 
 
-def _classify_risk_category(probability: float, threshold: float) -> tuple[str, str]:
-    """Classify applicant default probability into risk tiers."""
-    if probability < threshold * 0.70:
-        return "Low Risk", "#2ECC71"
-    elif probability < threshold:
-        return "Moderate Risk", "#F39C12"
-    else:
-        return "High Risk", "#E74C3C"
+SUGGESTION_GIVE, SUGGESTION_CHECK, SUGGESTION_DECLINE = SUGGESTIONS
+SUGGESTION_ADVICE = {
+    SUGGESTION_GIVE: "The risk is not high and nothing needs checking first. Continue with "
+    "your standard checks. You make the final decision.",
+    SUGGESTION_CHECK: "Look at the points below before deciding. You make the final decision.",
+    SUGGESTION_DECLINE: "The risk is high and there is a serious warning. A changed loan may "
+    "still be possible: see What could change it. You make the final decision.",
+}
+OFFICER_DECISIONS = (
+    "Not decided yet",
+    "Approve",
+    "Approve with changes",
+    "Ask for more information",
+    "Refer to a senior officer",
+    "Decline",
+)
+# Personal details the model uses, which should not be a reason to decline.
+PERSONAL_FEATURES = {FAMILY, "APP_education_927M"}
+
+# Plain words for each past-record input and has-record flag.
+BEHAVIOUR_TEXT = {
+    "BUREAU_ACTIVE_COUNT": lambda v: f"{v:.0f} active contracts in the credit bureau",
+    "BUREAU_LATE_SHARE": lambda v: f"{v:.0%} of bureau payment months were late",
+    "BUREAU_ACTIVE_DEBT": lambda v: f"Owes {v:,.0f} on active bureau contracts",
+    "PREVIOUS_APPLICATION_COUNT": lambda v: f"{v:.0f} previous applications to the lender",
+    "PREVIOUS_REJECTED_SHARE": lambda v: f"{v:.0%} of previous applications rejected",
+    "PAYMENT_numinstpaid_4499208L": lambda v: f"{v:.0f} instalments paid to the lender so far",
+    "PAYMENT_pctinstlsallpaidlate1d_3546856L": lambda v: f"{v:.0%} of past instalments paid late",
+    "PAYMENT_maxdpdlast24m_143P": lambda v: f"At most {v:.0f} days overdue in the last 24 months",
+    "TAX_MEAN_AMOUNT": lambda v: f"Average tax-registry amount {v:,.0f}",
+    "TAX_RECORD_COUNT": lambda v: f"{v:.0f} tax-registry records",
+    "TAX_EMPLOYER_COUNT": lambda v: f"{v:.0f} employers in the tax registry",
+    "ACCOUNT_DEPOSIT_TOTAL_AMOUNT": lambda v: f"Deposits of {v:,.0f}",
+    "ACCOUNT_CARD_COUNT": lambda v: f"{v:.0f} debit cards",
+}
+RECORD_TEXT = {
+    "BUREAU_HAS_RECORD": ("Has a credit bureau record", "No credit bureau record"),
+    "PREVIOUS_HAS_RECORD": ("Has applied to the lender before", "No previous applications"),
+    "PAYMENT_HAS_RECORD": ("Has paid instalments to the lender", "No past instalment record"),
+    "TAX_HAS_RECORD": ("Has tax-registry records", "No tax-registry record"),
+    "ACCOUNT_HAS_RECORD": ("Has deposits or debit cards", "No deposit or debit card record"),
+}
+# Form inputs for each data type: column, label, kind, and default.
+BEHAVIOUR_FORM = {
+    "credit bureau records": [
+        ("BUREAU_ACTIVE_COUNT", "Active contracts", "count", 2),
+        ("BUREAU_LATE_SHARE", "Share of payment months late (%)", "percent", 0.0),
+        ("BUREAU_ACTIVE_DEBT", "Debt still owed", "amount", 40000.0),
+    ],
+    "previous applications": [
+        ("PREVIOUS_APPLICATION_COUNT", "Number of previous applications", "count", 2),
+        ("PREVIOUS_REJECTED_SHARE", "Share rejected (%)", "percent", 0.0),
+    ],
+    "instalment payments": [
+        ("PAYMENT_numinstpaid_4499208L", "Instalments paid so far", "count", 20),
+        ("PAYMENT_pctinstlsallpaidlate1d_3546856L", "Share paid late (%)", "percent", 5.0),
+        ("PAYMENT_maxdpdlast24m_143P", "Most days overdue, last 24 months", "count", 0),
+    ],
+    "tax registry": [
+        ("TAX_MEAN_AMOUNT", "Average amount per record", "amount", 1600.0),
+        ("TAX_RECORD_COUNT", "Number of records", "count", 5),
+        ("TAX_EMPLOYER_COUNT", "Number of employers", "count", 1),
+    ],
+    "bank accounts": [
+        ("ACCOUNT_DEPOSIT_TOTAL_AMOUNT", "Total deposits", "amount", 2000.0),
+        ("ACCOUNT_CARD_COUNT", "Number of debit cards", "count", 1),
+    ],
+}
+BEHAVIOUR_HELP = {
+    "credit bureau records": "Thin-file applicants have no credit bureau record: leave this "
+    "unticked for them.",
+    "previous applications": "Earlier applications by this applicant to the same lender.",
+    "instalment payments": "Instalments the applicant has paid on earlier loans from the lender.",
+    "tax registry": "Records of income payments reported to the tax registry, for example "
+    "by an employer.",
+    "bank accounts": "Deposit accounts and debit cards with the lender.",
+}
+DATA_TYPE_NAMES = {
+    "application details": "Application details",
+    "credit bureau records": "Credit bureau records",
+    "previous applications": "Previous loan applications",
+    "instalment payments": "Instalment payments",
+    "tax registry": "Tax registry",
+    "bank accounts": "Deposits and debit cards",
+}
+LOAN_TYPE_NAMES = {code: name for name, (code, _, _) in LOAN_TYPES.items()}
+INCOME_TYPE_NAMES = {code: name for name, code in INCOME_TYPES.items()}
+FAMILY_NAMES = {code: name for name, code in FAMILY_STATES.items() if code}
 
 
-def _affordability_follow_up(affordability_reasons: list[str]) -> str:
-    if affordability_reasons:
-        return "Review the affordability notes and verify income, expenses, and existing debts"
-    return "No extreme affordability flag was found; complete the lender's normal affordability checks"
-
-
-def _render_collateral_review(raw: pd.DataFrame) -> None:
-    """Show asset ownership cues without treating them as verified collateral."""
-    row = raw.iloc[0]
-    property_status = "Applicant reports property ownership" if row["FLAG_OWN_REALTY"] == "Y" else "No property ownership reported"
-    car_status = "Applicant reports car ownership" if row["FLAG_OWN_CAR"] == "Y" else "No car ownership reported"
-    business_status = (
-        "Businessman income category selected"
-        if row["NAME_INCOME_TYPE"] == "Businessman"
-        else f"Income category: {row['NAME_INCOME_TYPE']}"
-    )
-    st.subheader("Collateral and asset checks")
-    st.dataframe(
-        pd.DataFrame(
-            [
-                {
-                    "Asset / cue": "Property",
-                    "Information available": property_status,
-                    "Bank verification": "Verify title, valuation, existing liens, and whether the property is eligible collateral.",
-                },
-                {
-                    "Asset / cue": "Vehicle",
-                    "Information available": car_status,
-                    "Bank verification": "Verify ownership, current value, liens, and whether the vehicle is eligible collateral.",
-                },
-                {
-                    "Asset / cue": "Business",
-                    "Information available": business_status,
-                    "Bank verification": "The application records an employment/income category, not registered business equity or pledgeable security.",
-                },
-            ]
-        ),
-        hide_index=True,
-        use_container_width=True,
-    )
-    st.caption(
-        "The model uses the recorded car/property ownership flags and income category "
-        "as predictors. It does not verify ownership or estimate collateral value, "
-        "so these cues must not independently produce a YES."
-    )
+def _amount(value: Any) -> str:
+    return "Not entered" if value is None or pd.isna(value) else f"{value:,.0f}"
 
 
 def _build_summary(
-    raw: pd.DataFrame,
-    applicant: pd.DataFrame,
-    probability: float,
+    raw: dict[str, Any],
+    submission: dict[str, Any],
+    result: list[tuple[str, str]],
+    reasons: pd.DataFrame | None,
+    checks: list[str],
     decision: str,
-    risk_tier: str,
-    model_threshold: float,
-    applicant_reference: str,
-    additional_information: dict[str, Any],
+    notes: str,
 ) -> pd.DataFrame:
-    row = applicant.iloc[0]
-    return pd.DataFrame(
-        [
-            {"Item": "Applicant reference", "Value": applicant_reference},
-            {"Item": "Loan recommendation", "Value": decision},
-            {"Item": "Risk category", "Value": risk_tier},
-            {"Item": "Validation-selected cutoff", "Value": f"{model_threshold:.1%}"},
-            {"Item": "Estimated payment-difficulty likelihood", "Value": f"{probability:.1%}"},
-            {"Item": "First-line screening result", "Value": "Eligible (YES)" if "YES" in decision else "Not recommended (NO)"},
-            {"Item": "Annual income", "Value": raw.loc[0, "AMT_INCOME_TOTAL"]},
-            {"Item": "Requested loan amount", "Value": raw.loc[0, "AMT_CREDIT"]},
-            {"Item": "Estimated installment", "Value": raw.loc[0, "AMT_ANNUITY"]},
-            {"Item": "Loan-to-income ratio", "Value": f"{row['CREDIT_TO_INCOME_RATIO']:.2f}x"},
-            {"Item": "Installment-to-income ratio", "Value": f"{row['ANNUITY_TO_INCOME_RATIO']:.1%}"},
-            {"Item": "Employment / income category", "Value": raw.loc[0, "NAME_INCOME_TYPE"]},
-            {"Item": "Education category", "Value": raw.loc[0, "NAME_EDUCATION_TYPE"]},
-            {"Item": "Family status", "Value": raw.loc[0, "NAME_FAMILY_STATUS"]},
-            {"Item": "Housing category", "Value": raw.loc[0, "NAME_HOUSING_TYPE"]},
-            {"Item": "Loan product type", "Value": raw.loc[0, "NAME_CONTRACT_TYPE"]},
-            {"Item": "Occupation", "Value": raw.loc[0, "OCCUPATION_TYPE"] or "Not reported"},
-            {"Item": "Own a car", "Value": "Yes" if raw.loc[0, "FLAG_OWN_CAR"] == "Y" else "No"},
-            {"Item": "Own property", "Value": "Yes" if raw.loc[0, "FLAG_OWN_REALTY"] == "Y" else "No"},
-            {"Item": "Household size", "Value": raw.loc[0, "CNT_FAM_MEMBERS"]},
-            {"Item": "Number of children", "Value": raw.loc[0, "CNT_CHILDREN"]},
-            {"Item": "Years employed", "Value": applicant.loc[0, "YEARS_EMPLOYED"]},
-            {
-                "Item": "Existing debt information",
-                "Value": "Provided" if additional_information["provided"] else "Not provided",
-            },
-            {
-                "Item": "Existing monthly debt repayments",
-                "Value": additional_information["monthly_debt"] if additional_information["provided"] else "Not provided",
-            },
-            {
-                "Item": "Outstanding loan balances",
-                "Value": additional_information["outstanding_balance"] if additional_information["provided"] else "Not provided",
-            },
-            {
-                "Item": "Previous missed payments",
-                "Value": additional_information["missed_payments"] if additional_information["provided"] else "Not provided",
-            },
-            {
-                "Item": "Previous credit history",
-                "Value": additional_information["credit_history"] if additional_information["provided"] else "Not provided",
-            },
-            {
-                "Item": "Credit utilisation",
-                "Value": additional_information["credit_utilisation"] if additional_information["provided"] else "Not provided",
-            },
+    """Collect the assessment, the officer's decision, and the application."""
+    debts = submission["additional_information"]
+    rows = [
+        ("Applicant reference", submission["reference"]),
+        ("Assessment date", submission["assessed_at"]),
+        *result,
+    ]
+    if reasons is not None:
+        for title, part in _split_reasons(reasons):
+            rows.append(
+                (
+                    title,
+                    "; ".join(
+                        f"{r.Reason} ({r.Points:+.1f} points, {r.Type}, {r.Stability})"
+                        for r in part.itertuples()
+                    )
+                    or "None",
+                )
+            )
+    rows += [(f"Check {number}", text) for number, text in enumerate(checks, start=1)]
+    rate = raw.get(RATE)
+    rows += [
+        ("Officer decision", decision),
+        ("Officer notes", notes.strip() or "None"),
+        ("Loan type", raw["loan_type"]),
+        ("Monthly income", _amount(raw[INCOME])),
+        ("Requested loan amount", _amount(raw[LOAN])),
+        ("Monthly instalment", _amount(raw[INSTALMENT])),
+        ("Number of instalments", f"{raw[TERM]:.0f}"),
+        ("Price of the goods", _amount(raw.get(PRICE))),
+        ("Down payment", _amount(raw[DOWN_PAYMENT])),
+        ("Interest rate", "Not used" if rate is None or pd.isna(rate) else f"{rate:.0%} a year"),
+        ("Pre-offered by the lender", "Yes" if raw[OFFER] else "No"),
+        ("Income type", INCOME_TYPE_NAMES[raw[INCOME_TYPE]]),
+        ("Employment length", _employment_text(raw[EMPLOYED_FROM])),
+        ("Family status", FAMILY_NAMES.get(raw[FAMILY], "Not reported")),
+    ]
+    for data_type, fields in BEHAVIOUR_FORM.items():
+        if raw.get(BEHAVIOUR_INPUTS[data_type]["flag"], 0):
+            text = "; ".join(
+                f"{label}: {raw[column] * 100:.0f}" if kind == "percent"
+                else f"{label}: {raw[column]:,.0f}"
+                for column, label, kind, _ in fields
+            )
+        else:
+            text = "No record"
+        rows.append((DATA_TYPE_NAMES[data_type], text))
+    if debts["provided"]:
+        rows += [
+            ("Other monthly debt repayments", f"{debts['repayments']:,.0f}"),
+            ("Outstanding loan balances", f"{debts['outstanding_balance']:,.0f}"),
+            ("Missed payments", str(debts["missed_payments"])),
+            ("Known credit record", debts["credit_history"]),
         ]
-    )
+    else:
+        rows.append(("Existing debts", "Not entered"))
+    return pd.DataFrame(rows, columns=["Item", "Value"]).astype(str)
 
 
 def _build_pdf(summary: pd.DataFrame) -> bytes | None:
-    """Create a small, dependency-backed PDF assessment summary."""
+    """Create a PDF of the assessment summary."""
     try:
         from reportlab.lib.pagesizes import letter
         from reportlab.pdfgen import canvas
@@ -254,944 +320,628 @@ def _build_pdf(summary: pd.DataFrame) -> bytes | None:
     document = canvas.Canvas(output, pagesize=letter)
     _, height = letter
     document.setFont("Helvetica-Bold", 15)
-    document.drawString(48, height - 52, "Applicant Credit Assessment Report")
+    document.drawString(48, height - 52, "Applicant Credit Risk Assessment")
     document.setFont("Helvetica", 9)
-    document.drawString(48, height - 70, "Confidential Underwriting Decision-Support Summary")
-    y = height - 100
+    y = height - 80
     for item, value in summary.itertuples(index=False):
-        text = f"{item}: {value}"
-        document.drawString(48, y, text[:115])
-        y -= 15
-        if y < 55:
-            document.showPage()
-            y = height - 55
+        for line in textwrap.wrap(f"{item}: {value}", width=105, subsequent_indent="    "):
+            if y < 60:
+                document.showPage()
+                document.setFont("Helvetica", 9)
+                y = height - 55
+            document.drawString(48, y, line)
+            y -= 13
+        y -= 3
     document.setFont("Helvetica-Oblique", 8)
     document.drawString(
         48,
         35,
-        "Confidential banking document: For authorized credit underwriting review only.",
+        "Research prototype. The model supports, and does not make, the lending decision.",
     )
     document.save()
     return output.getvalue()
 
 
-FEATURE_LABELS = {
-    "AMT_INCOME_TOTAL": "Annual income",
-    "AMT_CREDIT": "Requested loan amount",
-    "AMT_ANNUITY": "Estimated installment",
-    "AMT_GOODS_PRICE": "Purchase price / goods value",
-    "CNT_CHILDREN": "Number of children",
-    "CNT_FAM_MEMBERS": "Household size",
-    "DAYS_EMPLOYED": "Employment duration",
-    "YEARS_EMPLOYED": "Years employed",
-    "CREDIT_TO_INCOME_RATIO": "Loan amount / income",
-    "ANNUITY_TO_INCOME_RATIO": "Installment / income",
-    "CREDIT_TO_GOODS_RATIO": "Loan amount / goods value",
-    "ANNUITY_TO_CREDIT_RATIO": "Installment / loan amount",
-    "NAME_CONTRACT_TYPE": "Loan product type",
-    "NAME_INCOME_TYPE": "Employment / income category",
-    "NAME_EDUCATION_TYPE": "Education category",
-    "NAME_FAMILY_STATUS": "Family status",
-    "NAME_HOUSING_TYPE": "Housing category",
-    "OCCUPATION_TYPE": "Occupation",
-    "FLAG_OWN_CAR": "Car ownership",
-    "FLAG_OWN_REALTY": "Property ownership",
-}
+def _reason_text(feature: str, raw: dict[str, Any], applicant: pd.DataFrame) -> str:
+    """Describe one model input, with this applicant's value, in plain words."""
+    value = applicant.iloc[0][feature]
+    if feature in RECORD_TEXT:
+        return RECORD_TEXT[feature][0 if value else 1]
+    if feature in BEHAVIOUR_TEXT:
+        if pd.isna(value):
+            label = next(l for f in BEHAVIOUR_FORM.values() for c, l, _, _ in f if c == feature)
+            return f"{label.split(' (')[0]}: not known"
+        return BEHAVIOUR_TEXT[feature](float(value))
+    texts = {
+        LOAN: lambda: f"Loan amount {value:,.0f}",
+        INSTALMENT: lambda: f"Monthly instalment {value:,.0f}",
+        INCOME: lambda: f"Monthly income {value:,.0f}",
+        TERM: lambda: f"{value:.0f} instalments",
+        DOWN_PAYMENT: lambda: "No down payment" if value == 0 else f"Down payment {value:,.0f}",
+        PRICE: lambda: "No goods price (cash loan)" if pd.isna(value) else f"Goods price {value:,.0f}",
+        RATE: lambda: "No interest rate given" if pd.isna(value) else f"Interest rate {value:.0%} a year",
+        OFFER: lambda: "Pre-offered by the lender" if value else "Not pre-offered by the lender",
+        LOAN_TYPE: lambda: raw["loan_type"],
+        INCOME_TYPE: lambda: f"Income type: {INCOME_TYPE_NAMES.get(value, value)}",
+        EMPLOYED_FROM: lambda: f"Employment length: {_employment_text(value)}",
+        FAMILY: lambda: f"Family status: {FAMILY_NAMES.get(value, 'not reported')}",
+        "APP_education_927M": lambda: "Education not recorded",
+    }
+    return texts[feature]() if feature in texts else f"{feature}: {value}"
 
 
-def _render_affordability_summary(
-    raw: pd.DataFrame,
+def _build_reasons(
+    points: pd.Series,
+    raw: dict[str, Any],
     applicant: pd.DataFrame,
+    stability: dict[str, int],
+) -> pd.DataFrame:
+    """Turn SHAP points into plain reasons, largest first.
+
+    Each reason has its data type and the number of refitted models that also
+    put it in their top 10.
+    """
+    # Fields that come from the same answer are shown once. A data type with no
+    # record is one reason: "no record", not its inputs.
+    same = {
+        OCCUPATION_INCOME: INCOME,
+        "APP_disbursementtype_67L": LOAN_TYPE,
+        "APP_inittransactioncode_186L": LOAN_TYPE,
+    }
+    for spec in BEHAVIOUR_INPUTS.values():
+        if spec["flag"] in applicant and not applicant.iloc[0][spec["flag"]]:
+            same.update(dict.fromkeys(spec["inputs"], spec["flag"]))
+    table = (
+        points.rename(index=same).groupby(level=0).sum()
+        .rename_axis("Feature").reset_index(name="Points")
+    )
+    counts = pd.Series(stability, dtype=float).rename(index=same).groupby(level=0).max()
+    table["Reason"] = [_reason_text(feature, raw, applicant) for feature in table["Feature"]]
+    table["Type"] = table["Feature"].map(FEATURE_DATA_TYPES).map(DATA_TYPE_NAMES)
+    table["Stable_in"] = counts.reindex(table["Feature"]).fillna(0).astype(int).to_numpy()
+    table["Stability"] = table["Stable_in"].map(cr_stability_label)
+    return table.reindex(table["Points"].abs().sort_values(ascending=False).index)
+
+
+def _split_reasons(reasons: pd.DataFrame) -> tuple[tuple[str, pd.DataFrame], ...]:
+    """Return up to three main reasons in each direction."""
+    visible = reasons[reasons["Points"].abs() >= 0.05]
+    return (
+        ("Raises the risk", visible[visible["Points"] > 0].head(3)),
+        ("Lowers the risk", visible[visible["Points"] < 0].head(3)),
+    )
+
+
+def _build_checks(
+    raw: dict[str, Any],
+    bundle: dict[str, Any],
+    level: str,
+    debts: dict[str, Any],
+    entered: bool,
 ) -> list[str]:
-    """Explain the main affordability indicators in applicant language."""
-    row = applicant.iloc[0]
-    income = float(raw.loc[0, "AMT_INCOME_TOTAL"])
-    annuity = float(raw.loc[0, "AMT_ANNUITY"])
-    st.subheader("2. Financial Affordability Analysis")
-    summary_cols = st.columns(2)
-    summary_cols[0].metric(
-        "Loan-to-income ratio", f"{row['CREDIT_TO_INCOME_RATIO']:.2f}x"
-    )
-    monthly_income = income / 12
-    monthly_installment_ratio = annuity / monthly_income if monthly_income else np.nan
-    summary_cols[1].metric(
-        "Annual Installment / Annual Income",
-        f"{row['ANNUITY_TO_INCOME_RATIO']:.1%}",
-        help="Annualized installment burden relative to gross annual income.",
-    )
-
-    concerns: list[str] = []
-    positive_indicators: list[str] = []
-    if income <= 0:
-        concerns.append("Annual income is zero or missing, so affordability cannot be assessed reliably.")
-    elif monthly_installment_ratio >= 0.4:
-        concerns.append(
-            "The proposed installment is a relatively large share of the estimated monthly income."
+    """List what the officer should confirm for this application."""
+    income = float(raw[INCOME])
+    checks = []
+    if level == "Higher":
+        checks.append(
+            "Do not decline on this estimate alone. Most applicants at this level had no "
+            "payment difficulty in testing."
         )
-    elif monthly_installment_ratio <= 0.2:
-        positive_indicators.append(
-            "The proposed installment is a relatively small share of the estimated monthly income."
+    if not entered:
+        checks.append(
+            "Ask for the applicant's records. No past records were entered, so the model "
+            "treated every type as having no record."
         )
-    if row["CREDIT_TO_INCOME_RATIO"] >= 5:
-        concerns.append("The requested loan is large compared with the entered annual income.")
-    elif row["CREDIT_TO_INCOME_RATIO"] <= 2:
-        positive_indicators.append("The requested loan is comparatively moderate relative to the entered annual income.")
-    if concerns:
-        st.warning(f"Affordability concern: {concerns[0]}")
-    else:
-        st.success("No high-stress affordability indicator was identified from the entered values.")
-    if positive_indicators:
-        st.caption("Positive screening indicators: " + " ".join(positive_indicators))
-    st.info(
-        f"Estimated monthly income: {monthly_income:,.2f} · "
-        f"Installment share of estimated monthly income: "
-        f"{monthly_installment_ratio:.1%}" if monthly_income else
-        "Monthly affordability cannot be calculated from zero income."
+    if debts["provided"]:
+        burden = (float(raw[INSTALMENT]) + debts["repayments"]) / income
+        checks.append(
+            f"With existing debts, repayments take {burden:.0%} of income. Confirm that the "
+            "rest covers living costs. The model does not see these debts."
+        )
+        if debts["missed_payments"] > 0 or debts["credit_history"] == "Adverse history":
+            checks.append(
+                "Ask about the missed payments or adverse credit record. The model does not "
+                "see them, so the real risk may be higher than shown."
+            )
+    loan_to_income = float(raw[LOAN]) / income
+    high = bundle["ratios"]["loan_to_income"][1]
+    if loan_to_income >= high:
+        checks.append(
+            f"The loan is {loan_to_income:.1f} times monthly income, more than for 9 in 10 "
+            "applicants in the data. Confirm the purpose and the repayment period."
+        )
+    checks.append(
+        "See proof of pension or other income."
+        if raw[INCOME_TYPE] in NOT_EMPLOYED
+        else "See proof of income and employment."
     )
-    st.caption(
-        "These screening indicators evaluate debt service coverage from application data. "
-        "Standard bank debt-to-income (DTI) underwriting and expense verification apply."
-    )
-    return concerns
-
-
-def _render_next_steps(
-    raw: pd.DataFrame,
-    applicant: pd.DataFrame,
-    probability: float,
-) -> list[str]:
-    """Provide non-binding checks that a user can consider."""
-    row = applicant.iloc[0]
-    st.subheader("5. Personalised Recommendations")
-    checks: list[str] = [
-        "Confirm income, installment, loan amount, and purchase-price details before relying on the estimate.",
-        "Review existing monthly obligations and essential household expenses separately.",
-        "Collect existing loan balances, monthly repayments, and previous missed-payment information; these are not available in this form.",
-    ]
-    monthly_income = float(raw.loc[0, "AMT_INCOME_TOTAL"]) / 12
-    monthly_installment_ratio = (
-        float(raw.loc[0, "AMT_ANNUITY"]) / monthly_income
-        if monthly_income
-        else np.nan
-    )
-    if monthly_installment_ratio >= 0.4:
-        checks.append("Consider whether a smaller installment or a longer repayment plan is affordable.")
-    if row["CREDIT_TO_INCOME_RATIO"] >= 5:
-        checks.append("Consider whether the requested amount can be reduced or supported by additional resources.")
-    if raw.loc[0, "OCCUPATION_TYPE"] is None:
-        checks.append("Provide an occupation where available; the current entry is treated as not reported.")
-    if row["YEARS_EMPLOYED"] >= 5:
-        checks.append("Include the entered employment duration as one part of an overall employment-stability review.")
-    if probability >= 0.5:
-        checks.append("A bank or adviser should complete additional affordability and identity checks before any decision.")
-    for check in checks:
-        st.write(f"- {check}")
     return checks
 
 
-def _render_bank_decision_support(
-    probability: float,
-    threshold: float,
-    affordability_reasons: list[str],
-    recommendations: list[str],
-    shap_factors: pd.DataFrame | None,
-    occupation_reported: bool,
-    additional_information: dict[str, Any],
-    loan_decision: str = "YES",
-    risk_tier: str = "Moderate Risk",
-) -> None:
-    """Summarise how a bank officer can use the result without automating a decision."""
-    st.subheader("6. Bank Decision Support")
-    if loan_decision == "YES" and not affordability_reasons:
-        action = "Approve for standard processing / First-line criteria met (YES)"
-    elif loan_decision == "YES" and affordability_reasons:
-        action = "Qualifies on risk score (YES), but verify affordability notes"
-    else:
-        action = "Decline under current terms (NO) / Restructure loan parameters or refer to manual underwriting"
-    st.metric("Recommended action", action)
-
-    factors = (
-        shap_factors.sort_values("Contribution", key=abs, ascending=False)
-        .head(3)["Factor"].tolist()
-        if shap_factors is not None and "Factor" in shap_factors.columns
-        else []
+def _render_reasons(reasons: pd.DataFrame, probability: float) -> None:
+    """Show the main reasons in words, with the full chart underneath."""
+    change = reasons["Points"].sum()
+    st.markdown(
+        f"A typical applicant scores about **{probability * 100 - change:.1f}%**. This "
+        f"applicant's details change that by **{change:+.1f} points**, to "
+        f"**{probability:.1%}**."
     )
-    support = pd.DataFrame(
-        [
-            {"Assessment area": "Loan recommendation", "Information": f"{loan_decision} ({'Give Loan' if loan_decision == 'YES' else 'Do Not Give Loan'})"},
-            {"Assessment area": "Risk classification", "Information": risk_tier},
-            {"Assessment area": "Predicted risk", "Information": f"{probability:.1%} estimated payment-difficulty likelihood"},
-            {"Assessment area": "Prediction rule", "Information": f"{'Higher' if probability >= threshold else 'Lower'} likelihood relative to model cutoff ({threshold:.1%})"},
-            {"Assessment area": "Main SHAP factors", "Information": ", ".join(factors) if factors else "Not available"},
-            {"Assessment area": "Financial affordability", "Information": "Concerns require verification" if affordability_reasons else "No extreme input ratio identified"},
-            {
-                "Assessment area": "Existing debt",
-                "Information": (
-                    "Provided as contextual information only"
-                    if additional_information["provided"]
-                    else "Not provided; request balances and monthly commitments"
-                ),
-            },
-            {"Assessment area": "Fairness & Compliance", "Information": "Evaluated for demographic parity and equal opportunity across demographic groups"},
-            {"Assessment area": "Probability Calibration", "Information": "Probabilities calibrated on empirical validation data for reliable risk quantification"},
-            {"Assessment area": "Employment verification", "Information": "Occupation reported" if occupation_reported else "Occupation not reported; verify during underwriting"},
-            {"Assessment area": "Recommended action", "Information": action},
-        ]
-    )
-    st.dataframe(support, hide_index=True, use_container_width=True)
-    if recommendations:
+    shown = []
+    for column, (title, part) in zip(st.columns(2, gap="large"), _split_reasons(reasons)):
+        with column, st.container(border=True):
+            st.markdown(f"**{'▲' if title.startswith('Raises') else '▼'} {title}**")
+            if part.empty:
+                st.markdown("Nothing important")
+            for row in part.itertuples():
+                st.markdown(
+                    f"- {row.Reason} ({row.Points:+.1f} points)  \n"
+                    f"  <small>{row.Type} · {row.Stability}</small>",
+                    unsafe_allow_html=True,
+                )
+                shown.append(row.Feature)
+    if PERSONAL_FEATURES.intersection(shown):
         st.caption(
-            "The recommended action supports human credit review. It serves as an assistive tool "
-            "and does not replace final underwriter discretion."
+            "Personal details such as family status or education can appear here because "
+            "the model uses them. They are not a fair reason to decline."
         )
-
-
-def _render_applicant_profile(raw: pd.DataFrame, applicant: pd.DataFrame) -> None:
-    """Show the submitted values without adding unmodelled inputs."""
-    row = raw.iloc[0]
-    profile = pd.DataFrame(
-        [
-            {"Category": "Financial", "Information": f"Income: {row['AMT_INCOME_TOTAL']:,.2f}; loan: {row['AMT_CREDIT']:,.2f}; installment: {row['AMT_ANNUITY']:,.2f}"},
-            {"Category": "Employment", "Information": f"{row['NAME_INCOME_TYPE']}; {row['OCCUPATION_TYPE'] or 'Occupation not reported'}; {applicant.iloc[0]['YEARS_EMPLOYED']:.1f} years employed"},
-            {"Category": "Household", "Information": f"{row['NAME_FAMILY_STATUS']}; {row['CNT_CHILDREN']} children; household size {row['CNT_FAM_MEMBERS']}"},
-            {"Category": "Assets", "Information": f"Car: {'Yes' if row['FLAG_OWN_CAR'] == 'Y' else 'No'}; property: {'Yes' if row['FLAG_OWN_REALTY'] == 'Y' else 'No'}"},
-            {"Category": "Education", "Information": str(row["NAME_EDUCATION_TYPE"])},
-            {"Category": "Housing", "Information": str(row["NAME_HOUSING_TYPE"])},
-            {"Category": "Loan", "Information": str(row["NAME_CONTRACT_TYPE"])},
-        ]
-    )
-    st.subheader("4. Applicant Profile Analysis")
-    st.dataframe(profile, hide_index=True, use_container_width=True)
-
-
-def _render_shap_explanation(
-    prepared_dir: Path,
-    bundle: dict[str, Any],
-    applicant: pd.DataFrame,
-    probability: float | None = None,
-    threshold: float | None = None,
-) -> pd.DataFrame | None:
-    """Show explainable AI (SHAP) feature attributions and visual charts."""
-    st.subheader("3. Explainable AI (SHAP) Insights")
-    st.markdown(
-        "SHAP (SHapley Additive exPlanations) breaks down the prediction by measuring "
-        "how much each borrower feature increases or decreases the payment-difficulty risk."
-    )
-    try:
-        import shap
-
-        model = bundle["model"]
-        background = pd.read_csv(
-            prepared_dir / "train_processed.csv",
-            usecols=APPLICATION_FEATURES,
-        ).sample(n=40, random_state=42)
-        preprocessor = model.named_steps["preprocessor"]
-        classifier = model.named_steps["classifier"]
-        transformed_background = preprocessor.transform(background)
-        transformed_applicant = preprocessor.transform(applicant)
-        if hasattr(transformed_background, "toarray"):
-            transformed_background = transformed_background.toarray()
-            transformed_applicant = transformed_applicant.toarray()
-        transformed_names = list(preprocessor.get_feature_names_out())
-
-        def predict_probability(values: np.ndarray) -> np.ndarray:
-            raw_probability = classifier.predict_proba(values)[
-                :, list(model.classes_).index(1)
-            ]
-            clipped = np.clip(raw_probability, 1e-6, 1 - 1e-6)
-            logits = np.log(clipped / (1 - clipped)).reshape(-1, 1)
-            return bundle["calibrator"].predict_proba(logits)[:, 1]
-
-        explainer = shap.Explainer(
-            predict_probability,
-            transformed_background,
-            algorithm="permutation",
-            feature_names=transformed_names,
-        )
-        shap_values = explainer(
-            transformed_applicant,
-            max_evals=2 * transformed_applicant.shape[1] + 1,
-        )
-        contributions = dict.fromkeys(APPLICATION_FEATURES, 0.0)
-        for transformed_name, contribution in zip(
-            transformed_names, shap_values.values[0]
-        ):
-            candidate = transformed_name.split("__", 1)[-1]
-            source_feature = next(
-                (
-                    feature
-                    for feature in sorted(APPLICATION_FEATURES, key=len, reverse=True)
-                    if candidate == feature or candidate.startswith(feature + "_")
-                ),
-                None,
+    by_type = reasons.groupby("Type")["Points"].sum()
+    by_type = by_type[by_type.abs() >= 0.05].sort_values()
+    if not by_type.empty:
+        st.markdown("**Which data types drove the result?**")
+        figure = go.Figure(
+            go.Bar(
+                x=by_type.to_numpy(),
+                y=by_type.index,
+                orientation="h",
+                marker={
+                    "color": [ORANGE if value > 0 else BLUE for value in by_type],
+                    "cornerradius": 4,
+                },
+                text=[f"{value:+.1f}" for value in by_type],
+                textposition="outside",
+                textfont={"color": INK},
+                cliponaxis=False,
+                hovertemplate="%{y}: %{x:+.2f} points<extra></extra>",
             )
-            if source_feature is not None:
-                contributions[source_feature] += float(contribution)
-
-        local = pd.DataFrame(
-            {
-                "Feature": APPLICATION_FEATURES,
-                "Factor": [
-                    FEATURE_LABELS.get(feature, feature)
-                    for feature in APPLICATION_FEATURES
-                ],
-                "Contribution": [
-                    contributions[feature] for feature in APPLICATION_FEATURES
-                ],
-            }
         )
-        local["Absolute_Contribution"] = local["Contribution"].abs()
-        local = local.sort_values("Absolute_Contribution", ascending=False)
-        top_factors = local.head(7).copy()
-        top_factors["Direction"] = np.where(
-            top_factors["Contribution"] >= 0,
-            "Increases Default Risk ⬆️",
-            "Decreases Default Risk ⬇️",
+        figure = _style(figure, height=90 + 34 * len(by_type), y_title="", y_range=None)
+        figure.update_layout(margin={"l": 200, "r": 45, "t": 10})
+        limit = float(by_type.abs().max()) * 1.3
+        figure.update_xaxes(
+            title="Total effect on estimated risk (percentage points)",
+            range=[-limit, limit], showgrid=True, gridcolor=GRID,
+            zeroline=True, zerolinecolor="#94a3b8",
         )
-
-        risk_up = top_factors[top_factors["Contribution"] > 0]
-        risk_down = top_factors[top_factors["Contribution"] < 0]
-        summary_bullets = []
-        if not risk_up.empty:
-            summary_bullets.append(
-                f"**Features elevating default risk**: {', '.join(risk_up['Factor'].head(3).tolist())}"
-            )
-        if not risk_down.empty:
-            summary_bullets.append(
-                f"**Features reducing default risk**: {', '.join(risk_down['Factor'].head(3).tolist())}"
-            )
-        for bullet in summary_bullets:
-            st.markdown(f"- {bullet}")
-
-        st.markdown("**Top Factors Influencing This Prediction:**")
-        display_df = top_factors[["Factor", "Direction", "Contribution"]].rename(
-            columns={"Contribution": "SHAP Contribution"}
-        )
-        st.dataframe(
-            display_df.style.format({"SHAP Contribution": "{:+.4f}"}),
-            hide_index=True,
-            use_container_width=True,
-        )
-
-        try:
-            import plotly.express as px
-            import plotly.graph_objects as go
-
-            chart_col1, chart_col2 = st.columns(2)
-            with chart_col1:
-                waterfall = top_factors.sort_values("Contribution")
-                waterfall_figure = go.Figure(
-                    go.Waterfall(
-                        orientation="v",
-                        measure=["relative"] * len(waterfall) + ["total"],
-                        x=waterfall["Factor"].tolist() + ["Final Estimate"],
-                        y=waterfall["Contribution"].tolist() + [0],
-                        connector={"line": {"color": "#7B8794"}},
-                        increasing={"marker": {"color": "#E74C3C"}},
-                        decreasing={"marker": {"color": "#27AE60"}},
-                        totals={"marker": {"color": "#2980B9"}},
-                    )
-                )
-                waterfall_figure.update_layout(
-                    title="SHAP Waterfall (Contribution to Risk)",
-                    yaxis_title="Contribution",
-                    showlegend=False,
-                    height=360,
-                )
-                st.plotly_chart(waterfall_figure, use_container_width=True)
-
-            with chart_col2:
-                bar_figure = px.bar(
-                    top_factors.sort_values("Contribution"),
-                    x="Contribution",
-                    y="Factor",
-                    orientation="h",
-                    color="Contribution",
-                    color_continuous_scale=["#27AE60", "#F1C40F", "#E74C3C"],
-                    title="Feature Direction and Magnitude",
-                )
-                bar_figure.update_layout(
-                    coloraxis_showscale=False,
-                    xaxis_title="Contribution to Payment-Difficulty Probability",
-                    height=360,
-                )
-                st.plotly_chart(bar_figure, use_container_width=True)
-        except ImportError:
-            st.info("Install Plotly for interactive charts.")
-
-        st.caption(
-            "Factors pointing right / red push the estimate toward higher payment-difficulty risk; "
-            "factors pointing left / green push it lower."
-        )
-        return local
-    except (ImportError, KeyError, OSError, ValueError, RuntimeError) as exc:
-        st.error(f"The supporting SHAP explanation could not be generated: {exc}")
-        return None
-
-
-def _apply_counterfactual_target(
-    feature_name: str,
-    target_value: float,
-    current_credit: float,
-    current_annuity: float,
-) -> None:
-    """Copy an actionable target into the matching applicant form fields."""
-    if feature_name == "AMT_ANNUITY":
-        st.session_state["cr_annuity"] = float(target_value)
-    elif feature_name == "AMT_CREDIT":
-        st.session_state["cr_credit"] = float(target_value)
-        if current_credit > 0:
-            st.session_state["cr_annuity"] = round(
-                current_annuity * (float(target_value) / current_credit), -2
-            )
-    elif feature_name == "AMT_INCOME_TOTAL":
-        st.session_state["cr_income"] = float(target_value)
-
-
-def _render_counterfactual_recourse(
-    bundle: dict[str, Any],
-    raw: pd.DataFrame,
-    probability: float,
-    threshold: float,
-) -> None:
-    """Render actionable recourse parameter changes when decision is NO, and what-if simulation."""
-    st.subheader("4. Actionable Recourse: Parameter Changes & Ideas to Achieve 'YES'")
-
-    if probability < threshold:
-        st.success(
-            f"✅ **Application Qualifies for Loan (YES)**: The estimated default probability "
-            f"({probability:.1%}) is safely below the {threshold:.1%} cutoff threshold. "
-            "Current loan parameters meet first-line credit risk criteria."
-        )
-        with st.expander("Explore Borrowing Capacity / What-If Simulator", expanded=False):
-            st.caption(
-                "The applicant is already approved under current terms. Use the simulator below "
-                "if the applicant wishes to test a higher loan amount or adjusted installments."
-            )
-            _render_interactive_simulator(bundle, raw, probability, threshold, is_approved=True)
-        return
-
-    current_credit = float(raw.loc[0, "AMT_CREDIT"])
-    current_annuity = float(raw.loc[0, "AMT_ANNUITY"])
-    current_income = float(raw.loc[0, "AMT_INCOME_TOTAL"])
-    monthly_income = current_income / 12 if current_income > 0 else 0.0
-    gap_pp = (probability - threshold) * 100
-
-    # 1. Detailed breakdown of WHY the loan was not approved
-    with st.container(border=True):
-        st.markdown("### 📋 Why the Application Received 'NO'")
-        st.markdown(
-            f"The AI credit screening model calculated a payment-difficulty risk of **{probability:.1%}**, "
-            f"which exceeds the bank's maximum allowable policy cutoff of **{threshold:.1%}** by **+{gap_pp:.1f}%**.\n\n"
-            f"**Key Root Drivers Behind This Assessment:**\n"
-            f"- **Cash-Flow Debt Burden**: The proposed installment of **{current_annuity:,.0f}** requires "
-            f"**{(current_annuity / monthly_income):.1%}** of estimated monthly income ({monthly_income:,.0f}/mo), "
-            f"leaving limited cash reserve for living expenses.\n"
-            f"- **Loan Sizing Multiplier**: The requested facility of **{current_credit:,.0f}** is **{(current_credit / current_income):.1f}x** "
-            f"the borrower's gross annual income ({current_income:,.0f}).\n"
-            f"- **Thin-File Borrower Context**: Limited past borrowing records require relying on cash-flow coverage and asset support."
-        )
-
-    # 2. Exact Parameter Changes Needed to Get Approval
-    st.markdown("### 🎯 Exact Parameter Changes to Qualify for Approval (YES)")
-    st.markdown(
-        f"The model identified the following specific adjustments to loan parameters that will reduce "
-        f"default probability safely below the **{threshold:.1%}** threshold:"
-    )
-
-    counterfactuals = cr_compute_home_credit_counterfactuals(bundle, raw)
-
-    if counterfactuals:
-        cf_table_data = []
-        for i, cf in enumerate(counterfactuals, start=1):
-            cf_table_data.append(
-                {
-                    "Pathway": f"Option {i}: {cf['parameter']}",
-                    "Current Value": f"{cf['current_value']}",
-                    "Target Value for YES": f"{cf['suggested_value']}",
-                    "Required Change": (
-                        f"{cf['change_percent']:+.0f}%"
-                        if isinstance(cf["change_percent"], (int, float)) and cf["change_percent"] != 0
-                        else "-"
-                    ),
-                    "New Default Risk": f"{cf['new_probability']:.1%}",
-                    "Updated Decision": "YES ✅ (Approved)",
-                    "Action Description": cf["action"],
-                }
-            )
-
-        st.dataframe(
-            pd.DataFrame(cf_table_data)[
-                ["Pathway", "Current Value", "Target Value for YES", "Required Change", "New Default Risk", "Updated Decision", "Action Description"]
-            ],
-            hide_index=True,
-            use_container_width=True,
-        )
-
-        cols = st.columns(min(len(counterfactuals), 3))
-        for idx, cf in enumerate(counterfactuals[:3]):
-            with cols[idx]:
-                st.metric(
-                    label=cf["parameter"],
-                    value=f"{cf['suggested_value']}",
-                    delta=f"{cf['new_probability']:.1%} (YES)",
-                    delta_color="normal",
-                )
-                st.caption(cf["action"])
-                if cf.get("feature_name") in {
-                    "AMT_ANNUITY",
-                    "AMT_CREDIT",
-                    "AMT_INCOME_TOTAL",
-                }:
-                    st.button(
-                        "Apply target to applicant form",
-                        key=f"apply_counterfactual_{idx}",
-                        type="primary",
-                        use_container_width=True,
-                        on_click=_apply_counterfactual_target,
-                        args=(
-                            cf["feature_name"],
-                            float(cf["suggested_value"]),
-                            current_credit,
-                            current_annuity,
-                        ),
-                        help=(
-                            "Copies this suggested value into Requested credit. "
-                            "For a reduced loan amount, the proportional installment is updated too."
-                        ),
-                    )
-    else:
-        st.info(
-            "Single-factor parameter adjustments alone could not bring the probability below the cutoff. "
-            "Please review the strategic ideas and test combined adjustments below."
-        )
-
-    # 3. Strategic Ideas for Loan Officers (Brainstorming / Suggest Ideas)
-    st.markdown("### 💡 Strategic Advisory Ideas to Get This Loan Approved")
-    st.markdown(
-        "Bank officers can structure and present any of the following practical solutions to the customer:"
-    )
-
-    idea_col1, idea_col2 = st.columns(2)
-    with idea_col1:
-        with st.container(border=True):
-            st.markdown("#### 1. 📅 Extend Loan Tenure (Tenure Restructuring)")
-            st.markdown(
-                f"**Strategy**: Retain the requested loan amount (**{current_credit:,.0f}**) but extend the loan term "
-                "(e.g., from 24 to 36, 48, or 60 months).\n\n"
-                "**Why it works**: Spreading principal repayment reduces the monthly installment, lowering the monthly debt-service "
-                f"ratio below policy limits and cutting default probability into the approved zone (**YES**)."
-            )
-        with st.container(border=True):
-            st.markdown("#### 3. 💵 Higher Upfront Down Payment")
-            st.markdown(
-                "**Strategy**: If financing a vehicle, appliance, or property, ask the customer to increase their upfront cash down payment by 15% to 25%.\n\n"
-                "**Why it works**: Reduces the net borrowed amount and improves the loan-to-value (LTV) ratio, reducing credit risk."
-            )
-        with st.container(border=True):
-            st.markdown("#### 5. 📈 Stepped Credit-Builder Facility")
-            st.markdown(
-                "**Strategy**: Approve an initial smaller loan within approved risk limits. Once the borrower maintains 6–12 months of clean repayment records, offer a top-up loan.\n\n"
-                "**Why it works**: Allows thin-file borrowers to build a verified credit track record safely."
-            )
-
-    with idea_col2:
-        with st.container(border=True):
-            st.markdown("#### 2. 👥 Add an Eligible Co-Borrower or Guarantor")
-            st.markdown(
-                "**Strategy**: Include a working spouse, parent, or financial guarantor with verifiable income on the application.\n\n"
-                "**Why it works**: Combines household income, raising total debt-service capacity and lowering effective credit-to-income risk to qualifying levels (**YES**)."
-            )
-        with st.container(border=True):
-            st.markdown("#### 4. 🏠 Pledge Collateral (Secured Facility)")
-            st.markdown(
-                "**Strategy**: Convert the unsecured loan application into a secured facility by pledging property title, vehicle equity, or a bank fixed deposit.\n\n"
-                "**Why it works**: Backing the loan with tangible collateral substantially mitigates loss severity and qualifies the borrower under secured lending rules."
-            )
-
-    # 4. Interactive What-If Simulator
-    st.markdown("### 🎛️ Interactive 'What-If' Parameter Simulator")
+        figure.update_yaxes(showgrid=False, tickfont={"color": INK}, automargin=True)
+        _show_chart(figure, "credit_home_reason_types")
     st.caption(
-        "Test customized parameter combinations live with the applicant to see real-time changes in default risk and recommendation:"
+        "Stable means all five models trained on other samples also put this reason in "
+        "their top 10. Check by hand means two or fewer did. These cut-offs are our choice."
     )
-    _render_interactive_simulator(bundle, raw, probability, threshold, is_approved=False)
+    with st.expander("See every factor"):
+        table = reasons[reasons["Points"].abs() >= 0.05].iloc[::-1]
+        figure = go.Figure(
+            go.Bar(
+                x=table["Points"],
+                y=table["Reason"],
+                orientation="h",
+                marker={
+                    "color": [ORANGE if value > 0 else BLUE for value in table["Points"]],
+                    "cornerradius": 4,
+                },
+                text=[f"{value:+.1f}" for value in table["Points"]],
+                textposition="outside",
+                textfont={"color": INK},
+                cliponaxis=False,
+                hovertemplate="%{y}: %{x:+.2f} points<extra></extra>",
+            )
+        )
+        figure = _style(figure, height=110 + 30 * len(table), y_title="", y_range=None)
+        figure.update_layout(margin={"l": 330, "r": 45, "t": 10})
+        limit = float(table["Points"].abs().max() or 1) * 1.25
+        figure.update_xaxes(
+            title="Effect on estimated risk (percentage points)",
+            range=[-limit, limit],
+            showgrid=True,
+            gridcolor=GRID,
+            zeroline=True,
+            zerolinecolor="#94a3b8",
+        )
+        figure.update_yaxes(showgrid=False, tickfont={"color": INK}, automargin=True)
+        _show_chart(figure, "credit_home_reasons")
+        st.caption(
+            "Orange raises the estimate and blue lowers it, compared with a typical "
+            "applicant (SHAP values). This explains the model, not what causes difficulty."
+        )
+
+
+FORM_KEYS = {LOAN: "cr_credit", INSTALMENT: "cr_annuity", INCOME: "cr_income"}
+
+
+def _apply_counterfactual_target(changes: dict[str, float]) -> None:
+    """Copy suggested values into the matching form fields."""
+    for column, value in changes.items():
+        if column in FORM_KEYS:
+            st.session_state[FORM_KEYS[column]] = float(value)
+    st.session_state["cr_form_updated"] = True
+
+
+def _format_value(value: Any) -> str:
+    return f"{value:,.0f}" if isinstance(value, (int, float)) else str(value)
+
+
+def _burden_option(
+    bundle: dict[str, Any], raw: dict[str, Any], repayments: float
+) -> dict[str, Any] | None:
+    """Find the instalment that keeps all repayments under 30% of income."""
+    income, current = float(raw[INCOME]), float(raw[INSTALMENT])
+    target = np.floor((SERIOUS_BURDEN * income - repayments - 1) / 100) * 100
+    if (current + repayments) / income < SERIOUS_BURDEN or target <= 0:
+        return None
+    changed = {**raw, INSTALMENT: float(target)}
+    return {
+        "parameter": "Instalment under 30% of income (longer repayment period)",
+        "feature_name": INSTALMENT,
+        "current_value": current,
+        "suggested_value": float(target),
+        "changes": {INSTALMENT: float(target)},
+        "new_probability": cr24_predict(bundle, cr24_prepare_application(changed, bundle)),
+    }
+
+
+def _render_options(
+    bundle: dict[str, Any],
+    raw: dict[str, Any],
+    probability: float,
+    threshold: float,
+    submission: dict[str, Any],
+) -> None:
+    """Show loan changes to discuss with the applicant, and a what-if tool."""
+    burden = submission["cache"].get("burden_option")
+    if burden is not None:
+        text, button = st.columns([4, 1], vertical_alignment="center")
+        text.markdown(
+            f"- **{burden['parameter']}:** {_format_value(burden['current_value'])} → "
+            f"**{_format_value(burden['suggested_value'])}** "
+            f"(new estimate {burden['new_probability']:.1%}). This removes the serious "
+            "warning."
+        )
+        button.button(
+            "Use in form",
+            key="apply_burden_option",
+            use_container_width=True,
+            on_click=_apply_counterfactual_target,
+            args=(burden["changes"],),
+            help="Copies this value into the form. Assess the application again to use it.",
+        )
+    if probability >= threshold:
+        if "counterfactuals" not in submission["cache"]:
+            with st.spinner("Looking for changes that lower the risk…"):
+                submission["cache"]["counterfactuals"] = cr24_counterfactuals(bundle, raw)
+        options = submission["cache"]["counterfactuals"]
+        if options:
+            st.markdown("Any one of these changes would move the estimate out of the Higher level:")
+            for option in options:
+                text, button = st.columns([4, 1], vertical_alignment="center")
+                text.markdown(
+                    f"- **{option['parameter']}:** {_format_value(option['current_value'])} → "
+                    f"**{_format_value(option['suggested_value'])}** "
+                    f"(new estimate {option['new_probability']:.1%})"
+                )
+                button.button(
+                    "Use in form",
+                    key=f"apply_counterfactual_{option['feature_name']}",
+                    use_container_width=True,
+                    on_click=_apply_counterfactual_target,
+                    args=(option["changes"],),
+                    help="Copies this value into the form. Assess the application again to use it.",
+                )
+        else:
+            st.markdown(
+                "No single change that was tried moves the estimate out of the Higher level. "
+                "Try a combination below."
+            )
+    elif burden is None:
+        st.markdown("The risk is not Higher, so no change is needed. You can try other amounts below.")
+    if st.session_state.get("cr_form_updated"):
+        st.info(
+            "The form above now has the new value. Select **Assess application** again to "
+            "update the result."
+        )
+    if probability >= threshold or burden is not None:
+        st.caption(
+            "A longer repayment period lowers each instalment but usually raises total "
+            "interest. Income can include a co-borrower if it can be verified. These "
+            "changes lower the model's estimate; they do not guarantee repayment."
+        )
+    with st.expander("Try other amounts", expanded=False):
+        _render_interactive_simulator(bundle, raw, probability, threshold, submission)
 
 
 def _render_interactive_simulator(
     bundle: dict[str, Any],
-    raw: pd.DataFrame,
+    raw: dict[str, Any],
     current_probability: float,
     threshold: float,
-    is_approved: bool,
+    submission: dict[str, Any],
 ) -> None:
-    current_credit = float(raw.loc[0, "AMT_CREDIT"])
-    current_annuity = float(raw.loc[0, "AMT_ANNUITY"])
-    current_income = float(raw.loc[0, "AMT_INCOME_TOTAL"])
-
+    """Re-score the application with different amounts."""
+    run = submission["run"]  # A new assessment starts the simulator again.
     with st.container(border=True):
-        st.markdown("**Test Parameter Adjustments Below:**")
-        sim_col1, sim_col2 = st.columns(2)
-
-        sim_credit = sim_col1.number_input(
-            "Simulated Loan Amount",
-            min_value=10000.0,
-            max_value=max(current_credit * 2, 2000000.0),
-            value=float(current_credit),
-            step=10000.0,
-            key="sim_credit",
-            help="Adjust the requested loan amount to check effect on risk",
-        )
-        sim_annuity = sim_col2.number_input(
-            "Simulated Monthly Installment",
-            min_value=1000.0,
-            max_value=max(current_annuity * 2, 200000.0),
-            value=float(current_annuity),
-            step=1000.0,
-            key="sim_annuity",
-            help="Extend loan term to lower the installment amount",
-        )
-
-        sim_col3, sim_col4 = st.columns(2)
-        sim_income = sim_col3.number_input(
-            "Simulated Annual Income (applicant + co-signer)",
-            min_value=10000.0,
-            max_value=max(current_income * 3, 2000000.0),
-            value=float(current_income),
-            step=10000.0,
-            key="sim_income",
-            help="Add verifiable income from spouse or co-applicant",
-        )
-        sim_property = sim_col4.selectbox(
-            "Property Collateral Pledged",
-            ["No", "Yes"],
-            index=1 if raw.loc[0, "FLAG_OWN_REALTY"] == "Y" else 0,
-            key="sim_property",
-        )
-
-        sim_raw = raw.copy()
-        sim_raw.loc[0, "AMT_CREDIT"] = sim_credit
-        sim_raw.loc[0, "AMT_ANNUITY"] = sim_annuity
-        sim_raw.loc[0, "AMT_INCOME_TOTAL"] = sim_income
-        sim_raw.loc[0, "FLAG_OWN_REALTY"] = "Y" if sim_property == "Yes" else "N"
-
+        simulated = {}
+        for box, (column, label, step) in zip(
+            st.columns(3),
+            (
+                (LOAN, "Loan amount", 1000.0),
+                (INSTALMENT, "Monthly instalment", 100.0),
+                (INCOME, "Monthly income (with any co-borrower)", 1000.0),
+            ),
+        ):
+            simulated[column] = box.number_input(
+                label, min_value=0.0, value=float(raw[column]), step=step,
+                key=f"sim_{column}_{run}",
+            )
+        if simulated[INCOME] <= 0:
+            st.error("Income must be greater than zero.")
+            return
+        changed = {**raw, **simulated, OCCUPATION_INCOME: simulated[INCOME]}
         try:
-            sim_applicant = cr_prepare_home_credit_application(sim_raw)
-            sim_prob = cr_predict_home_credit_application(bundle, sim_applicant)
-            sim_decision = "YES" if sim_prob < threshold else "NO"
-            prob_delta = sim_prob - current_probability
-            sim_tier, _ = _classify_risk_category(sim_prob, threshold)
-
-            st.markdown("---")
-            res_col1, res_col2, res_col3 = st.columns(3)
-            res_col1.metric(
-                "Simulated Default Risk",
-                f"{sim_prob:.1%}",
-                delta=f"{prob_delta:+.1%}",
-                delta_color="inverse",
-            )
-            res_col2.metric(
-                "Simulated Recommendation",
-                f"{sim_decision} {'✅ (Give Loan)' if sim_decision == 'YES' else '❌ (Do Not Give Loan)'}",
-            )
-            res_col3.metric("Simulated Risk Tier", sim_tier)
-
-            if sim_decision == "YES":
-                st.success(
-                    f"🎉 **Adjusted Parameters Qualify for Approval!** "
-                    f"Default probability is reduced to **{sim_prob:.1%}** (below the {threshold:.1%} threshold). "
-                    "The recommendation changes to **YES (Give Loan)**!"
-                )
-            else:
-                st.warning(
-                    f"Simulated default probability is **{sim_prob:.1%}**, which still meets or exceeds "
-                    f"the {threshold:.1%} cutoff. Try reducing the monthly installment or loan amount further."
-                )
-
-            st.markdown("**Comparison: Current Application vs. Simulated Terms**")
-            comp_df = pd.DataFrame(
-                [
-                    {
-                        "Parameter": "Requested Loan Amount",
-                        "Original Application": f"{current_credit:,.0f}",
-                        "Simulated Parameters": f"{sim_credit:,.0f}",
-                        "Difference": f"{sim_credit - current_credit:+,.0f}",
-                    },
-                    {
-                        "Parameter": "Monthly Installment",
-                        "Original Application": f"{current_annuity:,.0f}",
-                        "Simulated Parameters": f"{sim_annuity:,.0f}",
-                        "Difference": f"{sim_annuity - current_annuity:+,.0f}",
-                    },
-                    {
-                        "Parameter": "Annual Income",
-                        "Original Application": f"{current_income:,.0f}",
-                        "Simulated Parameters": f"{sim_income:,.0f}",
-                        "Difference": f"{sim_income - current_income:+,.0f}",
-                    },
-                    {
-                        "Parameter": "Default Risk (Probability)",
-                        "Original Application": f"{current_probability:.1%}",
-                        "Simulated Parameters": f"{sim_prob:.1%}",
-                        "Difference": f"{prob_delta:+.1%}",
-                    },
-                    {
-                        "Parameter": "Loan Recommendation",
-                        "Original Application": "YES" if current_probability < threshold else "NO",
-                        "Simulated Parameters": sim_decision,
-                        "Difference": "Approved ✅" if sim_decision == "YES" else "Not Approved ❌",
-                    },
-                ]
-            )
-            st.dataframe(comp_df, hide_index=True, use_container_width=True)
-        except Exception as exc:
-            st.error(f"Error evaluating simulated parameters: {exc}")
+            sim_probability = cr24_predict(bundle, cr24_prepare_application(changed, bundle))
+        except (KeyError, ValueError) as exc:
+            st.error(f"These values could not be scored: {exc}")
+            return
+        change = (sim_probability - current_probability) * 100
+        results = st.columns(2)
+        results[0].metric(
+            "New estimate",
+            f"{sim_probability:.1%}",
+            delta=f"{change:+.1f} points" if abs(change) >= 0.05 else None,
+            delta_color="inverse",
+        )
+        results[1].metric("Risk level", cr_risk_level(sim_probability, threshold))
 
 
 def render_credit_risk_assessment() -> None:
-    """Render the applicant questionnaire and its decision-support result."""
-    st.title("Applicant Credit Assessment")
-    st.caption("AI-Powered Credit Risk Screening & Decision Support System for Thin-File Borrowers")
+    """Render Component 1: the applicant assessment and the saved results."""
+    st.title("Credit Risk Assessment")
+    st.caption("Component 01 · For bank officers assessing applicants with little or no credit history")
     st.markdown(
-        "**Bank Decision-Support Workspace**  \n"
-        "Evaluate loan applicant eligibility, default risk probability, and SHAP explainability. "
-        "When an applicant is not recommended under requested terms, actionable parameter adjustments are provided to qualify for approval."
+        "Enter the application to see **how risky it looks, why, and what to check**. "
+        "You make the lending decision."
+    )
+    assess, helps, reliability, fairness, drivers = st.tabs(
+        [
+            "Assess an applicant",
+            "Which data helps?",
+            "How reliable is it?",
+            "Is it fair?",
+            "Why? (SHAP)",
+        ]
+    )
+    with assess:
+        _render_applicant_assessment()
+    with helps:
+        render_data_type_results()
+    with reliability:
+        render_model_results()
+    with fairness:
+        render_fairness_results()
+    with drivers:
+        render_explanation_results()
+    st.divider()
+    st.caption(
+        "Research prototype trained on public Home Credit data from one consumer lender. "
+        "It does not approve or reject loans and has not been validated for borrowers in "
+        "any particular country."
     )
 
-    prepared_dir = OUTPUT_ROOT / "home_credit" / "completion_run" / "prepared"
-    split_paths = tuple(
-        prepared_dir / filename
-        for filename in (
-            "train_processed.csv",
-            "validation_processed.csv",
-            "test_processed.csv",
-        )
+
+def _render_behaviour_inputs() -> dict[str, Any]:
+    """Ask for each type of past record. A type that is not ticked has no record."""
+    st.markdown("**Past records (optional)**")
+    st.caption(
+        "Tick each type of record the applicant has and fill it in. A type that is not "
+        "ticked counts as **no record**, not as zero."
     )
+    behaviour: dict[str, Any] = {}
+    for data_type, fields in BEHAVIOUR_FORM.items():
+        spec = BEHAVIOUR_INPUTS[data_type]
+        with st.container(border=True):
+            has = st.checkbox(
+                f"{DATA_TYPE_NAMES[data_type]}: the applicant has a record",
+                key=f"cr_has_{spec['flag']}",
+                help=BEHAVIOUR_HELP[data_type],
+            )
+            behaviour[spec["flag"]] = int(has)
+            if not has:
+                continue
+            for box, (column, label, kind, default) in zip(st.columns(len(fields)), fields):
+                if kind == "count":
+                    value = box.number_input(label, min_value=0, value=default, step=1, key=f"cr_{column}")
+                elif kind == "percent":
+                    value = box.number_input(
+                        label, min_value=0.0, max_value=100.0, value=default, step=1.0,
+                        key=f"cr_{column}",
+                    ) / 100
+                else:
+                    value = box.number_input(label, min_value=0.0, value=default, step=1000.0, key=f"cr_{column}")
+                behaviour[column] = float(value)
+    return behaviour
+
+
+def _render_applicant_assessment() -> None:
+    """Render the application form and its result."""
+    st.markdown(
+        "No credit history is needed: past records are optional. Amounts are monthly and "
+        "must be on the same scale as the Home Credit data; they are not converted to any "
+        "currency."
+    )
+    split_paths = tuple(PROCESSED_DIR / name for name in SPLIT_FILES)
     if not all(path.is_file() for path in split_paths):
-        _show_missing(split_paths[0])
+        _show_missing()
         return
 
-    if "cr_empty_form_initialized" not in st.session_state:
-        for key in ("cr_income", "cr_credit", "cr_annuity"):
-            st.session_state.pop(key, None)
-        st.session_state["cr_empty_form_initialized"] = True
+    # The amounts live in session state so that a suggested value can be copied
+    # into the form. They are missing on a new visit, when old results are cleared.
+    if "cr_income" not in st.session_state:
+        st.session_state["cr_income"] = 40000.0
+        st.session_state["cr_credit"] = 36000.0
+        st.session_state["cr_annuity"] = 3000.0
+        st.session_state.pop("cr_submission", None)
+        st.session_state.pop("cr_form_updated", None)
 
-    with st.form("applicant_credit_assessment"):
+    with st.container(border=True):
         applicant_reference = st.text_input(
             "Applicant reference",
-            value="",
+            value="Applicant 001",
             help="Application or borrower identifier for tracking and reporting.",
         )
-        st.subheader("Requested credit")
-        amount_cols = st.columns(2)
-        income = amount_cols[0].number_input(
-            "Annual income",
-            min_value=0.0,
-            value=None,
-            step=10000.0,
-            key="cr_income",
+        st.markdown("**Loan**")
+        loan_type = st.radio("Loan type", list(LOAN_TYPES), horizontal=True, key="cr_loan_type")
+        code = LOAN_TYPES[loan_type][0]
+        cols = st.columns(3)
+        requested_credit = cols[0].number_input(
+            "Requested loan amount", min_value=0.0, step=1000.0, key="cr_credit",
+            help="Half of the loans in the training data are between 20,000 and 63,000.",
         )
-        requested_credit = amount_cols[1].number_input(
-            "Requested loan amount",
-            min_value=0.0,
-            value=None,
-            step=10000.0,
-            key="cr_credit",
+        annuity = cols[1].number_input(
+            "Monthly instalment", min_value=0.0, step=100.0, key="cr_annuity",
+            help="The typical instalment in the data is about 7.6% of monthly income.",
         )
-        amount_cols = st.columns(2)
-        annuity = amount_cols[0].number_input(
-            "Estimated installment amount",
-            min_value=0.0,
-            value=None,
-            step=1000.0,
-            help="Enter the proposed monthly installment amount.",
-            key="cr_annuity",
+        term = cols[2].number_input("Number of instalments", min_value=0, value=12, step=1)
+        cols = st.columns(3)
+        goods_price = (
+            np.nan
+            if code == "CAL"
+            else cols[0].number_input("Price of the goods", min_value=0.0, value=30000.0, step=1000.0)
         )
-        st.subheader("Personal, household, and employment details")
-        employment_options = [
-            "Working",
-            "Commercial associate",
-            "Pensioner",
-            "State servant",
-            "Unemployed",
-            "Businessman",
-            "Student",
-            "Maternity leave",
-        ]
-        education_options = [
-            "Secondary / secondary special",
-            "Higher education",
-            "Incomplete higher",
-            "Lower secondary",
-            "Academic degree",
-        ]
-        family_options = [
-            "Married",
-            "Single / not married",
-            "Civil marriage",
-            "Separated",
-            "Widow",
-            "Unknown",
-        ]
-        housing_options = [
-            "House / apartment",
-            "With parents",
-            "Municipal apartment",
-            "Rented apartment",
-            "Office apartment",
-            "Co-op apartment",
-        ]
-        occupation_options = [
-            "Unknown / not reported",
-            "Laborers",
-            "Sales staff",
-            "Core staff",
-            "Managers",
-            "Drivers",
-            "High skill tech staff",
-            "Accountants",
-            "Medicine staff",
-            "Security staff",
-            "Cooking staff",
-            "Cleaning staff",
-            "Private service staff",
-            "Low-skill Laborers",
-            "Waiters/barmen staff",
-            "Secretaries",
-            "Realty agents",
-            "HR staff",
-            "IT staff",
-        ]
-        left, right = st.columns(2)
-        contract = left.selectbox("Loan product type", ["Select loan type", "Cash loans", "Revolving loans"])
-        income_type = right.selectbox("Employment / income category", ["Select category", *employment_options])
-        education = left.selectbox("Education category", ["Select category", *education_options])
-        family = right.selectbox("Family status", ["Select status", *family_options])
-        housing = left.selectbox("Housing category", ["Select category", *housing_options])
-        occupation = right.selectbox("Occupation", ["Select occupation", *occupation_options])
-        car = left.selectbox("Own a car", ["Select answer", "No", "Yes"])
-        property_owner = right.selectbox("Own property", ["Select answer", "No", "Yes"])
+        if code == "CAL":
+            cols[0].caption("Cash loans have no goods price.")
+        down_payment = cols[1].number_input("Down payment", min_value=0.0, value=0.0, step=1000.0)
+        rate = (
+            np.nan
+            if code == "REL"
+            else cols[2].number_input(
+                "Interest rate (% a year)", min_value=0.0, max_value=100.0,
+                value=42.0 if code == "CAL" else 0.0, step=1.0,
+                help="Enter 0 for an interest-free store loan.",
+            ) / 100
+        )
+        if code == "REL":
+            cols[2].caption("Revolving loans have no fixed interest rate in the data.")
+        offered = st.checkbox(
+            "The lender offered this loan to the applicant first (pre-offered)",
+            help="In the data, about 1 in 10 loans was offered by the lender before the applicant asked.",
+        )
 
-        detail_cols = st.columns(3)
-        children = detail_cols[0].number_input(
-            "Number of children", min_value=0, value=None, step=1
+        st.markdown("**Applicant**")
+        cols = st.columns(3)
+        income = cols[0].number_input(
+            "Monthly income", min_value=0.0, step=1000.0, key="cr_income",
+            help="Half of the incomes in the training data are between 30,000 and 60,000.",
         )
-        household = detail_cols[1].number_input(
-            "Household size", min_value=1, value=None, step=1
+        income_type = cols[1].selectbox("Income type", list(INCOME_TYPES))
+        family = cols[2].selectbox("Family status", list(FAMILY_STATES))
+        cols = st.columns(3)
+        employment_known = cols[0].checkbox(
+            "Employment start is known", value=True,
+            disabled=INCOME_TYPES[income_type] in NOT_EMPLOYED,
         )
-        years_employed = detail_cols[2].number_input(
-            "Years employed", min_value=0.0, value=None, step=1.0
+        years_employed = cols[1].number_input(
+            "Years with the current employer", min_value=0.0, value=4.0, step=1.0,
+            disabled=not employment_known or INCOME_TYPES[income_type] in NOT_EMPLOYED,
         )
-        st.markdown("**Existing Obligations & Credit Bureau Context (Optional)**")
-        additional_information_provided = st.checkbox(
-            "Include existing debts, repayments, and bureau history disclosures"
+
+    with st.container(border=True):
+        behaviour = _render_behaviour_inputs()
+
+    with st.expander("Existing debts and repayment record (optional)"):
+        st.caption(
+            "The model does not use these. They are added to your checks, your warnings, "
+            "and the report."
         )
-        additional_information = {
-            "provided": additional_information_provided,
-            "monthly_debt": "Not provided",
-            "outstanding_balance": "Not provided",
-            "missed_payments": "Not provided",
-            "credit_history": "Not provided",
-            "credit_utilisation": "Not provided",
+        provided = st.checkbox("The applicant gave this information")
+        debt_cols = st.columns(2)
+        debts = {
+            "provided": provided,
+            "repayments": debt_cols[0].number_input(
+                "Other monthly debt repayments", min_value=0.0, value=0.0, step=100.0
+            ),
+            "outstanding_balance": debt_cols[1].number_input(
+                "Outstanding loan balances", min_value=0.0, value=0.0, step=1000.0
+            ),
+            "missed_payments": debt_cols[0].number_input(
+                "Missed payments", min_value=0, value=0, step=1
+            ),
+            "credit_history": debt_cols[1].selectbox(
+                "Known credit record",
+                ["No known adverse history", "Adverse history", "Unknown / not reported"],
+            ),
         }
-        if additional_information_provided:
-            additional_cols = st.columns(2)
-            additional_information["monthly_debt"] = additional_cols[0].number_input(
-                "Existing monthly debt repayments",
-                min_value=0.0,
-                value=None,
-                step=1000.0,
-            )
-            additional_information["outstanding_balance"] = additional_cols[1].number_input(
-                "Outstanding loan balances",
-                min_value=0.0,
-                value=None,
-                step=10000.0,
-            )
-            additional_cols = st.columns(3)
-            additional_information["missed_payments"] = additional_cols[0].number_input(
-                "Previous missed payments",
-                min_value=0,
-                value=None,
-                step=1,
-            )
-            additional_information["credit_history"] = additional_cols[1].selectbox(
-                "Previous credit history",
-                ["Select history", "No known adverse history", "Adverse history", "Unknown / not reported"],
-            )
-            additional_information["credit_utilisation"] = additional_cols[2].number_input(
-                "Credit utilisation (%)",
-                min_value=0.0,
-                max_value=100.0,
-                value=None,
-                step=1.0,
-            )
-        submitted = st.form_submit_button(
-            "Run Credit Assessment", type="primary", use_container_width=True
-        )
-
-    if not submitted:
-        st.info("Complete the applicant information above and select **Run Credit Assessment**.")
-        return
-
-    missing_values = []
-    required_inputs = {
-        "Annual income": income,
-        "Requested loan amount": requested_credit,
-        "Estimated installment amount": annuity,
-        "Number of children": children,
-        "Household size": household,
-        "Years employed": years_employed,
-    }
-    missing_values.extend(label for label, value in required_inputs.items() if value is None)
-    required_choices = {
-        "Loan product type": contract,
-        "Employment / income category": income_type,
-        "Education category": education,
-        "Family status": family,
-        "Housing category": housing,
-        "Occupation": occupation,
-        "Own a car": car,
-        "Own property": property_owner,
-    }
-    missing_values.extend(
-        label for label, value in required_choices.items() if value.startswith("Select ")
+    submitted = st.button(
+        "Assess application", type="primary", use_container_width=True, key="cr_assess"
     )
-    if missing_values:
-        st.error("Complete the required applicant fields before running the assessment.")
-        st.write("Missing: " + ", ".join(missing_values))
-        return
+    # Keep the label white; a general text colour otherwise hides it.
+    st.markdown(
+        "<style>.st-key-cr_assess button, .st-key-cr_assess button p "
+        "{color: #ffffff !important;}</style>",
+        unsafe_allow_html=True,
+    )
 
-    if additional_information_provided and any(
-        additional_information[key] is None
-        for key in ("monthly_debt", "outstanding_balance", "missed_payments", "credit_utilisation")
-    ):
-        st.error("Complete the optional debt and credit-history fields, or uncheck that section.")
+    if submitted:
+        st.session_state.pop("cr_form_updated", None)
+        previous = st.session_state.get("cr_submission")
+        employed = employment_known and INCOME_TYPES[income_type] not in NOT_EMPLOYED
+        # Keep the application so its result stays visible when the simulator
+        # or another control on the page triggers a rerun.
+        st.session_state["cr_submission"] = {
+            "run": previous["run"] + 1 if previous else 1,
+            "cache": {},
+            "reference": applicant_reference,
+            "assessed_at": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"),
+            "additional_information": debts,
+            "raw": {
+                "loan_type": loan_type,
+                LOAN: requested_credit,
+                INSTALMENT: annuity,
+                TERM: float(term),
+                PRICE: goods_price,
+                DOWN_PAYMENT: down_payment,
+                RATE: rate,
+                OFFER: float(offered),
+                # One income answer fills both income fields of the data.
+                INCOME: income,
+                OCCUPATION_INCOME: income,
+                INCOME_TYPE: INCOME_TYPES[income_type],
+                FAMILY: FAMILY_STATES[family],
+                EMPLOYED_FROM: -years_employed * 365.25 if employed else np.nan,
+                **behaviour,
+            },
+        }
+    submission = st.session_state.get("cr_submission")
+    if submission is None:
+        st.info("Fill in the form and select **Assess application**.")
         return
+    _render_assessment_result(submission, split_paths)
 
+
+def _high_estimate_note(bundle: dict[str, Any]) -> str:
+    probability, target = bundle["test_probability"], bundle["test_target"]
+    high = probability >= RELIABLE_UP_TO
+    return (
+        f"**Do not rely on this estimate.** Only {int(high.sum()):,} of "
+        f"{len(probability):,} test applicants scored {RELIABLE_UP_TO:.0%} or more, and "
+        f"{int(target[high].sum()):,} of them had payment difficulty. Assess this "
+        "application by hand."
+    )
+
+
+def _render_assessment_result(submission: dict[str, Any], split_paths: tuple[Path, ...]) -> None:
+    """Score a submitted application and present it to the bank officer."""
+    raw = submission["raw"]
+    debts = submission["additional_information"]
+    cache = submission["cache"]
     signature = tuple(path.stat().st_mtime_ns for path in split_paths)
-    raw = pd.DataFrame(
-        [
-            {
-                "NAME_CONTRACT_TYPE": contract,
-                "FLAG_OWN_CAR": "Y" if car == "Yes" else "N",
-                "FLAG_OWN_REALTY": "Y" if property_owner == "Yes" else "N",
-                "CNT_CHILDREN": children,
-                "AMT_INCOME_TOTAL": income,
-                "AMT_CREDIT": requested_credit,
-                "AMT_ANNUITY": annuity,
-                "AMT_GOODS_PRICE": np.nan,
-                "NAME_INCOME_TYPE": income_type,
-                "NAME_EDUCATION_TYPE": education,
-                "NAME_FAMILY_STATUS": family,
-                "NAME_HOUSING_TYPE": housing,
-                "DAYS_EMPLOYED": -years_employed * 365.25,
-                "OCCUPATION_TYPE": (
-                    None if occupation == "Unknown / not reported" else occupation
-                ),
-                "CNT_FAM_MEMBERS": household,
-            }
-        ]
-    )
     validation_errors, validation_warnings = _validate_application(raw)
     if validation_errors:
         st.error("Please correct the following before assessment:")
@@ -1199,142 +949,209 @@ def render_credit_risk_assessment() -> None:
             st.write(f"- {error}")
         return
     try:
-        bundle = _load_application_only_model(str(prepared_dir), signature)
-        range_warnings = _out_of_training_range(raw, bundle)
-        applicant = cr_prepare_home_credit_application(raw)
-        probability = cr_predict_home_credit_application(bundle, applicant)
+        models = _load_form_models(signature)
+        bundle, without = models["with"], models["without"]
+        notices = validation_warnings + _out_of_training_range(raw, bundle)
+        applicant = cr24_prepare_application(raw, bundle)
+        probability = cr24_predict(bundle, applicant)
+        probability_without = cr24_predict(without, cr24_prepare_application(raw, without))
     except (ValueError, KeyError, OSError) as exc:
         st.error(f"Could not assess this application: {exc}")
         return
 
     threshold = float(bundle["threshold"])
-    loan_decision, loan_recommendation_msg = _evaluate_loan_recommendation(
-        probability, threshold
-    )
-    risk_tier, risk_color = _classify_risk_category(probability, threshold)
+    level = cr_risk_level(probability, threshold)
+    level_without = cr_risk_level(probability_without, threshold)
+    levels = bundle["risk_levels"].set_index("level")
+    in_level = 100 * levels.loc[level, "difficulty_rate"]
+    overall = 100 * levels["recorded_difficulty"].sum() / levels["applicants"].sum()
+    entered = any(raw.get(spec["flag"]) for spec in BEHAVIOUR_INPUTS.values())
 
-    st.subheader("1. Credit Risk Assessment – Main Output")
-    result_cols = st.columns(5)
-    result_cols[0].metric("Applicant", applicant_reference)
-    result_cols[1].metric("Default Risk (PD)", f"{probability:.1%}")
-    result_cols[2].metric("Risk Category", risk_tier)
-    result_cols[3].metric("Model Cutoff", f"{threshold:.1%}")
-    result_cols[4].metric("Loan Recommendation", f"{loan_decision} {'✅' if loan_decision == 'YES' else '❌'}")
+    # Reasons come first, because an unstable main reason is a warning.
+    reasons, reason_error = None, None
+    try:
+        # Reuse the result when the page reruns for the same application.
+        if "reasons" not in cache:
+            with st.spinner("Finding the main reasons…"):
+                points, _ = cr24_reason_points(bundle, applicant)
+                cache["reasons"] = _build_reasons(
+                    points, raw, applicant, cr24_reason_stability(bundle, applicant)
+                )
+        reasons = cache["reasons"]
+    except (KeyError, OSError, ValueError, RuntimeError) as exc:
+        reason_error = exc
 
-    if loan_decision == "YES":
-        st.success(f"### ✅ **Recommendation: YES (Give Loan)**\n\n{loan_recommendation_msg}")
+    repayments = debts["repayments"] if debts["provided"] else 0.0
+    burden = (float(raw[INSTALMENT]) + repayments) / float(raw[INCOME])
+    serious = []
+    if burden >= SERIOUS_BURDEN:
+        serious.append(
+            f"Instalments take {burden:.0%} of income"
+            + (", including the existing debts you entered" if repayments else "")
+            + ". The limit used here is 30%."
+        )
+    if debts["provided"] and debts["missed_payments"] > 0:
+        serious.append(f"You entered {debts['missed_payments']} missed payments.")
+    other = []
+    if not entered:
+        other.append(
+            "No past records were entered, so the applicant is treated as having no record "
+            "of any type."
+        )
+    if reasons is not None:
+        raising = _split_reasons(reasons)[0][1]
+        unstable = raising[raising["Stable_in"] <= UNSTABLE_AT_MOST]
+        if not unstable.empty:
+            other.append(
+                "These main reasons are not stable when the model is trained again: "
+                + "; ".join(unstable["Reason"]) + "."
+            )
+    if probability >= RELIABLE_UP_TO:
+        other.append(f"Estimates of {RELIABLE_UP_TO:.0%} or more are rare and not reliable for this model.")
+    other += notices
+    suggestion = cr_loan_suggestion(level, serious, other)
+    without_other = [
+        "This model does not use past records.",
+        *(note for note in other if not note.startswith(("No past", "These main"))),
+    ]
+    suggestion_without = cr_loan_suggestion(level_without, serious, without_other)
+    if "burden_option" not in cache:
+        cache["burden_option"] = _burden_option(bundle, raw, repayments)
+
+    st.subheader(f"Result: {submission['reference']}")
+    banner = {
+        SUGGESTION_GIVE: st.success,
+        SUGGESTION_CHECK: st.warning,
+        SUGGESTION_DECLINE: st.error,
+    }[suggestion]
+    banner(f"**Suggestion: {suggestion}.** {SUGGESTION_ADVICE[suggestion]}")
+    if serious or other:
+        lines = [f"- **Serious:** {text}" for text in serious] + [f"- {text}" for text in other]
+        st.markdown("**Why this suggestion:**\n" + "\n".join(lines))
     else:
-        gap = (probability - threshold) * 100
-        monthly_inc = income / 12 if income > 0 else 0.0
-        inst_pct = (annuity / monthly_inc * 100) if monthly_inc > 0 else 0.0
-        credit_income_mult = (requested_credit / income) if income > 0 else 0.0
-        st.error(
-            f"### ❌ **Recommendation: NO (Do Not Give Loan Under Current Terms)**\n\n"
-            f"**Why the Loan was Not Recommended (NO):**\n"
-            f"- **Elevated Default Risk**: Estimated payment-difficulty probability is **{probability:.1%}**, "
-            f"exceeding the bank policy cutoff of **{threshold:.1%}** by **+{gap:.1f} percentage points**.\n"
-            f"- **Repayment Stress**: The requested monthly installment ({annuity:,.0f}) absorbs "
-            f"**{inst_pct:.1f}%** of estimated monthly income ({monthly_inc:,.0f}/mo), indicating elevated repayment strain.\n"
-            f"- **High Loan Leverage**: Requested loan ({requested_credit:,.0f}) represents **{credit_income_mult:.1f}x** "
-            f"the applicant's annual income ({income:,.0f}).\n"
-            f"- **Next Steps & Recourse**: Review Section 4 below for specific parameter changes (e.g. extending tenure, lower credit amount, co-borrower) to turn this decision into **YES**."
-        )
+        st.markdown(f"**Why this suggestion:** {level} risk and no warnings.")
+    instalment_ratio = float(raw[INSTALMENT]) / float(raw[INCOME])
+    loan_ratio = float(raw[LOAN]) / float(raw[INCOME])
+    typical = bundle["ratios"]
+    tiles = st.columns(4)
+    tiles[0].metric(
+        "Estimated risk",
+        f"{probability:.1%}",
+        help="Estimated chance of payment difficulty, as recorded in the Home Credit data.",
+    )
+    tiles[1].metric(
+        "Risk level",
+        level,
+        help=(
+            f"Lower: below {0.7 * threshold:.1%}. Average: {0.7 * threshold:.1%} to "
+            f"{threshold:.0%}. Higher: {threshold:.0%} or more. These are research "
+            "levels, not your bank's lending policy."
+        ),
+    )
+    tiles[2].metric(
+        "Instalment / income",
+        f"{instalment_ratio:.0%}",
+        help=f"The typical applicant in the data pays {typical['instalment_to_income'][0]:.0%} of monthly income.",
+    )
+    tiles[3].metric(
+        "Loan / monthly income",
+        f"{loan_ratio:.1f}×",
+        help=f"The typical applicant in the data borrows {typical['loan_to_income'][0]:.1f} times monthly income.",
+    )
+    evidence = (
+        f"{in_level:.1f} of every 100 test applicants at this level had payment difficulty, "
+        f"against {overall:.1f} of every 100 overall"
+    )
+    st.markdown(f"**What this means:** {evidence}.")
+    if probability >= RELIABLE_UP_TO:
+        st.error(_high_estimate_note(bundle))
 
+    st.markdown("**With and without past records**")
+    comparison = pd.DataFrame(
+        {
+            "Model": ["Application details only", "With past records"],
+            "Estimated risk": [f"{probability_without:.1%}", f"{probability:.1%}"],
+            "Risk level": [level_without, level],
+            "Suggestion": [suggestion_without, suggestion],
+        }
+    )
+    st.dataframe(comparison, hide_index=True, width="stretch")
     st.caption(
-        f"Bank Policy Risk Cutoff: {threshold:.1%}. "
-        "Recommendation **YES** indicates default risk is within policy thresholds (applicant qualifies for loan). "
-        "Recommendation **NO** indicates elevated default risk exceeding the cutoff (loan not recommended under current terms). "
-        "See Section 4 below for actionable parameter adjustments and strategic advisory ideas to achieve YES."
-    )
-    st.caption(
-        "This tool provides first-line credit screening support. "
-        "It assists informed underwriting decisions and should be verified alongside standard bank policy checks."
+        "Both models were trained on the same applicants. The second one also uses the past "
+        "records entered above; a type that is not ticked counts as no record."
     )
 
-    if range_warnings:
-        st.warning(
-            "Note: One or more financial inputs exceed typical benchmark limits. "
-            "Verify applicant documentation for high-value entries."
-        )
-        for warning in range_warnings:
-            st.write(f"- {warning}")
+    st.subheader("Why this result?")
+    if reason_error is not None:
+        st.error(f"The reasons could not be calculated: {reason_error}")
+    if reasons is not None:
+        _render_reasons(reasons, probability)
 
-    if validation_warnings:
-        st.warning("Please review these affordability notes:")
-        for warning in validation_warnings:
-            st.write(f"- {warning}")
+    st.subheader("What could change it?")
+    _render_options(bundle, raw, probability, threshold, submission)
 
-    # 2. Financial Affordability Analysis (collapsed dropdown)
-    with st.expander("📊 Financial Affordability Analysis", expanded=False):
-        affordability_reasons = _render_affordability_summary(raw, applicant)
-        affordability_follow_up = _affordability_follow_up(affordability_reasons)
-        st.info(f"**Affordability guidance**: {affordability_follow_up}")
+    st.subheader("Check before you decide")
+    checks = _build_checks(raw, bundle, level, debts, entered)
+    st.markdown("\n".join(f"- {check}" for check in checks))
 
-    # 3. Explainable AI (SHAP) Insights (collapsed dropdown)
-    with st.expander("🔍 Explainable AI (SHAP) Insights — Why This Decision?", expanded=False):
-        shap_factors = _render_shap_explanation(
-            prepared_dir, bundle, applicant, probability, threshold
-        )
-
-    # 4. Actionable Recourse: Parameter Changes to Achieve 'YES'
-    _render_counterfactual_recourse(bundle, raw, probability, threshold)
-
-    # 5. Applicant Profile & Collateral Review
-    _render_applicant_profile(raw, applicant)
-    _render_collateral_review(raw)
-
-    # 6. Bank Decision Support & Next Steps
-    recommendations = _render_next_steps(raw, applicant, probability)
-    _render_bank_decision_support(
-        probability,
-        threshold,
-        affordability_reasons,
-        recommendations,
-        shap_factors,
-        raw.loc[0, "OCCUPATION_TYPE"] is not None,
-        additional_information,
-        loan_decision=loan_decision,
-        risk_tier=risk_tier,
+    st.subheader("Your decision")
+    run = submission["run"]
+    decision = st.selectbox("Decision", OFFICER_DECISIONS, key=f"cr_decision_{run}")
+    notes = st.text_area(
+        "Reason for your decision",
+        key=f"cr_notes_{run}",
+        placeholder="For example: payslips checked, longer repayment period agreed",
     )
-
-    # 7. Summary & Download
+    st.caption("This is only added to the report you download. The app does not store it.")
     summary = _build_summary(
         raw,
-        applicant,
-        probability,
-        f"{loan_decision} ({'Give Loan' if loan_decision == 'YES' else 'Do Not Give Loan'})",
-        risk_tier,
-        threshold,
-        applicant_reference,
-        additional_information,
+        submission,
+        [
+            ("Suggestion", suggestion),
+            ("Risk level", level),
+            ("Estimated risk", f"{probability:.1%}"),
+            ("Meaning", evidence),
+            (
+                "Without past records",
+                f"{probability_without:.1%}, {level_without} risk, {suggestion_without}",
+            ),
+            ("Instalment / income", f"{instalment_ratio:.1%}"),
+            ("Loan / monthly income", f"{loan_ratio:.2f} times"),
+        ]
+        + [("Serious warning", text) for text in serious]
+        + [("Warning", text) for text in other],
+        reasons,
+        checks,
+        decision,
+        notes,
     )
-    st.subheader("7. Application Summary & Export")
-    st.caption("Review the assessment details below or download reports for bank records.")
-    st.dataframe(summary, hide_index=True, use_container_width=True)
-
-    dl_col1, dl_col2 = st.columns(2)
-    with dl_col1:
-        st.download_button(
-            "Download CSV Summary",
-            summary.to_csv(index=False).encode("utf-8-sig"),
-            f"{applicant_reference.replace(' ', '_')}_credit_assessment.csv",
-            "text/csv",
+    file_name = re.sub(r"[^\w-]+", "_", submission["reference"]).strip("_") or "applicant"
+    left, right = st.columns(2)
+    pdf_summary = _build_pdf(summary)
+    if pdf_summary is None:
+        left.warning("ReportLab is not installed, so the PDF is not available.")
+    else:
+        left.download_button(
+            "Download report (PDF)",
+            pdf_summary,
+            f"{file_name}_credit_assessment.pdf",
+            "application/pdf",
             use_container_width=True,
+            key="cr_download_pdf",
         )
-    with dl_col2:
-        pdf_summary = _build_pdf(summary)
-        if pdf_summary is None:
-            st.warning("ReportLab is not installed; PDF export unavailable.")
-        else:
-            st.download_button(
-                "Download PDF Report",
-                pdf_summary,
-                f"{applicant_reference.replace(' ', '_')}_credit_assessment.pdf",
-                "application/pdf",
-                use_container_width=True,
-            )
-
-    st.caption(
-        "Responsible AI notice: This tool is designed to support, not replace, credit officers. "
-        "Ensure fair lending policies and verify identity and income documentation."
+    right.download_button(
+        "Download report (CSV)",
+        summary.to_csv(index=False).encode("utf-8-sig"),
+        f"{file_name}_credit_assessment.csv",
+        "text/csv",
+        use_container_width=True,
+        key="cr_download_csv",
     )
+    # Keep the button labels white; a general text colour otherwise hides them.
+    st.markdown(
+        "<style>[class*='st-key-cr_download_'] button, "
+        "[class*='st-key-cr_download_'] button p {color: #ffffff !important;}</style>",
+        unsafe_allow_html=True,
+    )
+    with st.expander("See the full report"):
+        st.dataframe(summary, hide_index=True, use_container_width=True)

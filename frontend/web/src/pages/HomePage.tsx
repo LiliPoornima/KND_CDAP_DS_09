@@ -373,14 +373,18 @@ export default function HomePage() {
                   className="bg-card-ice flex h-full flex-col justify-between rounded-3xl border border-sky-200/80 p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-900/5"
                 >
                   <div>
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-blue-700 to-sky-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
-                        <Icon className="h-4 w-4" />
-                        COMPONENT {mod.number}
-                      </span>
+                    <div className="flex items-start gap-3.5">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-sky-200/80 bg-sky-100/80 text-blue-700">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-700">
+                          Component {mod.number}
+                        </div>
+                        <h3 className="mt-0.5 text-xl font-bold text-slate-900">{mod.title}</h3>
+                      </div>
                     </div>
-                    <h3 className="mt-4 text-xl font-bold text-slate-900">{mod.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">{mod.description}</p>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600">{mod.description}</p>
                     <ul className="mt-4 space-y-2">
                       {mod.highlights.map((h) => (
                         <li key={h} className="flex items-start gap-2 text-xs text-slate-700">

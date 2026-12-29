@@ -12,6 +12,7 @@ import CreditRiskPage from "./pages/CreditRiskPage";
 import FinancialInclusionPage from "./pages/FinancialInclusionPage";
 import FinancialWellbeingPage from "./pages/FinancialWellbeingPage";
 import MarketRiskPage from "./pages/MarketRiskPage";
+import IntegratedAssessmentPage from "./pages/IntegratedAssessmentPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminNotificationsPage from "./pages/AdminNotificationsPage";
 import Component02Layout from "./component02/Component02Layout";
@@ -128,6 +129,14 @@ export default function App() {
                 element={
                   <RequireAuth>
                     <MarketRiskPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/integrated-assessment"
+                element={
+                  <RequireAuth>
+                    <IntegratedAssessmentPage />
                   </RequireAuth>
                 }
               />

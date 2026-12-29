@@ -11,12 +11,15 @@ import {
   Cell,
 } from "recharts";
 import {
+  AlertTriangle,
   ArrowRight,
   Briefcase,
   CheckCircle2,
   Download,
   FileText,
   HelpCircle,
+  Loader2,
+  ShieldCheck,
   Sliders,
   Sparkles,
 } from "lucide-react";
@@ -51,6 +54,10 @@ export default function FinancialWellbeingPage() {
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const [assessResult, setAssessResult] = useState<any | null>(null);
   const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [tabLoading, setTabLoading] = useState(false);
+  const [exportingType, setExportingType] = useState<"pdf" | "txt" | null>(null);
+  const [whatIfLoading, setWhatIfLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Full What-If state
@@ -64,27 +71,44 @@ export default function FinancialWellbeingPage() {
   }, [isAssessmentFlow]);
 
   useEffect(() => {
-    apiGet<any>("/api/financial-capability/overview")
-      .then(setOverview)
-      .catch((err) =>
+    let active = true;
+    setInitialLoading(true);
+    Promise.all([
+      apiGet<any>("/api/financial-capability/overview"),
+      apiGet<any>("/api/financial-capability/schema"),
+    ])
+      .then(([ov, sc]) => {
+        if (!active) return;
+        setOverview(ov);
+        setSchema(sc);
+      })
+      .catch((err) => {
+        if (!active) return;
         setError(
           `Unable to connect to the FinSight API (${err.message}). Make sure the API server is running on port 8000.`
-        )
-      );
-    apiGet<any>("/api/financial-capability/schema")
-      .then(setSchema)
-      .catch((err) =>
-        setError(
-          `Unable to load questionnaire schema (${err.message}). Start the API server: python -m uvicorn frontend.api.server:app --host 127.0.0.1 --port 8000`
-        )
-      );
+        );
+      })
+      .finally(() => {
+        if (active) setInitialLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
     if (activeSection === "Dataset & Data Quality" && !dataQuality) {
-      apiGet<any>("/api/financial-capability/data-quality").then(setDataQuality).catch(() => {});
+      setTabLoading(true);
+      apiGet<any>("/api/financial-capability/data-quality")
+        .then(setDataQuality)
+        .catch((err) => setError(`Unable to load data quality report (${err.message}).`))
+        .finally(() => setTabLoading(false));
     } else if (activeSection === "Model Performance" && !modelPerf) {
-      apiGet<any>("/api/financial-capability/model-performance").then(setModelPerf).catch(() => {});
+      setTabLoading(true);
+      apiGet<any>("/api/financial-capability/model-performance")
+        .then(setModelPerf)
+        .catch((err) => setError(`Unable to load model performance metrics (${err.message}).`))
+        .finally(() => setTabLoading(false));
     }
   }, [activeSection, dataQuality, modelPerf]);
 
@@ -128,11 +152,14 @@ export default function FinancialWellbeingPage() {
       const strengthCount = res.strengths
         ? Object.values(res.strengths).reduce((acc: number, v: any) => acc + (Array.isArray(v) ? v.length : 0), 0)
         : 0;
+      const gapCount = gapArr.filter(
+        (g: any) => String(g.status || "").toLowerCase() === "possible improvement area"
+      ).length;
       recordFinancialWellbeing({
         predictedClass: res.prediction?.predicted_class || "—",
         confidence: res.prediction?.confidence || 0,
         lowConfidence: Boolean(res.prediction?.low_confidence),
-        gapCount: gapArr.filter((g: any) => String(g.status || "").toLowerCase().includes("gap")).length,
+        gapCount,
         strengthCount,
         topQuestions: qList,
       });
@@ -143,8 +170,25 @@ export default function FinancialWellbeingPage() {
     }
   }
 
+  async function handleExport(format: "pdf" | "txt") {
+    setError(null);
+    setExportingType(format);
+    try {
+      await apiDownload(
+        `/api/financial-capability/export/${format}`,
+        { response: answers },
+        `financial_wellbeing_assessment.${format}`
+      );
+    } catch (err: any) {
+      setError(err.message || `Failed to export ${format.toUpperCase()} report.`);
+    } finally {
+      setExportingType(null);
+    }
+  }
+
   async function handleRunWhatIf() {
     setError(null);
+    setWhatIfLoading(true);
     try {
       const res = await apiPost<any>("/api/financial-capability/what-if", {
         response: answers,
@@ -152,12 +196,50 @@ export default function FinancialWellbeingPage() {
       });
       setWhatIfResult(res);
     } catch (err: any) {
-      setError(err.message);
+      setError(err.message || "What-If simulation failed.");
+    } finally {
+      setWhatIfLoading(false);
     }
   }
 
   const specs: any[] = schema?.specs || [];
   const groups = Array.from(new Set(specs.map((s) => s.group)));
+
+  const selectedModelKey: string | undefined = overview?.metadata?.selected_model;
+  const overviewValidRows: number | undefined =
+    overview?.metadata?.dataset?.validation?.n_valid_target_rows ??
+    overview?.metadata?.dataset?.validation?.n_rows;
+  const overviewFeatureCount: number | undefined = overview?.metadata?.features?.n_features;
+  const overviewTestMacroF1: number | undefined =
+    selectedModelKey && overview?.metadata?.test_metrics?.[selectedModelKey]
+      ? overview.metadata.test_metrics[selectedModelKey].macro_f1
+      : undefined;
+
+  const guidanceRows: { area: string; guidance: string }[] =
+    assessResult?.guidance && typeof assessResult.guidance === "object" && !Array.isArray(assessResult.guidance)
+      ? Object.entries(assessResult.guidance).map(([area, text]) => ({
+          area,
+          guidance: String(text),
+        }))
+      : Array.isArray(assessResult?.guidance)
+      ? assessResult.guidance.map((g: any) =>
+          typeof g === "string" ? { area: "General", guidance: g } : g
+        )
+      : [];
+
+  const strengthsEntries: [string, string[]][] =
+    assessResult?.strengths && typeof assessResult.strengths === "object" && !Array.isArray(assessResult.strengths)
+      ? Object.entries(assessResult.strengths).map(([area, items]) => [
+          area,
+          Array.isArray(items) ? items.map(String) : [],
+        ])
+      : [];
+
+  const resilienceItems: any[] = Array.isArray(assessResult?.resilience)
+    ? assessResult.resilience
+    : [];
+
+  const capabilityGaps: any[] = Array.isArray(assessResult?.gaps) ? assessResult.gaps : [];
 
   const probData = assessResult?.prediction?.probabilities
     ? Object.entries(assessResult.prediction.probabilities).map(([k, v]) => ({
@@ -194,66 +276,101 @@ export default function FinancialWellbeingPage() {
       </div>
 
       {error && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-          {error}
+        <div className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+          <span>{error}</span>
         </div>
       )}
 
-      {activeSection === "Overview" && overview && (
-        <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <MetricCard
-              label="Selected Model"
-              value={overview.metadata?.selected_model || "—"}
-              tone="blue"
-              icon={<Briefcase className="h-4 w-4" />}
-            />
-            <MetricCard
-              label="Dataset Rows"
-              value={overview.metadata?.dataset?.n_rows?.toLocaleString() || "—"}
-              tone="sky"
-            />
-            <MetricCard
-              label="Features Used"
-              value={overview.metadata?.features?.n_selected || "—"}
-              tone="blue"
-            />
-            <MetricCard
-              label="Test Macro-F1"
-              value={
-                overview.metadata?.test_metrics?.macro_f1 !== undefined
-                  ? Number(overview.metadata.test_metrics.macro_f1).toFixed(4)
-                  : "—"
-              }
-              tone="sky"
-            />
+      {activeSection === "Overview" && (
+        initialLoading ? (
+          <div className="flex items-center gap-2 rounded-2xl border border-sky-100 bg-white p-6 text-sm text-slate-600">
+            <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+            Loading component overview and model metadata...
           </div>
-          <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-5 text-sm text-slate-700">
-            <strong>Bank Loan Notice:</strong> {overview.bank_loan_notice}
+        ) : overview ? (
+          <div className="space-y-6">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <MetricCard
+                label="Selected Model"
+                value={selectedModelKey || "—"}
+                tone="blue"
+                icon={<Briefcase className="h-4 w-4" />}
+              />
+              <MetricCard
+                label="Valid Dataset Rows"
+                value={overviewValidRows !== undefined ? overviewValidRows.toLocaleString() : "—"}
+                subtext={
+                  overview.metadata?.dataset?.validation?.n_rows
+                    ? `of ${overview.metadata.dataset.validation.n_rows.toLocaleString()} raw rows`
+                    : undefined
+                }
+                tone="sky"
+              />
+              <MetricCard
+                label="Approved Features"
+                value={overviewFeatureCount !== undefined ? String(overviewFeatureCount) : "—"}
+                tone="blue"
+              />
+              <MetricCard
+                label="Test Macro-F1"
+                value={overviewTestMacroF1 !== undefined ? Number(overviewTestMacroF1).toFixed(4) : "—"}
+                tone="sky"
+              />
+            </div>
+            <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-5 text-sm text-slate-700">
+              <strong>Bank Loan Notice:</strong> {overview.bank_loan_notice}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+            Overview metadata is currently unavailable. Verify that the FastAPI server is running.
+          </div>
+        )
       )}
 
-      {activeSection === "Dataset & Data Quality" && dataQuality && (
-        <div className="space-y-6">
-          <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-3">
-            <h3 className="text-base font-bold text-slate-900">Data Dictionary</h3>
-            <DataTable rows={dataQuality.data_dictionary || []} maxRows={60} />
+      {activeSection === "Dataset & Data Quality" && (
+        tabLoading && !dataQuality ? (
+          <div className="flex items-center gap-2 rounded-2xl border border-sky-100 bg-white p-6 text-sm text-slate-600">
+            <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+            Loading dataset and data quality report...
           </div>
-        </div>
+        ) : dataQuality ? (
+          <div className="space-y-6">
+            <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-3">
+              <h3 className="text-base font-bold text-slate-900">Data Dictionary</h3>
+              <DataTable rows={dataQuality.data_dictionary || []} maxRows={60} />
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+            Data quality metadata could not be loaded.
+          </div>
+        )
       )}
 
-      {activeSection === "Model Performance" && modelPerf && (
-        <div className="space-y-6">
-          <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-3">
-            <h3 className="text-base font-bold text-slate-900">
-              Model Metadata &amp; Held-Out Metrics
-            </h3>
-            <pre className="max-h-96 overflow-auto rounded-2xl bg-slate-900 p-4 text-xs text-sky-200">
-              {JSON.stringify(modelPerf.metadata?.test_metrics || modelPerf.metadata, null, 2)}
-            </pre>
+      {activeSection === "Model Performance" && (
+        tabLoading && !modelPerf ? (
+          <div className="flex items-center gap-2 rounded-2xl border border-sky-100 bg-white p-6 text-sm text-slate-600">
+            <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+            Loading held-out model performance metrics...
           </div>
-        </div>
+        ) : modelPerf ? (
+          <div className="space-y-6">
+            <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-3">
+              <h3 className="text-base font-bold text-slate-900">
+                Model Metadata &amp; Held-Out Metrics
+              </h3>
+              <pre className="max-h-96 overflow-auto rounded-2xl bg-slate-900 p-4 text-xs text-sky-200">
+                {JSON.stringify(modelPerf.metadata?.test_metrics || modelPerf.metadata, null, 2)}
+              </pre>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">
+            Model performance metrics could not be loaded.
+          </div>
+        )
       )}
 
       {activeSection === "Individual Assessment" && (
@@ -367,31 +484,21 @@ export default function FinancialWellbeingPage() {
                 <div className="flex items-center justify-end gap-2 rounded-2xl border border-sky-200 bg-white p-4">
                   <button
                     type="button"
-                    onClick={() =>
-                      apiDownload(
-                        "/api/financial-capability/export/txt",
-                        { response: answers },
-                        "financial_wellbeing_assessment.txt"
-                      )
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-sky-100"
+                    disabled={exportingType !== null}
+                    onClick={() => handleExport("txt")}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-sky-100 disabled:opacity-60"
                   >
                     <Download className="h-3.5 w-3.5" />
-                    TXT
+                    {exportingType === "txt" ? "Exporting..." : "TXT"}
                   </button>
                   <button
                     type="button"
-                    onClick={() =>
-                      apiDownload(
-                        "/api/financial-capability/export/pdf",
-                        { response: answers },
-                        "financial_wellbeing_assessment.pdf"
-                      )
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+                    disabled={exportingType !== null}
+                    onClick={() => handleExport("pdf")}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
                   >
                     <FileText className="h-3.5 w-3.5" />
-                    PDF Report
+                    {exportingType === "pdf" ? "Generating PDF..." : "PDF Report"}
                   </button>
                 </div>
               </div>
@@ -453,6 +560,144 @@ export default function FinancialWellbeingPage() {
                 </div>
               </div>
 
+              {/* Local SHAP Narrative Summary */}
+              {Array.isArray(assessResult.local_explanation?.narrative) &&
+                assessResult.local_explanation.narrative.length > 0 && (
+                  <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-2.5">
+                    <h4 className="text-sm font-bold text-slate-900">
+                      Key Model Attribution Factors (SHAP Narrative)
+                    </h4>
+                    <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700">
+                      {assessResult.local_explanation.narrative.map((line: string, idx: number) => (
+                        <li key={idx}>{line}</li>
+                      ))}
+                    </ul>
+                    <p className="text-[11px] text-slate-500">
+                      SHAP values reflect how each questionnaire input shifted the model output, not
+                      causal proof or verified financial facts.
+                    </p>
+                  </div>
+                )}
+
+              {/* Financial Capability Profile (4 Dimensions — Rule-Based) */}
+              <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-4">
+                <div>
+                  <h4 className="text-base font-bold text-slate-900">
+                    Financial Capability Profile (4 Dimensions · Rule-Based)
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Evaluated independently of the ML prediction using fixed codebook rules.
+                  </p>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {capabilityGaps.map((gap: any) => {
+                    const dimStrengths =
+                      strengthsEntries.find(([area]) => area === gap.area)?.[1] || [];
+                    const isGap = gap.status === "Possible improvement area";
+                    const isInsufficient = gap.status === "Insufficient information";
+                    return (
+                      <div
+                        key={gap.area}
+                        className="rounded-2xl border border-sky-100 bg-sky-50/30 p-4 space-y-2.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-slate-900">{gap.area}</span>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                              isGap
+                                ? "bg-amber-100 text-amber-800"
+                                : isInsufficient
+                                ? "bg-slate-200 text-slate-700"
+                                : "bg-emerald-100 text-emerald-800"
+                            }`}
+                          >
+                            {gap.status}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          Answered {gap.answered_count}/{gap.total_indicators} indicators
+                          {gap.strength ? ` · ${gap.strength}` : ""}
+                        </div>
+                        {dimStrengths.length > 0 && (
+                          <div className="space-y-1">
+                            <div className="text-[11px] font-bold text-emerald-700">Strengths</div>
+                            <ul className="list-disc pl-4 text-xs text-slate-700 space-y-0.5">
+                              {dimStrengths.map((s, i) => (
+                                <li key={i}>{s}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                        {Array.isArray(gap.reasons) && gap.reasons.length > 0 && (
+                          <div className="space-y-1">
+                            <div className="text-[11px] font-bold text-amber-800">
+                              Improvement Signals
+                            </div>
+                            <ul className="list-disc pl-4 text-xs text-slate-700 space-y-0.5">
+                              {gap.reasons.map((r: string, i: number) => (
+                                <li key={i}>{r}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Financial Resilience Assessment (6 Indicators) */}
+              <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-4">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-blue-600" />
+                  <div>
+                    <h4 className="text-base font-bold text-slate-900">
+                      Financial Resilience Indicators (6 Indicators)
+                    </h4>
+                    <p className="text-xs text-slate-500">
+                      Self-reported resilience signals presented individually without an unsupported
+                      composite score.
+                    </p>
+                  </div>
+                </div>
+                {resilienceItems.length === 0 ? (
+                  <p className="text-xs text-slate-500">No resilience indicators returned.</p>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {resilienceItems.map((item: any) => {
+                      const status = String(item.status || "Not provided");
+                      const badgeCls =
+                        status === "Supportive"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : status === "Watch"
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-slate-200 text-slate-700";
+                      return (
+                        <div
+                          key={item.variable || item.indicator}
+                          className="rounded-2xl border border-sky-100 bg-sky-50/30 p-4 space-y-1.5"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="text-xs font-bold text-slate-900">
+                              {item.indicator}
+                            </span>
+                            <span
+                              className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${badgeCls}`}
+                            >
+                              {status}
+                            </span>
+                          </div>
+                          <div className="text-xs font-semibold text-blue-800">
+                            {item.applicant_response || "Not answered"}
+                          </div>
+                          <p className="text-[11px] text-slate-600">{item.officer_note}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
               {/* Connected Loan Case Workflow Banner */}
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-5 py-4 text-xs">
                 <div className="space-y-0.5 text-slate-800">
@@ -482,15 +727,11 @@ export default function FinancialWellbeingPage() {
                     <CheckCircle2 className="h-4 w-4 text-blue-600" />
                     Bank Officer Guidance
                   </div>
-                  <DataTable
-                    rows={
-                      Array.isArray(assessResult.guidance)
-                        ? assessResult.guidance.map((g: any) =>
-                            typeof g === "string" ? { guidance: g } : g
-                          )
-                        : []
-                    }
-                  />
+                  {guidanceRows.length === 0 ? (
+                    <p className="text-xs text-slate-500">No guidance items generated.</p>
+                  ) : (
+                    <DataTable rows={guidanceRows} />
+                  )}
                 </div>
                 <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-3">
                   <div className="flex items-center gap-2 text-base font-bold text-slate-900">
@@ -514,33 +755,94 @@ export default function FinancialWellbeingPage() {
       )}
 
       {activeSection === "SHAP Explanation" && (
-        <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-4">
-          <h3 className="text-base font-bold text-slate-900">
-            Local &amp; Global SHAP Explanations
-          </h3>
-          {assessResult ? (
-            <DataTable rows={assessResult.local_explanation?.table || []} />
-          ) : (
-            <p className="text-sm text-slate-500">
-              Submit an Individual Assessment first to inspect local SHAP attributions.
-            </p>
-          )}
+        <div className="space-y-6">
+          <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-4">
+            <h3 className="text-base font-bold text-slate-900">
+              Individual Applicant SHAP Explanation
+            </h3>
+            {assessResult ? (
+              <div className="space-y-4">
+                {Array.isArray(assessResult.local_explanation?.narrative) &&
+                  assessResult.local_explanation.narrative.length > 0 && (
+                    <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700">
+                      {assessResult.local_explanation.narrative.map((line: string, i: number) => (
+                        <li key={i}>{line}</li>
+                      ))}
+                    </ul>
+                  )}
+                <DataTable rows={assessResult.local_explanation?.table || []} />
+              </div>
+            ) : (
+              <p className="text-sm text-slate-500">
+                Submit an Individual Assessment first to inspect local SHAP attributions.
+              </p>
+            )}
+          </div>
+
+          {Array.isArray(assessResult?.global_importance) &&
+            assessResult.global_importance.length > 0 && (
+              <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-4">
+                <h3 className="text-base font-bold text-slate-900">
+                  Global SHAP Feature Importance (Held-Out Test Sample)
+                </h3>
+                <DataTable rows={assessResult.global_importance} maxRows={31} />
+              </div>
+            )}
         </div>
       )}
 
       {activeSection === "Capability Gaps" && (
-        <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-4">
+        <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-6">
           <h3 className="text-base font-bold text-slate-900">
-            Identified Capability Gaps &amp; Strengths
+            Identified Capability Gaps, Strengths &amp; Resilience
           </h3>
           {assessResult ? (
-            <div className="space-y-4">
-              <DataTable rows={assessResult.gaps || []} />
-              <DataTable rows={assessResult.strengths || []} />
+            <div className="space-y-6">
+              <div className="space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-blue-800">
+                  Capability Assessment by Dimension
+                </h4>
+                <DataTable
+                  rows={capabilityGaps.map((g: any) => ({
+                    dimension: g.area,
+                    status: g.status,
+                    signal: g.strength || "—",
+                    answered: `${g.answered_count}/${g.total_indicators}`,
+                    reasons: Array.isArray(g.reasons) && g.reasons.length > 0 ? g.reasons.join("; ") : "None",
+                  }))}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                  Observed Financial Capability Strengths
+                </h4>
+                <DataTable
+                  rows={strengthsEntries.map(([area, items]) => ({
+                    dimension: area,
+                    strengths: items.length > 0 ? items.join("; ") : "No strengths triggered",
+                  }))}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-blue-800">
+                  Financial Resilience Indicators (6)
+                </h4>
+                <DataTable
+                  rows={resilienceItems.map((r: any) => ({
+                    indicator: r.indicator,
+                    status: r.status,
+                    response: r.applicant_response,
+                    officer_note: r.officer_note,
+                  }))}
+                />
+              </div>
             </div>
           ) : (
             <p className="text-sm text-slate-500">
-              Submit an Individual Assessment first to inspect capability gaps and strengths.
+              Submit an Individual Assessment first to inspect capability gaps, strengths, and
+              resilience indicators.
             </p>
           )}
         </div>
@@ -593,10 +895,11 @@ export default function FinancialWellbeingPage() {
               </div>
               <button
                 type="button"
+                disabled={whatIfLoading}
                 onClick={handleRunWhatIf}
-                className="rounded-xl bg-blue-700 px-5 py-2.5 text-xs font-bold text-white hover:bg-blue-800"
+                className="rounded-xl bg-blue-700 px-5 py-2.5 text-xs font-bold text-white hover:bg-blue-800 disabled:opacity-60"
               >
-                Run What-If Simulation
+                {whatIfLoading ? "Simulating..." : "Run What-If Simulation"}
               </button>
 
               {whatIfResult && (

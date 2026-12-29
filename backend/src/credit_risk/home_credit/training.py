@@ -10,6 +10,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from backend.src.credit_risk.common.cr_models import cr_create_model
+
 from .preprocessing import TARGET_COLUMN
 
 
@@ -198,4 +200,24 @@ def cr_create_home_credit_random_forest(
         ),
         scale_numeric=False,
         fit=False,
+    )
+
+
+def cr_train_home_credit_lightgbm(
+    train_df: pd.DataFrame,
+    target_column: str = TARGET_COLUMN,
+    *,
+    settings: dict[str, Any] | None = None,
+) -> Pipeline:
+    """Fit LightGBM with the same train-only preprocessing as the Random Forest.
+
+    It uses the shared project settings, without class weights.
+    """
+
+    template = cr_create_model("LightGBM", settings or {})
+    return _build_home_credit_pipeline(
+        train_df,
+        target_column=target_column,
+        classifier=template.named_steps["classifier"],
+        scale_numeric=False,
     )

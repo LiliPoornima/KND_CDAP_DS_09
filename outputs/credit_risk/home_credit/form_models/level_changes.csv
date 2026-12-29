@@ -1,0 +1,19 @@
+borrower_type,level_without,level_with,applicants,recorded_difficulty,difficulty_rate
+Thin-file,Average,Average,594,54,0.09090909090909091
+Thin-file,Average,Higher,556,68,0.1223021582733813
+Thin-file,Average,Lower,503,39,0.0775347912524851
+Thin-file,Higher,Average,435,49,0.11264367816091954
+Thin-file,Higher,Higher,2289,478,0.20882481432940148
+Thin-file,Higher,Lower,68,2,0.029411764705882353
+Thin-file,Lower,Average,643,46,0.07153965785381027
+Thin-file,Lower,Higher,271,30,0.11070110701107011
+Thin-file,Lower,Lower,3417,124,0.036289142522680715
+With bureau record,Average,Average,2732,206,0.07540263543191801
+With bureau record,Average,Higher,2402,348,0.14487926727726894
+With bureau record,Average,Lower,4889,282,0.05768050726119861
+With bureau record,Higher,Average,2607,243,0.09321058688147296
+With bureau record,Higher,Higher,8220,1607,0.19549878345498783
+With bureau record,Higher,Lower,1544,113,0.07318652849740932
+With bureau record,Lower,Average,2844,208,0.07313642756680731
+With bureau record,Lower,Higher,1404,196,0.1396011396011396
+With bureau record,Lower,Lower,26085,872,0.03342917385470577

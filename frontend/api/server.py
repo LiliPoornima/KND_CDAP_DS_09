@@ -27,6 +27,7 @@ from frontend.api.routes_component02 import router as component02_router
 from frontend.api.routes_credit_risk import router as credit_risk_router
 from frontend.api.routes_financial_capability import router as financial_capability_router
 from frontend.api.routes_financial_inclusion import router as financial_inclusion_router
+from frontend.api.routes_integrated import router as integrated_router
 
 app = FastAPI(
     title="FinSight AI Decision-Support API",
@@ -47,6 +48,7 @@ app.include_router(component02_router)
 app.include_router(credit_risk_router)
 app.include_router(financial_inclusion_router)
 app.include_router(financial_capability_router)
+app.include_router(integrated_router)
 
 
 @app.on_event("startup")

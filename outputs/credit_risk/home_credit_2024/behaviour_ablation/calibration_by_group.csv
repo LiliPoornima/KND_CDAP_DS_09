@@ -1,0 +1,278 @@
+borrower_type,bin,applicants,mean_predicted,observed_rate,model,scenario,data_type
+thin-file,0,10254,0.031378193020772056,0.02672127950068266,LightGBM,application only,
+thin-file,1,237,0.12646266627773683,0.13924050632911392,LightGBM,application only,
+thin-file,2,22,0.23401517647794445,0.18181818181818182,LightGBM,application only,
+thin-file,3,10,0.3500825521553737,0.2,LightGBM,application only,
+thin-file,4,3,0.4440277663444597,1.0,LightGBM,application only,
+with bureau record,0,268142,0.03772054211823116,0.023379403450410605,LightGBM,application only,
+with bureau record,1,11682,0.1261388464148224,0.07875363807567197,LightGBM,application only,
+with bureau record,2,945,0.23771932660741912,0.17566137566137566,LightGBM,application only,
+with bureau record,3,273,0.3364617767250293,0.2490842490842491,LightGBM,application only,
+with bureau record,4,67,0.43856320882055444,0.2537313432835821,LightGBM,application only,
+with bureau record,5,10,0.5261721709564502,0.4,LightGBM,application only,
+with bureau record,6,1,0.6049389234146779,1.0,LightGBM,application only,
+thin-file,0,10203,0.026222515998457936,0.02587474272272861,LightGBM,conventional,
+thin-file,1,294,0.13212619251655147,0.15306122448979592,LightGBM,conventional,
+thin-file,2,23,0.23534811765414315,0.17391304347826086,LightGBM,conventional,
+thin-file,3,4,0.3196082155493342,0.5,LightGBM,conventional,
+thin-file,4,2,0.46250533580016606,0.5,LightGBM,conventional,
+with bureau record,0,259268,0.03168875756760538,0.019767190706141906,LightGBM,conventional,
+with bureau record,1,18786,0.1322504728822582,0.08974768444586394,LightGBM,conventional,
+with bureau record,2,2399,0.23511802143289165,0.18632763651521467,LightGBM,conventional,
+with bureau record,3,508,0.33759749198834854,0.24606299212598426,LightGBM,conventional,
+with bureau record,4,118,0.43942283242503666,0.3644067796610169,LightGBM,conventional,
+with bureau record,5,31,0.5361060786678892,0.3870967741935484,LightGBM,conventional,
+with bureau record,6,9,0.6289160697742686,0.7777777777777778,LightGBM,conventional,
+with bureau record,7,1,0.7125779316814116,0.0,LightGBM,conventional,
+thin-file,0,9644,0.029828663793001045,0.02073828287017835,LightGBM,full,
+thin-file,1,731,0.1317958265602723,0.10807113543091655,LightGBM,full,
+thin-file,2,112,0.23207535566319074,0.19642857142857142,LightGBM,full,
+thin-file,3,31,0.3361900627073212,0.3548387096774194,LightGBM,full,
+thin-file,4,8,0.4522382873309553,0.5,LightGBM,full,
+with bureau record,0,250543,0.021890487056500166,0.013398897594424908,LightGBM,full,
+with bureau record,1,21163,0.13845985953754555,0.09549685772338515,LightGBM,full,
+with bureau record,2,6145,0.24084466957079784,0.1726606997558991,LightGBM,full,
+with bureau record,3,2119,0.34189970251609236,0.2543652666352053,LightGBM,full,
+with bureau record,4,788,0.443021247820484,0.3489847715736041,LightGBM,full,
+with bureau record,5,244,0.5445839944588861,0.47950819672131145,LightGBM,full,
+with bureau record,6,84,0.6351870981764405,0.6071428571428571,LightGBM,full,
+with bureau record,7,28,0.7333119052752091,0.6785714285714286,LightGBM,full,
+with bureau record,8,6,0.8185949894199984,0.8333333333333334,LightGBM,full,
+thin-file,0,10103,0.02929138247209174,0.025240027714540234,LightGBM,conventional + credit bureau records,credit bureau records
+thin-file,1,372,0.131606772705201,0.13440860215053763,LightGBM,conventional + credit bureau records,credit bureau records
+thin-file,2,37,0.2271158243501471,0.1891891891891892,LightGBM,conventional + credit bureau records,credit bureau records
+thin-file,3,13,0.34499362770142084,0.23076923076923078,LightGBM,conventional + credit bureau records,credit bureau records
+thin-file,4,1,0.4152496408557583,1.0,LightGBM,conventional + credit bureau records,credit bureau records
+with bureau record,0,254279,0.022860663539878173,0.01483016686395652,LightGBM,conventional + credit bureau records,credit bureau records
+with bureau record,1,19998,0.1370606924949808,0.1072107210721072,LightGBM,conventional + credit bureau records,credit bureau records
+with bureau record,2,4804,0.24001556997401843,0.17880932556203163,LightGBM,conventional + credit bureau records,credit bureau records
+with bureau record,3,1349,0.34027332962852563,0.27798369162342473,LightGBM,conventional + credit bureau records,credit bureau records
+with bureau record,4,470,0.4422135092109659,0.39787234042553193,LightGBM,conventional + credit bureau records,credit bureau records
+with bureau record,5,160,0.5442874994288704,0.4625,LightGBM,conventional + credit bureau records,credit bureau records
+with bureau record,6,45,0.639993874213492,0.4888888888888889,LightGBM,conventional + credit bureau records,credit bureau records
+with bureau record,7,13,0.7393837891859124,0.8461538461538461,LightGBM,conventional + credit bureau records,credit bureau records
+with bureau record,8,2,0.8393705139883723,1.0,LightGBM,conventional + credit bureau records,credit bureau records
+thin-file,0,10036,0.025533715420813063,0.023316062176165803,LightGBM,without credit bureau records,credit bureau records
+thin-file,1,411,0.1338587604258222,0.13138686131386862,LightGBM,without credit bureau records,credit bureau records
+thin-file,2,53,0.23319227771614254,0.2641509433962264,LightGBM,without credit bureau records,credit bureau records
+thin-file,3,19,0.3444848263949179,0.47368421052631576,LightGBM,without credit bureau records,credit bureau records
+thin-file,4,5,0.4630172701439184,0.8,LightGBM,without credit bureau records,credit bureau records
+thin-file,5,2,0.547125360404899,0.5,LightGBM,without credit bureau records,credit bureau records
+with bureau record,0,251748,0.025326545271395426,0.015495654384543273,LightGBM,without credit bureau records,credit bureau records
+with bureau record,1,21775,0.13730545527683002,0.08955223880597014,LightGBM,without credit bureau records,credit bureau records
+with bureau record,2,5341,0.2396500974627072,0.1780565437184048,LightGBM,without credit bureau records,credit bureau records
+with bureau record,3,1623,0.34132720734920174,0.24152803450400492,LightGBM,without credit bureau records,credit bureau records
+with bureau record,4,443,0.4379054157036365,0.35214446952595935,LightGBM,without credit bureau records,credit bureau records
+with bureau record,5,135,0.539371372370856,0.4444444444444444,LightGBM,without credit bureau records,credit bureau records
+with bureau record,6,46,0.6351928857840182,0.6739130434782609,LightGBM,without credit bureau records,credit bureau records
+with bureau record,7,9,0.7389233039560448,0.4444444444444444,LightGBM,without credit bureau records,credit bureau records
+thin-file,0,10151,0.023844850782992318,0.02531770268939021,LightGBM,conventional + previous applications,previous applications
+thin-file,1,318,0.13455717575377946,0.1320754716981132,LightGBM,conventional + previous applications,previous applications
+thin-file,2,42,0.23513586954332127,0.2619047619047619,LightGBM,conventional + previous applications,previous applications
+thin-file,3,10,0.33056288809276924,0.4,LightGBM,conventional + previous applications,previous applications
+thin-file,4,3,0.4240146086587641,0.6666666666666666,LightGBM,conventional + previous applications,previous applications
+thin-file,5,2,0.5237116229683565,0.0,LightGBM,conventional + previous applications,previous applications
+with bureau record,0,253743,0.02619528541433796,0.016410304914815384,LightGBM,conventional + previous applications,previous applications
+with bureau record,1,21168,0.1364809586384415,0.09514361300075586,LightGBM,conventional + previous applications,previous applications
+with bureau record,2,4582,0.23853950378361333,0.17001309471846354,LightGBM,conventional + previous applications,previous applications
+with bureau record,3,1192,0.3402801693392138,0.27768456375838924,LightGBM,conventional + previous applications,previous applications
+with bureau record,4,307,0.4384016980212575,0.30944625407166126,LightGBM,conventional + previous applications,previous applications
+with bureau record,5,103,0.5393740732380888,0.47572815533980584,LightGBM,conventional + previous applications,previous applications
+with bureau record,6,22,0.6290408526814673,0.5,LightGBM,conventional + previous applications,previous applications
+with bureau record,7,3,0.7179760162115466,0.6666666666666666,LightGBM,conventional + previous applications,previous applications
+thin-file,0,9624,0.02938788099034618,0.021093100581878636,LightGBM,without previous applications,previous applications
+thin-file,1,721,0.1333550867258781,0.0957004160887656,LightGBM,without previous applications,previous applications
+thin-file,2,147,0.23563405505019894,0.22448979591836735,LightGBM,without previous applications,previous applications
+thin-file,3,29,0.33992115284653357,0.3448275862068966,LightGBM,without previous applications,previous applications
+thin-file,4,5,0.44374677177383876,0.2,LightGBM,without previous applications,previous applications
+with bureau record,0,251017,0.021865025107593982,0.01342140173773091,LightGBM,without previous applications,previous applications
+with bureau record,1,20967,0.13868077255756253,0.09929889826870797,LightGBM,without previous applications,previous applications
+with bureau record,2,5966,0.2411089323872444,0.16828695943680858,LightGBM,without previous applications,previous applications
+with bureau record,3,2039,0.3417102210433068,0.2564982834722903,LightGBM,without previous applications,previous applications
+with bureau record,4,750,0.4417597519787934,0.372,LightGBM,without previous applications,previous applications
+with bureau record,5,259,0.5421965829793983,0.46332046332046334,LightGBM,without previous applications,previous applications
+with bureau record,6,87,0.638137551795466,0.45977011494252873,LightGBM,without previous applications,previous applications
+with bureau record,7,30,0.7363707035671422,0.8,LightGBM,without previous applications,previous applications
+with bureau record,8,5,0.8278753892421801,0.8,LightGBM,without previous applications,previous applications
+thin-file,0,10203,0.024435916790152317,0.02567872194452612,LightGBM,conventional + instalment payments,instalment payments
+thin-file,1,275,0.1336995920430398,0.15272727272727274,LightGBM,conventional + instalment payments,instalment payments
+thin-file,2,37,0.24400122147810915,0.1891891891891892,LightGBM,conventional + instalment payments,instalment payments
+thin-file,3,8,0.3363483156779676,0.375,LightGBM,conventional + instalment payments,instalment payments
+thin-file,4,3,0.4370167449915266,0.6666666666666666,LightGBM,conventional + instalment payments,instalment payments
+with bureau record,0,254919,0.02554534526143738,0.016679808095904972,LightGBM,conventional + instalment payments,instalment payments
+with bureau record,1,19930,0.13658665855462992,0.09247365780230808,LightGBM,conventional + instalment payments,instalment payments
+with bureau record,2,4465,0.23942778317480823,0.17581187010078386,LightGBM,conventional + instalment payments,instalment payments
+with bureau record,3,1281,0.3384721848342344,0.2654176424668228,LightGBM,conventional + instalment payments,instalment payments
+with bureau record,4,378,0.44151739205583307,0.41005291005291006,LightGBM,conventional + instalment payments,instalment payments
+with bureau record,5,108,0.5381137438855064,0.4166666666666667,LightGBM,conventional + instalment payments,instalment payments
+with bureau record,6,31,0.6338985232446138,0.5806451612903226,LightGBM,conventional + instalment payments,instalment payments
+with bureau record,7,8,0.7429391454926897,0.875,LightGBM,conventional + instalment payments,instalment payments
+thin-file,0,9617,0.02954280707769069,0.020276593532286575,LightGBM,without instalment payments,instalment payments
+thin-file,1,759,0.13088712233191588,0.11330698287220026,LightGBM,without instalment payments,instalment payments
+thin-file,2,116,0.23469186976862103,0.1896551724137931,LightGBM,without instalment payments,instalment payments
+thin-file,3,28,0.34146857180757706,0.39285714285714285,LightGBM,without instalment payments,instalment payments
+thin-file,4,4,0.47077607975848484,0.25,LightGBM,without instalment payments,instalment payments
+thin-file,5,2,0.5120970188544037,0.5,LightGBM,without instalment payments,instalment payments
+with bureau record,0,251109,0.022539217633535818,0.013902329267369947,LightGBM,without instalment payments,instalment payments
+with bureau record,1,21367,0.13838479514855487,0.09463190901858005,LightGBM,without instalment payments,instalment payments
+with bureau record,2,5769,0.2406165090293841,0.18356734269370775,LightGBM,without instalment payments,instalment payments
+with bureau record,3,1853,0.33945267246025584,0.25364274150026983,LightGBM,without instalment payments,instalment payments
+with bureau record,4,699,0.43988530195852266,0.3490701001430615,LightGBM,without instalment payments,instalment payments
+with bureau record,5,227,0.5401564524691405,0.47577092511013214,LightGBM,without instalment payments,instalment payments
+with bureau record,6,72,0.6384714792329487,0.4305555555555556,LightGBM,without instalment payments,instalment payments
+with bureau record,7,20,0.7454367702380102,0.8,LightGBM,without instalment payments,instalment payments
+with bureau record,8,4,0.826294187892943,1.0,LightGBM,without instalment payments,instalment payments
+thin-file,0,10103,0.02829010138568112,0.025141047213698902,LightGBM,conventional + tax registry,tax registry
+thin-file,1,380,0.12837072318314333,0.13157894736842105,LightGBM,conventional + tax registry,tax registry
+thin-file,2,38,0.23512979691335933,0.21052631578947367,LightGBM,conventional + tax registry,tax registry
+thin-file,3,3,0.3327440876150239,1.0,LightGBM,conventional + tax registry,tax registry
+thin-file,4,2,0.42233598857072846,0.5,LightGBM,conventional + tax registry,tax registry
+with bureau record,0,257739,0.031833680848117774,0.01954302608452737,LightGBM,conventional + tax registry,tax registry
+with bureau record,1,20243,0.13252403363570733,0.08714123400681717,LightGBM,conventional + tax registry,tax registry
+with bureau record,2,2497,0.23682966724170162,0.1766119343211854,LightGBM,conventional + tax registry,tax registry
+with bureau record,3,497,0.3373844929904355,0.29979879275653926,LightGBM,conventional + tax registry,tax registry
+with bureau record,4,101,0.44084875772217097,0.3069306930693069,LightGBM,conventional + tax registry,tax registry
+with bureau record,5,37,0.5378285110373808,0.4864864864864865,LightGBM,conventional + tax registry,tax registry
+with bureau record,6,4,0.6286877916072507,0.75,LightGBM,conventional + tax registry,tax registry
+with bureau record,7,2,0.7309818563270496,1.0,LightGBM,conventional + tax registry,tax registry
+thin-file,0,10054,0.02811728613838782,0.024070021881838075,LightGBM,without tax registry,tax registry
+thin-file,1,394,0.1327762020442717,0.13451776649746192,LightGBM,without tax registry,tax registry
+thin-file,2,59,0.2345680785402394,0.2033898305084746,LightGBM,without tax registry,tax registry
+thin-file,3,17,0.33700276788933087,0.47058823529411764,LightGBM,without tax registry,tax registry
+thin-file,4,2,0.446393410570017,0.5,LightGBM,without tax registry,tax registry
+with bureau record,0,253589,0.021263261748118108,0.014026633647358521,LightGBM,without tax registry,tax registry
+with bureau record,1,19520,0.13843383919028102,0.10251024590163935,LightGBM,without tax registry,tax registry
+with bureau record,2,5293,0.24084865336822814,0.19006234649537124,LightGBM,without tax registry,tax registry
+with bureau record,3,1779,0.3420159945085196,0.2715008431703204,LightGBM,without tax registry,tax registry
+with bureau record,4,634,0.4425652555941702,0.3753943217665615,LightGBM,without tax registry,tax registry
+with bureau record,5,221,0.5408476622510145,0.497737556561086,LightGBM,without tax registry,tax registry
+with bureau record,6,60,0.6429705881374019,0.55,LightGBM,without tax registry,tax registry
+with bureau record,7,22,0.7363016446940598,0.6818181818181818,LightGBM,without tax registry,tax registry
+with bureau record,8,2,0.8180491130039451,1.0,LightGBM,without tax registry,tax registry
+thin-file,0,10193,0.026252399327444716,0.025998234082213283,LightGBM,conventional + bank accounts,bank accounts
+thin-file,1,301,0.13018907954080228,0.1461794019933555,LightGBM,conventional + bank accounts,bank accounts
+thin-file,2,28,0.22740308975073703,0.14285714285714285,LightGBM,conventional + bank accounts,bank accounts
+thin-file,3,3,0.3406741739546408,1.0,LightGBM,conventional + bank accounts,bank accounts
+thin-file,4,1,0.4421346798071264,0.0,LightGBM,conventional + bank accounts,bank accounts
+with bureau record,0,259282,0.03173371738060905,0.01969670088937913,LightGBM,conventional + bank accounts,bank accounts
+with bureau record,1,18791,0.1325944893620701,0.09116066201905168,LightGBM,conventional + bank accounts,bank accounts
+with bureau record,2,2373,0.2354245548981589,0.18162663295406659,LightGBM,conventional + bank accounts,bank accounts
+with bureau record,3,530,0.3367773018136935,0.25660377358490566,LightGBM,conventional + bank accounts,bank accounts
+with bureau record,4,111,0.4359040976744938,0.36936936936936937,LightGBM,conventional + bank accounts,bank accounts
+with bureau record,5,27,0.5444654184367396,0.48148148148148145,LightGBM,conventional + bank accounts,bank accounts
+with bureau record,6,6,0.6385957334476914,0.6666666666666666,LightGBM,conventional + bank accounts,bank accounts
+thin-file,0,9633,0.02997160052514305,0.02076196408180214,LightGBM,without bank accounts,bank accounts
+thin-file,1,749,0.13085694648444876,0.1081441922563418,LightGBM,without bank accounts,bank accounts
+thin-file,2,111,0.23132089303052905,0.2072072072072072,LightGBM,without bank accounts,bank accounts
+thin-file,3,28,0.33096160981658646,0.35714285714285715,LightGBM,without bank accounts,bank accounts
+thin-file,4,4,0.4722777627441458,0.5,LightGBM,without bank accounts,bank accounts
+thin-file,5,1,0.5376851980516657,0.0,LightGBM,without bank accounts,bank accounts
+with bureau record,0,250504,0.021944297587217318,0.013400983617028071,LightGBM,without bank accounts,bank accounts
+with bureau record,1,21243,0.13866770940711262,0.09556089064633055,LightGBM,without bank accounts,bank accounts
+with bureau record,2,6136,0.24055331837374813,0.17323989569752282,LightGBM,without bank accounts,bank accounts
+with bureau record,3,2080,0.3417994803362848,0.25769230769230766,LightGBM,without bank accounts,bank accounts
+with bureau record,4,753,0.44116383557792843,0.3253652058432935,LightGBM,without bank accounts,bank accounts
+with bureau record,5,282,0.5382004167036558,0.5070921985815603,LightGBM,without bank accounts,bank accounts
+with bureau record,6,89,0.6382859604749518,0.4943820224719101,LightGBM,without bank accounts,bank accounts
+with bureau record,7,28,0.7373001771628216,0.8214285714285714,LightGBM,without bank accounts,bank accounts
+with bureau record,8,5,0.8235536832276326,0.8,LightGBM,without bank accounts,bank accounts
+thin-file,0,10276,0.04285083592262297,0.027831841183339822,Logistic Regression,application only,
+thin-file,1,246,0.11329379768766837,0.11788617886178862,Logistic Regression,application only,
+thin-file,2,4,0.2120352932822715,0.25,Logistic Regression,application only,
+with bureau record,0,275502,0.041762752892113744,0.025197639218590064,Logistic Regression,application only,
+with bureau record,1,5568,0.1194773809160339,0.08836206896551724,Logistic Regression,application only,
+with bureau record,2,50,0.22108168441801085,0.22,Logistic Regression,application only,
+thin-file,0,10388,0.03017133478402809,0.02849441663457836,Logistic Regression,conventional,
+thin-file,1,124,0.12640814055195915,0.14516129032258066,Logistic Regression,conventional,
+thin-file,2,12,0.2419037976185827,0.16666666666666666,Logistic Regression,conventional,
+thin-file,3,1,0.32628897558276243,0.0,Logistic Regression,conventional,
+thin-file,5,1,0.5023445472745905,0.0,Logistic Regression,conventional,
+with bureau record,0,266262,0.03529757091360863,0.022545462739707506,Logistic Regression,conventional,
+with bureau record,1,12928,0.13087030969517977,0.08918626237623763,Logistic Regression,conventional,
+with bureau record,2,1519,0.2370069165049325,0.13561553653719552,Logistic Regression,conventional,
+with bureau record,3,289,0.33609236309390944,0.20069204152249134,Logistic Regression,conventional,
+with bureau record,4,98,0.44702407518802895,0.16326530612244897,Logistic Regression,conventional,
+with bureau record,5,19,0.5365221087508638,0.2631578947368421,Logistic Regression,conventional,
+with bureau record,6,5,0.6398586990700054,0.8,Logistic Regression,conventional,
+thin-file,0,10368,0.03291967288459587,0.026909722222222224,Logistic Regression,full,
+thin-file,1,145,0.12583404653540908,0.22758620689655173,Logistic Regression,full,
+thin-file,2,11,0.22485413089799067,0.2727272727272727,Logistic Regression,full,
+thin-file,3,1,0.3065218258922924,1.0,Logistic Regression,full,
+thin-file,4,1,0.4029533301543697,0.0,Logistic Regression,full,
+with bureau record,0,256226,0.02488522268763882,0.01592734539039754,Logistic Regression,full,
+with bureau record,1,17384,0.13712245734485742,0.10354348826507133,Logistic Regression,full,
+with bureau record,2,4517,0.24110929569229922,0.16360416205446093,Logistic Regression,full,
+with bureau record,3,1672,0.34206065267168334,0.23026315789473684,Logistic Regression,full,
+with bureau record,4,727,0.4421656272588144,0.29160935350756534,Logistic Regression,full,
+with bureau record,5,337,0.5446322265254309,0.34421364985163205,Logistic Regression,full,
+with bureau record,6,167,0.6448749546425767,0.38323353293413176,Logistic Regression,full,
+with bureau record,7,60,0.7411831554813617,0.5833333333333334,Logistic Regression,full,
+with bureau record,8,28,0.8371904535128493,0.39285714285714285,Logistic Regression,full,
+with bureau record,9,2,0.9184356493073091,1.0,Logistic Regression,full,
+thin-file,0,10243,0.0340074357941916,0.025968954407888312,Random Forest,application only,
+thin-file,1,268,0.12767472270664196,0.16791044776119404,Random Forest,application only,
+thin-file,2,15,0.23379634036748836,0.3333333333333333,Random Forest,application only,
+with bureau record,0,273377,0.04002865694881382,0.02395958694403699,Random Forest,application only,
+with bureau record,1,7333,0.12463259238835879,0.10882312832401472,Random Forest,application only,
+with bureau record,2,404,0.2302466535804794,0.2301980198019802,Random Forest,application only,
+with bureau record,3,6,0.3172523377181682,0.6666666666666666,Random Forest,application only,
+thin-file,0,10232,0.022901893952107857,0.026583268178264268,Random Forest,conventional,
+thin-file,1,275,0.128662001041137,0.13454545454545455,Random Forest,conventional,
+thin-file,2,16,0.23033127219658536,0.3125,Random Forest,conventional,
+thin-file,3,3,0.33626234090211665,0.6666666666666666,Random Forest,conventional,
+with bureau record,0,263128,0.03412428187256361,0.02075795810404062,Random Forest,conventional,
+with bureau record,1,16900,0.12817387961751076,0.1006508875739645,Random Forest,conventional,
+with bureau record,2,1002,0.2328565269315246,0.25449101796407186,Random Forest,conventional,
+with bureau record,3,88,0.3268978599877567,0.29545454545454547,Random Forest,conventional,
+with bureau record,4,2,0.42291463917879635,0.5,Random Forest,conventional,
+thin-file,0,10125,0.021520939841132597,0.02528395061728395,Random Forest,full,
+thin-file,1,381,0.13006693996172408,0.13648293963254593,Random Forest,full,
+thin-file,2,17,0.22739812078164465,0.4117647058823529,Random Forest,full,
+thin-file,3,3,0.33749388019220533,0.3333333333333333,Random Forest,full,
+with bureau record,0,249245,0.024150584417623994,0.014455656081365724,Random Forest,full,
+with bureau record,1,24962,0.1375052252345975,0.09374248858264563,Random Forest,full,
+with bureau record,2,5484,0.23794849509432087,0.18800145878920496,Random Forest,full,
+with bureau record,3,1165,0.33836695511880693,0.3098712446351931,Random Forest,full,
+with bureau record,4,228,0.4353155609482924,0.42105263157894735,Random Forest,full,
+with bureau record,5,35,0.5323144146882887,0.4,Random Forest,full,
+with bureau record,6,1,0.6079129031678623,0.0,Random Forest,full,
+thin-file,0,10266,0.032128426266005886,0.026884862653419054,XGBoost,application only,
+thin-file,1,226,0.13005544645586525,0.12389380530973451,XGBoost,application only,
+thin-file,2,23,0.23751680083299456,0.34782608695652173,XGBoost,application only,
+thin-file,3,9,0.3365681274711045,0.3333333333333333,XGBoost,application only,
+thin-file,4,2,0.4139450156112888,0.5,XGBoost,application only,
+with bureau record,0,270123,0.03750699407548916,0.023493001336428218,XGBoost,application only,
+with bureau record,1,9731,0.12585564402300067,0.08642482786969478,XGBoost,application only,
+with bureau record,2,892,0.23927075064041875,0.1804932735426009,XGBoost,application only,
+with bureau record,3,268,0.34201194925908607,0.25,XGBoost,application only,
+with bureau record,4,83,0.44264464776243323,0.2891566265060241,XGBoost,application only,
+with bureau record,5,22,0.5363943094879375,0.2727272727272727,XGBoost,application only,
+with bureau record,6,1,0.603876507528156,0.0,XGBoost,application only,
+thin-file,0,10215,0.026694260371256183,0.025844346549192366,XGBoost,conventional,
+thin-file,1,278,0.13197380488267743,0.15467625899280577,XGBoost,conventional,
+thin-file,2,27,0.23524447716947214,0.25925925925925924,XGBoost,conventional,
+thin-file,3,4,0.34579096997768416,0.25,XGBoost,conventional,
+thin-file,4,2,0.436722448968504,0.5,XGBoost,conventional,
+with bureau record,0,259065,0.032644364076764784,0.019701619284735492,XGBoost,conventional,
+with bureau record,1,18705,0.13229526131589112,0.08949478748997594,XGBoost,conventional,
+with bureau record,2,2536,0.2363589331427347,0.17586750788643532,XGBoost,conventional,
+with bureau record,3,564,0.34049809222838223,0.23404255319148937,XGBoost,conventional,
+with bureau record,4,178,0.4379201298876074,0.3202247191011236,XGBoost,conventional,
+with bureau record,5,49,0.5411511073828796,0.40816326530612246,XGBoost,conventional,
+with bureau record,6,19,0.6368944756428695,0.5263157894736842,XGBoost,conventional,
+with bureau record,7,3,0.7361784963616284,0.3333333333333333,XGBoost,conventional,
+with bureau record,8,1,0.8108286470154366,1.0,XGBoost,conventional,
+thin-file,0,9963,0.02727529588085731,0.022683930543009132,XGBoost,full,
+thin-file,1,457,0.13433648745385163,0.14442013129102846,XGBoost,full,
+thin-file,2,88,0.23833126153728834,0.17045454545454544,XGBoost,full,
+thin-file,3,12,0.34046766095658637,0.5833333333333334,XGBoost,full,
+thin-file,4,6,0.43711529085376544,0.3333333333333333,XGBoost,full,
+with bureau record,0,252237,0.020926965542245886,0.013745009653619413,XGBoost,full,
+with bureau record,1,20009,0.13857578841010476,0.09710630216402619,XGBoost,full,
+with bureau record,2,5665,0.24106477030740664,0.18446601941747573,XGBoost,full,
+with bureau record,3,1990,0.3418111577387879,0.24874371859296482,XGBoost,full,
+with bureau record,4,804,0.4427279796440537,0.34577114427860695,XGBoost,full,
+with bureau record,5,276,0.5386664394661312,0.4855072463768116,XGBoost,full,
+with bureau record,6,93,0.6402719134596956,0.5268817204301075,XGBoost,full,
+with bureau record,7,38,0.7369522788867651,0.7105263157894737,XGBoost,full,
+with bureau record,8,8,0.8350113337194922,0.875,XGBoost,full,

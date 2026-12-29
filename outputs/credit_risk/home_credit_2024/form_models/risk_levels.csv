@@ -1,0 +1,13 @@
+level,applicants,recorded_difficulty,difficulty_rate,borrower_type,model,higher_risk_cutoff
+Lower,151461,2217,0.014637431417988789,All,Application only,0.05
+Average,60370,1607,0.026619181712771244,All,Application only,0.05
+Higher,79815,3937,0.04932656768777799,All,Application only,0.05
+Lower,6930,102,0.01471861471861472,Thin-file,Application only,0.05
+Average,1563,65,0.04158669225847729,Thin-file,Application only,0.05
+Higher,2033,149,0.07329070339399901,Thin-file,Application only,0.05
+Lower,189203,1454,0.0076848675760955165,All,With past records,0.05
+Average,26703,673,0.02520316069355503,All,With past records,0.05
+Higher,75740,5634,0.07438605756535516,All,With past records,0.05
+Lower,6905,86,0.012454742939898624,Thin-file,With past records,0.05
+Average,1272,47,0.036949685534591194,Thin-file,With past records,0.05
+Higher,2349,183,0.07790549169859515,Thin-file,With past records,0.05
