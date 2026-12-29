@@ -3,12 +3,11 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bell,
   Activity,
-  Briefcase,
   Calculator,
   CheckCheck,
   ClipboardCheck,
   FileText,
-  Folder,
+  Globe,
   History,
   Home,
   Landmark,
@@ -72,7 +71,6 @@ const SIDEBAR_SECTIONS = [
     ],
   },
 ];
-];
 
 const SIDEBAR_ITEMS = SIDEBAR_SECTIONS.flatMap((s) => s.items);
 
@@ -82,7 +80,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { user, isAdmin, signOut } = useAuth();
   const { loanCase, dbStatus, selectCase } = useLoanCase();
-  const component02Path = `/assessments/${encodeURIComponent(loanCase.applicantReference)}/component-02/overview`; 
+  const component02Path = `/assessments/${encodeURIComponent(loanCase.applicantReference)}/component-02`;
   const { isDark, toggleTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pinned, setPinned] = useState<boolean>(() => {
@@ -260,11 +258,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               )}
               {section.items.map((item) => {
                 const Icon = item.icon;
-                const active = currentPath === item.to;
+                const href = item.to === "/__component02__" ? component02Path : item.to;
+                const active = item.to === "/__component02__"
+                  ? pathname.startsWith("/assessments/") && pathname.includes("/component-02")
+                  : currentPath === item.to || pathname === item.to;
                 return (
                   <Link
                     key={item.to}
-                    to={item.to}
+                    to={href}
                     title={item.label}
                     onClick={() => setSidebarOpen(false)}
                     className={`flex items-center transition ${
@@ -328,33 +329,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
               </Link>
             </div>
           )}
-          {SIDEBAR_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const href = item.to === "/__component02__" ? component02Path : item.to;
-            const active = item.to === "/__component02__"
-              ? pathname.startsWith("/assessments/") && pathname.includes("/component-02/")
-              : pathname === item.to;
-            return (
-              <Link
-                key={item.to}
-                to={href}
-                title={item.label}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center transition ${
-                  isCollapsed
-                    ? "h-11 w-11 justify-center rounded-xl"
-                    : "gap-3 rounded-xl px-3 py-2.5 text-sm font-medium"
-                } ${
-                  active
-                    ? "bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 font-bold shadow-md shadow-sky-500/20"
-                    : "text-sky-100/90 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <Icon className={`h-4 w-4 shrink-0 ${active ? "text-slate-950" : "text-sky-300"}`} />
-                {!isCollapsed && <span className="truncate">{item.label}</span>}
-              </Link>
-            );
-          })}
         </nav>
       </div>
 
@@ -437,7 +411,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 Bank Officer Portal
               </span>
               <div className="text-sm font-bold text-slate-900 dark:text-white">
-                {pathname.startsWith("/assessments/") && pathname.includes("/component-02/")
+                {pathname.startsWith("/assessments/") && pathname.includes("/component-02")
                   ? "Component 02 · Financial Inclusion"
                   : pathname === "/admin/users"
                   ? "User Management"

@@ -116,4 +116,11 @@ def test_summary_marks_partial_and_schema_versions_change_reason():
     schema = json.loads((ROOT / "data/financial_inclusion/reference/component02_customer_assessment_form_schema_v2.0.json").read_text(encoding="utf-8"))
     assert schema["supersedes"] == "2O-W-v1.0"
     assert "account_mob" in schema["source_recovery_note"]
+    questions = {
+        question["source_variable"]: question
+        for section in schema["sections"]
+        for question in section["questions"]
+    }
+    assert [option["code"] for option in questions["con24"]["options"]] == [1, 2, 3, 4]
+    assert questions["con25"]["visibility_rule"] == "Display only when con24=2,3,4"
 

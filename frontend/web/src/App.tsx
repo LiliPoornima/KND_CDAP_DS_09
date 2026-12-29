@@ -15,16 +15,7 @@ import MarketRiskPage from "./pages/MarketRiskPage";
 import IntegratedAssessmentPage from "./pages/IntegratedAssessmentPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminNotificationsPage from "./pages/AdminNotificationsPage";
-import Component02Layout from "./component02/Component02Layout";
-import {
-  CustomerAssessmentPage,
-  FinancialInclusionOverviewPage,
-  FiveDimensionInsightsPage,
-  CustomerProfilePage,
-  InclusionGapsPage,
-  ShapExplanationsPage,
-  RecommendationsPage,
-} from "./component02/pages/index";
+import { CustomerAssessmentPage } from "./component02/pages";
 
 function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -54,17 +45,11 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   return <DashboardLayout>{children}</DashboardLayout>;
 }
 
-function RequireOfficer({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
-  if (!user) return <Navigate to="/?signin=1" replace />;
-  return <>{children}</>;
-}
-
 function FinancialInclusionRoute() {
   const [searchParams] = useSearchParams();
   const { loanCase } = useLoanCase();
   if (searchParams.get("flow") === "assessment") {
-    return <Navigate to={`/assessments/${encodeURIComponent(loanCase.applicantReference)}/component-02/overview`} replace />;
+    return <Navigate to={`/assessments/${encodeURIComponent(loanCase.applicantReference)}/component-02`} replace />;
   }
   return <FinancialInclusionPage />;
 }
@@ -159,20 +144,11 @@ export default function App() {
               <Route
                 path="/assessments/:caseId/component-02"
                 element={
-                  <RequireOfficer>
-                    <Component02Layout />
-                  </RequireOfficer>
+                  <RequireAuth>
+                    <CustomerAssessmentPage />
+                  </RequireAuth>
                 }
-              >
-                <Route index element={<Navigate to="assessment" replace />} />
-                <Route path="assessment" element={<CustomerAssessmentPage />} />
-                <Route path="overview" element={<FinancialInclusionOverviewPage />} />
-                <Route path="dimensions" element={<FiveDimensionInsightsPage />} />
-                <Route path="profile" element={<CustomerProfilePage />} />
-                <Route path="gaps" element={<InclusionGapsPage />} />
-                <Route path="explanations" element={<ShapExplanationsPage />} />
-                <Route path="recommendations" element={<RecommendationsPage />} />
-              </Route>
+              />
             </Routes>
           </BrowserRouter>
         </LoanCaseProvider>

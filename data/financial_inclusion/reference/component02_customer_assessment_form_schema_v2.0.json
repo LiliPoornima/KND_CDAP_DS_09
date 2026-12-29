@@ -142,16 +142,16 @@
             },
             {
               "label": "Don't know",
-              "code": 8
+              "code": 3
             },
             {
               "label": "Refused",
-              "code": 9
+              "code": 4
             }
           ],
           "required": false,
           "visibility_rule": "No codebook skip specified",
-          "validation_rule": "Accept only source codes 1,2,8,9; preserve DK/refusal/not-asked/missing state.",
+          "validation_rule": "Accept only source codes 1,2,3,4; preserve DK/refusal/not-asked/missing state.",
           "scoring_relevance": "upstream/context only",
           "help_text": "Used to derive internet_use; missing/non-substantive stays missing."
         },
@@ -179,7 +179,7 @@
             }
           ],
           "required": false,
-          "visibility_rule": "Display only when con24=2",
+          "visibility_rule": "Display only when con24=2,3,4",
           "validation_rule": "Accept only source codes 1,2,8,9; preserve DK/refusal/not-asked/missing state.",
           "scoring_relevance": "upstream/context only",
           "help_text": "Used to derive internet_use; not displayed is stored NOT_ASKED, not No."

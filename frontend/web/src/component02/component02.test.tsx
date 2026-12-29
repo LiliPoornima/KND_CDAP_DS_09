@@ -1,4 +1,3 @@
-import { ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -6,147 +5,135 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "../context/AuthContext";
 import { LoanCaseProvider } from "../context/LoanCaseContext";
 import { ThemeProvider } from "../context/ThemeContext";
+import DashboardLayout from "../components/DashboardLayout";
 import App from "../App";
-import Component02Layout from "./Component02Layout";
-import {
-  CustomerAssessmentPage, CustomerProfilePage, FinancialInclusionOverviewPage,
-  FiveDimensionInsightsPage, InclusionGapsPage, RecommendationsPage, ShapExplanationsPage,
-} from "./pages";
+import { MODEL_INPUTS, SOURCE_QUESTIONS, ADDITIONAL_CODED_QUESTIONS } from "./assessmentSchema";
+import { CustomerAssessmentPage } from "./pages";
 
-const base = "/assessments/APP-2026-0418/component-02";
-const fieldDefinitions: Array<{ key: string; label: string; dimension: string; choices: Array<[number, string]> }> = [
-  { key: "con1", label: "Mobile phone ownership", dimension: "Connectivity", choices: [[1,"Yes"],[2,"No"]] },
-  { key: "internet_use", label: "Recent internet use", dimension: "Connectivity", choices: [[1,"Yes"],[0,"No"]] },
-  { key: "account", label: "Financial account ownership", dimension: "Financial Access", choices: [[1,"Yes"],[0,"No"]] },
-  { key: "anydigpayment", label: "Digital payments", dimension: "Digital Financial Usage", choices: [[1,"Yes"],[0,"No"]] },
-  { key: "con18", label: "Phone security protection", dimension: "Digital Safety", choices: [[1,"Yes"],[2,"No"]] },
-  { key: "saved", label: "Saving money", dimension: "Financial Resilience", choices: [[1,"Yes"],[0,"No"]] },
-  { key: "fin24a", label: "Emergency funds", dimension: "Financial Resilience", choices: [[1,"Very difficult"],[2,"Somewhat difficult"],[3,"Not difficult at all"]] },
-  { key: "fin24b", label: "Income-loss buffer", dimension: "Financial Resilience", choices: [[1,"Less than 2 weeks"],[2,"About 1 month"],[3,"About 2 months"],[4,"More than 2 months"]] },
-];
-const fields = fieldDefinitions.map(({ key, label, dimension, choices }) => ({ key, label, dimension, options: [{ value: null, label: "Not available" }, ...choices.map(([value,text]) => ({ value, label: text }))] }));
-
-const completeResult = {
-  result: {
-    status: "success", dimension_scores: {
-      score_connectivity: 0.75, score_financial_access: 1, score_digital_financial_usage: 0.5,
-      score_digital_safety: 1, score_financial_resilience: 0.7,
-    },
-    profile: { cluster_id: 1, profile_name: "Connected and Digitally Included", profile_description: "Model-returned profile description." },
-    explanation: {
-      dimension_evidence: [{ dimension: "Connectivity", feature: "score_connectivity", individual_score: 0.75, cluster_mean_score: 0.8, difference_from_cluster_mean: -0.05, observation: "Model-returned evidence." }],
-      suggested_actions: [{ dimension: "Connectivity", reason: "Model-returned reason.", action: "Review connectivity barriers.", stakeholder: "Providers", monitor: "Later comparable score." }],
-    },
-    interpretation_limit: "Descriptive profile only.",
-  },
-  shap_global: [{ cluster_id: 1, feature: "educ", mean_absolute_shap_decision_score: 0.23, rank_within_cluster: 1 }],
-};
+const route = "/assessments/APP-2026-0418/component-02";
 
 function response(status: number, data: unknown) {
   return Promise.resolve({ ok: status >= 200 && status < 300, status, json: async () => data } as Response);
 }
-function mount(element: ReactElement, route = `${base}/overview`) {
-  return render(<ThemeProvider><AuthProvider><LoanCaseProvider><MemoryRouter initialEntries={[route]}>{element}</MemoryRouter></LoanCaseProvider></AuthProvider></ThemeProvider>);
-}
-function componentRoutes() {
-  return <Routes><Route path="/assessments/:caseId/component-02" element={<Component02Layout />}>
-    <Route path="assessment" element={<CustomerAssessmentPage />} />
-    <Route path="overview" element={<FinancialInclusionOverviewPage />} />
-    <Route path="dimensions" element={<FiveDimensionInsightsPage />} />
-    <Route path="profile" element={<CustomerProfilePage />} />
-    <Route path="gaps" element={<InclusionGapsPage />} />
-    <Route path="explanations" element={<ShapExplanationsPage />} />
-    <Route path="recommendations" element={<RecommendationsPage />} />
-  </Route></Routes>;
-}
-function installApiMock(assessResult: unknown = completeResult) {
-  const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
-    const url = String(input);
-    if (url === "/api/financial-inclusion/individual/schema") return response(200, { fields });
-    if (url === "/api/financial-inclusion/individual/assess") return response(200, assessResult);
-    if (url === "/api/financial-inclusion/overview") return response(200, { row_count: 100, economy_count: 4, cluster_distribution: [], cluster_names: {}, profile_descriptions: {} });
-    return response(503, { detail: "offline" });
-  });
-  vi.stubGlobal("fetch", fetchMock);
-  return fetchMock;
+
+function mountPage() {
+  return render(<ThemeProvider><AuthProvider><LoanCaseProvider><MemoryRouter initialEntries={[route]}><Routes><Route path="/assessments/:caseId/component-02" element={<DashboardLayout><CustomerAssessmentPage /></DashboardLayout>} /></Routes></MemoryRouter></LoanCaseProvider></AuthProvider></ThemeProvider>);
 }
 
-describe("Simplified Component 02 workflow", () => {
-  beforeEach(() => { localStorage.clear(); installApiMock(); });
+describe("Component 02 assessment-first workflow", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+      if (String(input) === "/api/component02/v1/assess") return response(200, {
+        status: "NOT_READY", application_reference: "APP-2026-0418",
+        message: "The backend withheld scoring because authoritative source definitions are unresolved.",
+        source_blockers: [
+          { variable: "receive_wages", source: "ts_wg_*", reason: "Wage macro definition unavailable." },
+          { variable: "receive_transfers", source: "ts_gt_*", reason: "Transfer macro definition unavailable." },
+        ], scores: null, profile: null, gaps: null, shap: null, recommendations: [],
+      });
+      return response(503, { detail: "offline" });
+    }));
+  });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-  it("uses the selected application reference and exposes the seven insight pages", () => {
-    mount(componentRoutes());
-    const nav = screen.getByRole("navigation", { name: "Component 02 navigation" });
-    expect(within(nav).getAllByRole("link")).toHaveLength(7);
-    expect(within(nav).getByRole("link", { name: "Customer Assessment" }).getAttribute("href")).toBe(`${base}/assessment`);
+  it("represents the 19-variable contract and approved source-question form", () => {
+    expect(MODEL_INPUTS).toHaveLength(19);
+    expect(new Set(MODEL_INPUTS.map(field => field.key)).size).toBe(19);
+    expect(SOURCE_QUESTIONS).toHaveLength(13);
+    expect(ADDITIONAL_CODED_QUESTIONS.map(field => field.key)).toEqual(["receive_wages", "receive_transfers"]);
+  });
+
+  it("uses the single integrated route and the existing FinSight sidebar", () => {
+    mountPage();
+    expect(screen.getByRole("heading", { name: "Customer Financial Inclusion Assessment" })).toBeTruthy();
+    expect(screen.getByText("3-Step Loan Assessment Progress")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Applicant Credit Risk Assessment/ }).getAttribute("href"))
+      .toBe("/applicant-assessment?flow=assessment");
+    expect(screen.getByRole("link", { name: /Financial Inclusion Profiling & Gap Analytics/ }).getAttribute("href"))
+      .toBe(route);
+    expect(screen.getByRole("link", { name: /Explainable Financial Well-being Assessment/ }).getAttribute("href"))
+      .toBe("/financial-wellbeing?flow=assessment");
+    const nav = screen.getByRole("navigation");
+    expect(within(nav).getByRole("link", { name: "Component 02 · Inclusion" }).getAttribute("href")).toBe(route);
+    expect(screen.queryByRole("navigation", { name: "Component 02 navigation" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Five-Dimension Insights" })).toBeNull();
     expect(screen.getAllByText("APP-2026-0418").length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("link", { name: /Step 3/ }).some(link => link.getAttribute("href") === "/financial-wellbeing?flow=assessment")).toBe(true);
-    expect(screen.queryByText(/server-verified authentication is unavailable/i)).toBeNull();
   });
 
-  it("loads existing assessment inputs and preserves wage/transfer missing states outside scoring", async () => {
+  it("keeps Step 2 in progress until a Component 02 assessment succeeds", async () => {
+    localStorage.setItem("finsight_active_loan_case", JSON.stringify({
+      applicantReference: "APP-2026-0418",
+      creditRisk: {
+        probability: 0.2, threshold: 0.3, recommendation: "YES", riskCategory: "Low Risk",
+        requestedCredit: 1000, income: 2000, annuity: 100, affordabilityConcerns: [],
+        updatedAt: "test",
+      },
+      financialInclusion: {
+        profileName: "Legacy profile", clusterId: 1, dimensionScores: {},
+        suggestedActionsCount: 0, updatedAt: "test",
+      },
+    }));
     const user = userEvent.setup();
-    mount(componentRoutes(), `${base}/assessment`);
-    expect(await screen.findByText("Additional wage and transfer responses")).toBeTruthy();
-    const wageLabel = screen.getByText("How were wage payments received?", { exact: true }).closest("label");
-    const wage = within(wageLabel as HTMLElement).getByRole("combobox");
-    await user.selectOptions(wage, "NOT_APPLICABLE");
-    expect((wage as HTMLSelectElement).value).toBe("NOT_APPLICABLE");
-    expect(screen.getByText(/not part of the existing eight-input scoring endpoint/i)).toBeTruthy();
+    mountPage();
+
+    expect(screen.getByText("1 of 3 Completed (33%)")).toBeTruthy();
+    expect(screen.getAllByText("In Progress").length).toBeGreaterThan(0);
+    expect(screen.getByText("Pending")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Run Financial Inclusion Assessment" }));
+    expect(await screen.findByText("Assessment not run.")).toBeTruthy();
+    expect(screen.getByText("1 of 3 Completed (33%)")).toBeTruthy();
+    expect(screen.getByText("Pending")).toBeTruthy();
+  });
+
+  it("preserves codes, missing states and conditional questionnaire routing", async () => {
+    const user = userEvent.setup();
+    mountPage();
+    expect(screen.getByText("con25", { exact: true })).toBeTruthy();
+    expect(screen.queryByLabelText(/past 3 months/i)).toBeNull();
+    const internetUse = screen.getByLabelText(/past 7 days/i);
+    await user.selectOptions(internetUse, "3");
+    expect(screen.getByLabelText(/past 3 months/i)).toBeTruthy();
+    expect((document.getElementById("c02-con25") as HTMLSelectElement).value).toBe("MISSING");
+    await user.selectOptions(internetUse, "1");
+    expect(screen.queryByLabelText(/past 3 months/i)).toBeNull();
+    await user.selectOptions(internetUse, "2");
+    expect(screen.getByLabelText(/past 3 months/i)).toBeTruthy();
+    const wage = document.getElementById("c02-receive_wages") as HTMLSelectElement;
+    expect(document.querySelectorAll("#c02-receive_wages")).toHaveLength(1);
+    expect(document.querySelectorAll("#c02-receive_transfers")).toHaveLength(1);
+    expect(within(wage).getByRole("option", { name: "5 · Don't know / refused" })).toBeTruthy();
+    await user.selectOptions(wage, "NOT_ASKED");
+    expect((wage as HTMLSelectElement).value).toBe("NOT_ASKED");
+    expect(document.getElementById("c02-receive_transfers")).toBeTruthy();
+  });
+
+  it("keeps assessment inputs in memory and blocks unsupported scoring without calling the old endpoint", async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.mocked(fetch);
+    mountPage();
+    await user.click(screen.getByRole("button", { name: "Run Financial Inclusion Assessment" }));
+    expect(await screen.findByText("Assessment not run.")).toBeTruthy();
+    expect(screen.getByText(/authoritative source definitions are unresolved/i)).toBeTruthy();
+    expect(screen.getByText(/Wage macro definition unavailable/i)).toBeTruthy();
+    expect(fetchMock.mock.calls.some(([input]) => String(input) === "/api/financial-inclusion/individual/assess")).toBe(false);
+    const request = fetchMock.mock.calls.find(([input]) => String(input) === "/api/component02/v1/assess");
+    expect(request).toBeTruthy();
+    const payload = JSON.parse(String(request?.[1]?.body));
+    expect(payload.application_reference).toBe("APP-2026-0418");
+    expect(Object.keys(payload.responses)).toHaveLength(15);
     expect(localStorage.getItem("finsight_component02_draft")).toBeNull();
+    expect(screen.getAllByText("No customer score calculated").length).toBe(5);
+    expect(screen.getByText("No recommendations generated.")).toBeTruthy();
   });
 
-  it("calls the existing analytical endpoint and navigates to actual computed results", async () => {
-    const user = userEvent.setup();
-    const fetchMock = installApiMock();
-    mount(componentRoutes(), `${base}/assessment`);
-    await screen.findByText("Additional wage and transfer responses");
-    for (const field of fields) {
-      const label = screen.getByText(field.label, { exact: true }).closest("label");
-      expect(label).not.toBeNull();
-      await user.selectOptions(within(label as HTMLElement).getByRole("combobox"), "1");
-    }
-    await user.click(screen.getByRole("button", { name: "Calculate Financial Inclusion Profile" }));
-    expect(await screen.findByText("Actual computed customer results")).toBeTruthy();
-    expect(screen.getAllByText("Connected and Digitally Included").length).toBeGreaterThan(0);
-    expect(fetchMock.mock.calls.some(([url]) => String(url) === "/api/financial-inclusion/individual/assess")).toBe(true);
-    expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/api/financial-inclusion/assessments"))).toBe(false);
-  });
-
-  it("shows an incomplete-data state and assigns no profile", async () => {
-    installApiMock({ result: { status: "incomplete", message: "A dimension is unavailable.", dimension_scores: { score_connectivity: null }, unavailable_dimensions: ["score_connectivity"] }, shap_global: [] });
-    const user = userEvent.setup();
-    mount(componentRoutes(), `${base}/assessment`);
-    await screen.findByText("Additional wage and transfer responses");
-    await user.click(screen.getByRole("button", { name: "Calculate Financial Inclusion Profile" }));
-    expect(await screen.findByText("Inputs are incomplete. No profile has been assigned.")).toBeTruthy();
-    expect(screen.queryByText("Connected and Digitally Included")).toBeNull();
-  });
-
-  it("does not show customer scores, gaps, SHAP, profile or recommendations without a computed result", () => {
-    mount(componentRoutes(), `${base}/dimensions`);
-    expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0);
-    cleanup();
-    mount(componentRoutes(), `${base}/profile`);
-    expect(screen.getByText("Profile unavailable for incomplete inputs")).toBeTruthy();
-    cleanup();
-    mount(componentRoutes(), `${base}/gaps`);
-    expect(screen.getByText(/No profile-relative customer gaps are available/i)).toBeTruthy();
-    cleanup();
-    mount(componentRoutes(), `${base}/explanations`);
-    expect(screen.getByText("SHAP context unavailable")).toBeTruthy();
-    expect(screen.queryByText(/fin11c/i)).toBeNull();
-    cleanup();
-    mount(componentRoutes(), `${base}/recommendations`);
-    expect(screen.getByText("Recommendations unavailable")).toBeTruthy();
-  });
-
-  it("uses existing login and redirects only the Step 2 assessment entry while preserving the old dashboard route", () => {
+  it("keeps Step 1, Step 3 and the legacy Financial Inclusion experience separate", () => {
     localStorage.setItem("finsight_officer_session", JSON.stringify({ officerId: "TEST-01", email: "test@example.invalid", role: "Credit Decision Officer", authMode: "local" }));
-    window.history.replaceState({}, "", "/financial-inclusion?flow=assessment");
+    window.history.replaceState({}, "", route);
     const first = render(<App />);
-    expect(screen.getByRole("heading", { name: "Financial Inclusion Overview" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Customer Financial Inclusion Assessment" })).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: /Back to Step 1/ }).some(link => link.getAttribute("href") === "/applicant-assessment?flow=assessment")).toBe(true);
+    expect(screen.getAllByRole("link", { name: /Continue to Step 3/ }).some(link => link.getAttribute("href") === "/financial-wellbeing?flow=assessment")).toBe(true);
     first.unmount();
     window.history.replaceState({}, "", "/financial-inclusion");
     render(<App />);

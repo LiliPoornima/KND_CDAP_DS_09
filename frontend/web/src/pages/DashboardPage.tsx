@@ -635,7 +635,7 @@ export default function DashboardPage() {
               )}
             </div>
             <Link
-              to="/financial-inclusion?flow=assessment"
+              to={`/assessments/${encodeURIComponent(loanCase.applicantReference)}/component-02`}
               className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-blue-700 hover:underline"
             >
               {loanCase.financialInclusion ? "Review Step 2 Profile" : "Run Step 2 Inclusion Form"}
