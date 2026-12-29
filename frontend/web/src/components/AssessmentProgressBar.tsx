@@ -104,7 +104,7 @@ export default function AssessmentProgressBar({ currentStep }: AssessmentProgres
               className="inline-flex items-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
             >
               <XCircle className="h-3.5 w-3.5" />
-              {cancelling ? "Cancelling..." : "Cancel Assessment"}
+              {cancelling ? "Cancelling..." : "Cancel"}
             </button>
           )}
 

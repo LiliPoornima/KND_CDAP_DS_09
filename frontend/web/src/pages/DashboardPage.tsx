@@ -12,7 +12,6 @@ import {
   Loader2,
   Plus,
   RefreshCw,
-  RotateCcw,
   Search,
   X,
 } from "lucide-react";
@@ -34,6 +33,8 @@ import {
   getSlaDaysPending,
   loadCaseDocuments,
   loadOfficerPreferences,
+  loadUnderwritingChecklist,
+  saveUnderwritingChecklist,
 } from "../utils/officerSettings";
 
 function getTimeGreeting(date: Date): { greeting: string; subtitle: string } {
@@ -62,6 +63,15 @@ function getTimeGreeting(date: Date): { greeting: string; subtitle: string } {
   };
 }
 
+const DECISION_REASONS = [
+  "Strong Repayment & Credit Profile",
+  "Verified Income & Collateral",
+  "Approved with Restructuring / Tenure Adjustment",
+  "High Debt-to-Income / Default Risk",
+  "Incomplete Documentation / Verification Pending",
+  "Other (See Underwriting Remarks)",
+];
+
 const APPROVAL_CHECKLIST = [
   "Verify applicant identity, income documentation, and collateral records",
   "Review applicant default risk assessment against bank lending policy",
@@ -83,15 +93,18 @@ export default function DashboardPage() {
     selectCase,
     saveOfficerDecision,
     cancelLoanCase,
-    resetLoanCase,
   } = useLoanCase();
-  const [refInput, setRefInput] = useState(loanCase.applicantReference);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [decisionStatus, setDecisionStatus] = useState<OfficerDecisionRecord["status"]>(
     loanCase.officerDecision?.status || "Pending"
   );
+  const [decisionReason, setDecisionReason] = useState<string>(DECISION_REASONS[0]);
+  const [decisionConditions, setDecisionConditions] = useState<string>("");
   const [decisionNotes, setDecisionNotes] = useState(loanCase.officerDecision?.notes || "");
+  const [checklistChecked, setChecklistChecked] = useState<number[]>(() =>
+    loadUnderwritingChecklist(loanCase.applicantReference)
+  );
   const [savedNotice, setSavedNotice] = useState(false);
   const [queueRefreshing, setQueueRefreshing] = useState(false);
 
@@ -132,10 +145,14 @@ export default function DashboardPage() {
   }
 
   useEffect(() => {
-    setRefInput(loanCase.applicantReference);
     setDecisionStatus(loanCase.officerDecision?.status || "Pending");
     setDecisionNotes(loanCase.officerDecision?.notes || "");
+    setChecklistChecked(loadUnderwritingChecklist(loanCase.applicantReference));
   }, [loanCase.applicantReference, loanCase.officerDecision]);
+
+  const selectedCaseRecord = casesList.find(
+    (c) => c.applicant_reference === loanCase.applicantReference
+  );
 
   const completedCount = [
     loanCase.creditRisk,
@@ -241,9 +258,24 @@ export default function DashboardPage() {
     return matchesStatus && matchesQuery;
   });
 
+  function toggleChecklistStep(index: number) {
+    setChecklistChecked((prev) => {
+      const next = prev.includes(index)
+        ? prev.filter((i) => i !== index)
+        : [...prev, index];
+      saveUnderwritingChecklist(loanCase.applicantReference, next);
+      return next;
+    });
+  }
+
   async function handleSaveDecision(e: React.FormEvent) {
     e.preventDefault();
-    await saveOfficerDecision(decisionStatus, decisionNotes);
+    const parts = [
+      decisionReason ? `Reason: ${decisionReason}` : null,
+      decisionConditions.trim() ? `Conditions: ${decisionConditions.trim()}` : null,
+      decisionNotes.trim() ? `Remarks: ${decisionNotes.trim()}` : null,
+    ].filter(Boolean);
+    await saveOfficerDecision(decisionStatus, parts.join(" | "));
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 3000);
   }
@@ -468,10 +500,16 @@ export default function DashboardPage() {
               Active Loan Case · {completedCount}/3 Assessment Steps Completed
             </div>
             <h2 className="mt-2 text-xl font-bold text-slate-900">
-              Loan Application Dossier ({loanCase.applicantReference})
+              Loan Application Dossier ({loanCase.applicantReference}
+              {selectedCaseRecord?.applicant_name ? ` · ${selectedCaseRecord.applicant_name}` : ""})
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Complete each assessment step below—results sync here for your final underwriting decision.
+              {selectedCaseRecord
+                ? `Status: ${selectedCaseRecord.status} · Requested: ${formatCurrencyAmount(
+                    selectedCaseRecord.requested_amount,
+                    prefs.currencyFormat
+                  )} · Updated ${formatOfficerDate(selectedCaseRecord.updated_at, prefs.dateFormat)}`
+                : "Select any application from the queue below or create a new case to sync results here."}
             </p>
           </div>
 
@@ -497,33 +535,6 @@ export default function DashboardPage() {
             >
               <Download className="h-3.5 w-3.5" />
               Export Dossier
-            </button>
-            <input
-              type="text"
-              value={refInput}
-              onChange={(e) => setRefInput(e.target.value)}
-              placeholder="Applicant Ref (e.g. APP-2026-0418)"
-              className="rounded-xl border border-sky-200 bg-sky-50/50 px-3 py-2 text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={() => setApplicantReference(refInput)}
-              className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-bold text-blue-700 hover:bg-sky-100"
-            >
-              Set Active Case
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                resetLoanCase();
-                setRefInput("APP-2026-0418");
-                setDecisionStatus("Pending");
-                setDecisionNotes("");
-              }}
-              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset
             </button>
           </div>
         </div>
@@ -716,7 +727,10 @@ export default function DashboardPage() {
             )}
           </div>
           <div className="grid gap-3 md:grid-cols-12">
-            <div className="md:col-span-4">
+            <div className="md:col-span-4 space-y-1">
+              <label className="block text-[11px] font-semibold text-slate-600">
+                Lending Decision
+              </label>
               <select
                 value={decisionStatus}
                 onChange={(e) =>
@@ -732,7 +746,41 @@ export default function DashboardPage() {
                 <option value="Decline">Decline Loan</option>
               </select>
             </div>
-            <div className="md:col-span-6">
+            <div className="md:col-span-4 space-y-1">
+              <label className="block text-[11px] font-semibold text-slate-600">
+                Primary Decision Reason
+              </label>
+              <select
+                value={decisionReason}
+                onChange={(e) => setDecisionReason(e.target.value)}
+                className="w-full rounded-xl border border-sky-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800"
+              >
+                {DECISION_REASONS.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="md:col-span-4 space-y-1">
+              <label className="block text-[11px] font-semibold text-slate-600">
+                Conditions / Covenants (Optional)
+              </label>
+              <input
+                type="text"
+                value={decisionConditions}
+                onChange={(e) => setDecisionConditions(e.target.value)}
+                placeholder="e.g. Verify 3-month salary slips..."
+                className="w-full rounded-xl border border-sky-200 bg-white px-3.5 py-2.5 text-xs text-slate-800"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-12 items-end">
+            <div className="md:col-span-10 space-y-1">
+              <label className="block text-[11px] font-semibold text-slate-600">
+                Underwriting Remarks
+              </label>
               <input
                 type="text"
                 value={decisionNotes}
@@ -770,55 +818,73 @@ export default function DashboardPage() {
 
         {/* Decision History & Audit Trail */}
         {(loanCase.decisionHistory.length > 0 || loanCase.auditLogs.length > 0) && (
-          <div className="grid gap-4 pt-2 lg:grid-cols-2">
-            <div className="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-800">
-                <History className="h-3.5 w-3.5" />
-                Underwriting Decision History
-              </div>
-              <div className="space-y-2 max-h-48 overflow-y-auto">
-                {loanCase.decisionHistory.map((d) => (
-                  <div
-                    key={d.decision_id}
-                    className="rounded-xl border border-sky-100 bg-white px-3 py-2 text-xs"
-                  >
-                    <div className="flex items-center justify-between font-bold text-slate-900">
-                      <span>{d.decision}</span>
-                      <span className="text-[10px] font-normal text-slate-400">
-                        {new Date(d.decided_at).toLocaleString()}
-                      </span>
+          <div
+            className={`grid gap-4 pt-2 ${
+              loanCase.decisionHistory.length > 0 && loanCase.auditLogs.length > 0
+                ? "lg:grid-cols-2"
+                : ""
+            }`}
+          >
+            {loanCase.decisionHistory.length > 0 ? (
+              <div className="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-800">
+                  <History className="h-3.5 w-3.5" />
+                  Underwriting Decision History
+                </div>
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {loanCase.decisionHistory.map((d) => (
+                    <div
+                      key={d.decision_id}
+                      className="rounded-xl border border-sky-100 bg-white px-3 py-2 text-xs"
+                    >
+                      <div className="flex items-center justify-between font-bold text-slate-900">
+                        <span>{d.decision}</span>
+                        <span className="text-[10px] font-normal text-slate-400">
+                          {new Date(d.decided_at).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-slate-600">{d.notes || "No remarks added."}</p>
+                      <div className="mt-0.5 text-[10px] text-blue-700">
+                        Officer: {d.officer_id || "System"}
+                      </div>
                     </div>
-                    <p className="mt-0.5 text-slate-600">{d.notes || "No remarks added."}</p>
-                    <div className="mt-0.5 text-[10px] text-blue-700">
-                      Officer: {d.officer_id || "System"}
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="flex items-center gap-2 rounded-xl border border-dashed border-sky-200 bg-sky-50/30 px-4 py-3 text-xs text-slate-500">
+                <History className="h-4 w-4 text-sky-500 shrink-0" />
+                <span>
+                  No underwriting decisions recorded yet for{" "}
+                  <strong className="text-slate-700">{loanCase.applicantReference}</strong>.
+                </span>
+              </div>
+            )}
 
-            <div className="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-800">
-                <Database className="h-3.5 w-3.5" />
-                PostgreSQL Case Audit Log
-              </div>
-              <div className="space-y-2 max-h-48 overflow-y-auto">
-                {loanCase.auditLogs.map((log) => (
-                  <div
-                    key={log.log_id}
-                    className="rounded-xl border border-sky-100 bg-white px-3 py-2 text-xs"
-                  >
-                    <div className="flex items-center justify-between font-semibold text-slate-800">
-                      <span>{log.action}</span>
-                      <span className="text-[10px] text-slate-400">
-                        {new Date(log.created_at).toLocaleString()}
-                      </span>
+            {loanCase.auditLogs.length > 0 && (
+              <div className="rounded-2xl border border-sky-100 bg-sky-50/40 p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-800">
+                  <Database className="h-3.5 w-3.5" />
+                  PostgreSQL Case Audit Log
+                </div>
+                <div className="space-y-2 max-h-48 overflow-y-auto">
+                  {loanCase.auditLogs.map((log) => (
+                    <div
+                      key={log.log_id}
+                      className="rounded-xl border border-sky-100 bg-white px-3 py-2 text-xs"
+                    >
+                      <div className="flex items-center justify-between font-semibold text-slate-800">
+                        <span>{log.action}</span>
+                        <span className="text-[10px] text-slate-400">
+                          {new Date(log.created_at).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-slate-600">{log.details}</p>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-slate-600">{log.details}</p>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         )}
       </section>
@@ -1010,21 +1076,37 @@ export default function DashboardPage() {
       <section className="dashboard-banner rounded-2xl border border-sky-200/80 bg-gradient-to-br from-white via-sky-50/60 to-blue-50/70 p-6 shadow-sm sm:p-7">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-100/80 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-800">
-              Underwriting Sign-Off Checklist
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-100/80 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-800">
+                Underwriting Sign-Off Checklist · {loanCase.applicantReference}
+              </span>
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-blue-700 border border-sky-200">
+                {checklistChecked.length} / {APPROVAL_CHECKLIST.length} Verified
+              </span>
+            </div>
             <h3 className="text-lg font-bold text-slate-900">
               Recommended Steps Before Final Loan Decision
             </h3>
             <div className="space-y-2 pt-1">
-              {APPROVAL_CHECKLIST.map((step, i) => (
-                <div key={step} className="flex items-start gap-2.5 text-sm text-slate-700">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-700 text-[11px] font-bold text-white mt-0.5">
-                    {i + 1}
-                  </span>
-                  <span>{step}</span>
-                </div>
-              ))}
+              {APPROVAL_CHECKLIST.map((step, i) => {
+                const checked = checklistChecked.includes(i);
+                return (
+                  <label
+                    key={step}
+                    className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-transparent px-2 py-1.5 text-sm transition hover:border-sky-200 hover:bg-white/70"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleChecklistStep(i)}
+                      className="mt-1 h-4 w-4 rounded border-sky-300 text-blue-700 focus:ring-blue-600"
+                    />
+                    <span className={checked ? "line-through text-slate-400" : "text-slate-700"}>
+                      {step}
+                    </span>
+                  </label>
+                );
+              })}
             </div>
           </div>
 
