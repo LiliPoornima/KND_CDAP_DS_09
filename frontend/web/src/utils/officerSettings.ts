@@ -168,6 +168,33 @@ export function loadFollowUpTasks(): FollowUpTask[] {
 export function saveFollowUpTasks(tasks: FollowUpTask[]): void {
   try {
     localStorage.setItem(FOLLOW_UP_TASKS_KEY, JSON.stringify(tasks));
+    window.dispatchEvent(new Event("finsight-tasks-updated"));
+  } catch {
+    // ignore
+  }
+}
+
+const UNDERWRITING_CHECKLIST_KEY = "finsight_underwriting_checklist_v1";
+
+export function loadUnderwritingChecklist(reference: string): number[] {
+  try {
+    const raw = localStorage.getItem(UNDERWRITING_CHECKLIST_KEY);
+    if (raw) {
+      const map = JSON.parse(raw) as Record<string, number[]>;
+      if (Array.isArray(map[reference])) return map[reference];
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+export function saveUnderwritingChecklist(reference: string, checkedIndices: number[]): void {
+  try {
+    const raw = localStorage.getItem(UNDERWRITING_CHECKLIST_KEY);
+    const map: Record<string, number[]> = raw ? JSON.parse(raw) : {};
+    map[reference] = checkedIndices;
+    localStorage.setItem(UNDERWRITING_CHECKLIST_KEY, JSON.stringify(map));
   } catch {
     // ignore
   }

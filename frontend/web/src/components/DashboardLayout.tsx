@@ -36,6 +36,8 @@ import {
   NotificationRecord,
   saveReadNotificationIds,
 } from "../context/notificationsStore";
+import { loadFollowUpTasks, loadOfficerPreferences } from "../utils/officerSettings";
+import UpcomingTaskToast from "./UpcomingTaskToast";
 
 const SIDEBAR_SECTIONS = [
   {
@@ -89,13 +91,31 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<NotificationRecord[]>([]);
   const [readIds, setReadIds] = useState<number[]>(getReadNotificationIds);
 
+  const buildTaskAlerts = useCallback((): NotificationRecord[] => {
+    const prefs = loadOfficerPreferences();
+    if (!prefs.pendingCaseReminders) return [];
+    return loadFollowUpTasks()
+      .filter((t) => !t.done)
+      .map((t, idx) => ({
+        notification_id: -(1000 + idx),
+        title: `Upcoming Task · ${t.ref}`,
+        detail: `${t.task} (${t.due})`,
+        target_officer_id: null,
+        priority: t.priority === "High" ? "important" : "info",
+        is_active: true,
+        created_by: "Task Reminder",
+        created_at: new Date().toISOString(),
+      }));
+  }, []);
+
   const fetchNotifications = useCallback(async () => {
+    const taskAlerts = buildTaskAlerts();
     if (dbStatus?.connected && user?.authMode === "postgres") {
       try {
         const res = await apiGet<{ notifications: NotificationRecord[] }>(
           `/api/banking/notifications?officer_id=${encodeURIComponent(user.officerId)}`
         );
-        setNotifications(res.notifications || []);
+        setNotifications([...taskAlerts, ...(res.notifications || [])]);
         return;
       } catch {
         // fallback below
@@ -106,11 +126,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         n.is_active &&
         (!n.target_officer_id || n.target_officer_id === user?.officerId)
     );
-    setNotifications(local);
-  }, [dbStatus?.connected, user?.authMode, user?.officerId]);
+    setNotifications([...taskAlerts, ...local]);
+  }, [buildTaskAlerts, dbStatus?.connected, user?.authMode, user?.officerId]);
 
   useEffect(() => {
     fetchNotifications();
+    const onTasksUpdated = () => fetchNotifications();
+    window.addEventListener("finsight-tasks-updated", onTasksUpdated);
+    return () => window.removeEventListener("finsight-tasks-updated", onTasksUpdated);
   }, [fetchNotifications, pathname]);
 
   function toggleCollapsed() {
@@ -530,6 +553,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </header>
 
         <main className="flex-1">{children}</main>
+        <UpcomingTaskToast />
       </div>
     </div>
   );
