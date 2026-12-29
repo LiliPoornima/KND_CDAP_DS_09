@@ -4,7 +4,8 @@ interface MetricCardProps {
   label: string;
   value: string | number;
   subtext?: string;
-  tone?: "blue" | "sky" | "emerald" | "amber" | "rose";
+  tone?: "blue" | "sky" | "emerald" | "amber" | "rose" | "indigo";
+  variant?: "default" | "banking";
   icon?: ReactNode;
   onClick?: () => void;
 }
@@ -15,6 +16,34 @@ const TONE_MAP = {
   emerald: "border-emerald-200/80 from-white to-emerald-50/70 text-emerald-700 dark:border-emerald-500/30 dark:from-navy-900 dark:to-emerald-950/30 dark:text-emerald-300",
   amber: "border-amber-200/80 from-white to-amber-50/70 text-amber-700 dark:border-amber-500/30 dark:from-navy-900 dark:to-amber-950/30 dark:text-amber-300",
   rose: "border-rose-200/80 from-white to-rose-50/70 text-rose-700 dark:border-rose-500/30 dark:from-navy-900 dark:to-rose-950/30 dark:text-rose-300",
+  indigo: "border-indigo-200/80 from-white to-indigo-50/70 text-indigo-700 dark:border-indigo-400/25 dark:from-navy-900 dark:to-indigo-950/40 dark:text-indigo-300",
+};
+
+const BANKING_TONE_MAP = {
+  blue: {
+    card: "border-blue-200/75 bg-blue-50/75 dark:border-sky-400/20 dark:bg-navy-900",
+    accent: "text-blue-700 dark:text-sky-300",
+  },
+  sky: {
+    card: "border-sky-200/80 bg-sky-50/85 dark:border-sky-400/20 dark:bg-navy-900",
+    accent: "text-blue-700 dark:text-sky-300",
+  },
+  emerald: {
+    card: "border-emerald-200/75 bg-emerald-50/75 dark:border-emerald-500/30 dark:bg-navy-900",
+    accent: "text-emerald-700 dark:text-emerald-300",
+  },
+  amber: {
+    card: "border-amber-200/75 bg-amber-50/75 dark:border-amber-500/30 dark:bg-navy-900",
+    accent: "text-amber-800 dark:text-amber-300",
+  },
+  rose: {
+    card: "border-rose-200/75 bg-rose-50/75 dark:border-rose-500/30 dark:bg-navy-900",
+    accent: "text-rose-700 dark:text-rose-300",
+  },
+  indigo: {
+    card: "border-indigo-200/75 bg-indigo-50/75 dark:border-indigo-400/25 dark:bg-navy-900",
+    accent: "text-indigo-700 dark:text-indigo-300",
+  },
 };
 
 export default function MetricCard({
@@ -22,24 +51,45 @@ export default function MetricCard({
   value,
   subtext,
   tone = "blue",
+  variant = "default",
   icon,
   onClick,
 }: MetricCardProps) {
+  const interactiveProps = onClick
+    ? {
+        onClick,
+        role: "button" as const,
+        tabIndex: 0,
+        onKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClick();
+          }
+        },
+      }
+    : {};
+
+  if (variant === "banking") {
+    const palette = BANKING_TONE_MAP[tone];
+    return (
+      <div
+        {...interactiveProps}
+        className={`metric-card rounded-2xl border px-5 py-4 transition hover:shadow-sm ${
+          onClick ? "cursor-pointer" : ""
+        } ${palette.card}`}
+      >
+        <div className={`text-xs font-semibold ${palette.accent}`}>{label}</div>
+        <div className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          {value}
+        </div>
+        {subtext && <p className={`mt-2 text-xs font-medium ${palette.accent}`}>{subtext}</p>}
+      </div>
+    );
+  }
+
   return (
     <div
-      onClick={onClick}
-      role={onClick ? "button" : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      onKeyDown={
-        onClick
-          ? (e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                onClick();
-              }
-            }
-          : undefined
-      }
+      {...interactiveProps}
       className={`metric-card rounded-2xl border bg-gradient-to-br p-4 shadow-sm transition hover:shadow-md ${
         onClick ? "cursor-pointer" : ""
       } ${TONE_MAP[tone]}`}
