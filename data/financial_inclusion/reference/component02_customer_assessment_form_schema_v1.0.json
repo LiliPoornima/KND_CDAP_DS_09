@@ -605,7 +605,14 @@
   "response_state_policy": "Preserve exact raw response and response state; map non-substantive/not-asked values to None only at the existing scorer boundary.",
   "scoring_contract": {
     "method": "Existing Scenario A maps; arithmetic mean of available mapped items",
-    "minimum_valid_items": 2,
-    "no_scoring_change": true
+    "minimum_valid_items_by_dimension": {
+      "connectivity__score": 2,
+      "financial_access__score": 2,
+      "digital_financial_usage__score": 2,
+      "digital_safety__score": 2,
+      "financial_resilience__score": 2
+    },
+    "response_mapping_unchanged": true,
+    "minimum_item_threshold_policy": "Dimension-specific minimum valid-item requirements"
   }
 }

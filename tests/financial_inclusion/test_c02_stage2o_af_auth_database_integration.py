@@ -18,7 +18,15 @@ from sqlalchemy.pool import StaticPool
 
 from backend.src.financial_inclusion.application.repository import Component02AssessmentRepository
 from backend.src.financial_inclusion.application.schemas import VerifiedOfficer
-from frontend.api.db import AuditLog, Component02Assessment, LoanCase, Officer
+from frontend.api import routes_banking
+from frontend.api.db import (
+    AuditLog,
+    Component02Assessment,
+    ComponentAssessment as LegacyComponentAssessment,
+    LoanCase,
+    Officer,
+    UnderwritingDecision,
+)
 from frontend.api.migrations.runner import run_component02_migrations
 from frontend.api.routes_component02 import get_assessment_repository, get_verified_officer, router
 
@@ -211,3 +219,30 @@ def test_verified_admin_role_can_access_assigned_case(sqlite_database):
     assert client.get("/api/financial-inclusion/cases/202/assessments").status_code == 200
     client.close()
     app.dependency_overrides.clear()
+
+
+def test_customer_assessment_payload_persists_separately_as_c02_v1(sqlite_database, monkeypatch):
+    engine, Factory = sqlite_database
+    LegacyComponentAssessment.__table__.create(engine)
+    UnderwritingDecision.__table__.create(engine)
+    monkeypatch.setattr(routes_banking, "get_session", lambda: Factory())
+    app = FastAPI()
+    app.include_router(routes_banking.router)
+    client = TestClient(app)
+    responses = {"con1": {"state": "MISSING"}, "con9": {"state": "NOT_ASKED"}}
+    result = {"status": "partial_assessment", "dimension_scores": {"financial_access__score": None}}
+
+    saved = client.post(
+        "/api/banking/cases/TEST-CASE-101/assessments",
+        json={
+            "component_code": "C02_V1",
+            "summary_label": "partial_assessment",
+            "payload_json": {"sourceResponses": responses, "result": result},
+            "officer_id": "OFF-1",
+        },
+    )
+    assert saved.status_code == 200
+    persisted = saved.json()["case"]["assessments"]["C02_V1"]["payload"]
+    assert persisted == {"sourceResponses": responses, "result": result}
+    assert "FI_02" not in saved.json()["case"]["assessments"]
+    client.close()

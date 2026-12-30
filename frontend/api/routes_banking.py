@@ -736,7 +736,7 @@ class SaveAssessmentPayload(BaseModel):
 @router.post("/cases/{applicant_reference}/assessments")
 def save_case_assessment(applicant_reference: str, payload: SaveAssessmentPayload) -> dict[str, Any]:
     ref = applicant_reference.strip()
-    if payload.component_code not in ("CR_01", "FI_02", "MR_03", "FC_04"):
+    if payload.component_code not in ("CR_01", "FI_02", "C02_V1", "MR_03", "FC_04"):
         raise HTTPException(status_code=422, detail="Invalid component_code.")
 
     with _require_session() as session:

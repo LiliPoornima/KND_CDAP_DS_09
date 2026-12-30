@@ -46,7 +46,7 @@ def test_valid_non_substantive_responses_are_not_zero(real_record):
     case = dict(real_record)
     case.update(anydigpayment=0, pay_utilities=3, receive_wages=2, receive_transfers=1, domestic_remittances=2)
     scores = calculate_customer_dimension_scores(case)
-    assert scores["digital_financial_usage__valid_items"] >= 2
+    assert scores["digital_financial_usage__valid_items"] >= 3
 
 
 def test_conditional_questions_not_asked_remain_missing(real_record):
@@ -121,3 +121,21 @@ def test_real_record_reconciles_with_approved_scenario_a(real_record):
     respondent_id = cohort.loc[row_index, "wpid_random"]
     expected = features.loc[features.wpid_random == respondent_id, FEATURE_ORDER].iloc[0]
     assert all(abs(scores[name] - expected[name]) <= 1e-12 for name in FEATURE_ORDER)
+
+def test_digital_usage_requires_three_valid_items(real_record):
+
+    case = dict(real_record)
+
+    # Keep only two valid Digital Financial Usage responses.
+    case.update({
+        "anydigpayment": 1,
+        "pay_utilities": 1,
+        "receive_wages": None,
+        "receive_transfers": None,
+        "domestic_remittances": None,
+    })
+
+    scores = calculate_customer_dimension_scores(case)
+
+    assert scores["digital_financial_usage__valid_items"] == 2
+    assert scores["digital_financial_usage__score"] is None

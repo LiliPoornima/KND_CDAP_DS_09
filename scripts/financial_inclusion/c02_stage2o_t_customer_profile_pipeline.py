@@ -36,6 +36,15 @@ SCORE_DIMENSIONS = {
     "digital_safety__score": ["con18", "con19", "con21", "con23"],
     "financial_resilience__score": ["saved", "fin24a", "fin24b"],
 }
+MIN_VALID_ITEMS_BY_DIMENSION = {
+    "connectivity__score": 2,
+    "financial_access__score": 2,
+    "digital_financial_usage__score": 2,
+    "digital_safety__score": 2,
+    "financial_resilience__score": 2,
+}
+# Legacy compatibility only.
+# New scoring logic must use MIN_VALID_ITEMS_BY_DIMENSION.
 MIN_VALID_ITEMS = 2
 RESPONSE_DOMAINS = {
     "con1": {1, 2, 3, 4}, "internet_use": {0, 1}, "con9": {1, 2, 8, 9},
@@ -108,21 +117,45 @@ def validate_customer_inputs(responses):
 
 
 def calculate_customer_dimension_scores(responses):
-    """Apply the final Stage 2O-Z Scenario A maps and two-valid-item minimum."""
+    """Apply Scenario A maps and dimension-specific valid-item minimums."""
+
     inputs = validate_customer_inputs(responses)
+
     mapped = {}
+
     for variable, mapping in BASE_MAPS.items():
         mapped[variable] = mapping.get(inputs[variable], np.nan)
+
     for variable, mapping in TRANSACTION_MAPS.items():
         mapped[variable] = mapping.get(inputs[variable], np.nan)
 
     scores = {}
     counts = {}
+
     for dimension, variables in SCORE_DIMENSIONS.items():
-        values = [mapped.get(variable, np.nan) for variable in variables]
-        valid = [value for value in values if not _is_missing(value)]
-        counts[dimension.replace("__score", "__valid_items")] = len(valid)
-        scores[dimension] = float(np.mean(valid)) if len(valid) >= MIN_VALID_ITEMS else None
+
+        values = [
+            mapped.get(variable, np.nan)
+            for variable in variables
+        ]
+
+        valid = [
+            value for value in values
+            if not _is_missing(value)
+        ]
+
+        minimum = MIN_VALID_ITEMS_BY_DIMENSION[dimension]
+
+        counts[
+            dimension.replace("__score", "__valid_items")
+        ] = len(valid)
+
+        scores[dimension] = (
+            float(np.mean(valid))
+            if len(valid) >= minimum
+            else None
+        )
+
     return {**scores, **counts}
 
 
@@ -146,7 +179,20 @@ def predict_customer_profile(responses, model=None, metadata=None):
         "dimension_valid_item_counts": {name: scores[name.replace("__score", "__valid_items")] for name in FEATURE_ORDER},
     }
     if unavailable:
-        return {"status": "insufficient_dimension_data", "error": f"At least {MIN_VALID_ITEMS} valid scoring items are required for: {unavailable}", **base_result}
+
+        requirements = {
+            dimension: MIN_VALID_ITEMS_BY_DIMENSION[dimension]
+            for dimension in unavailable
+        }
+
+        return {
+            "status": "insufficient_dimension_data",
+            "error": (
+                "Insufficient valid scoring items for the required "
+                f"dimensions. Minimum requirements: {requirements}"
+            ),
+            **base_result,
+        }
     if model is None or metadata is None:
         model, metadata = load_profile_model()
     if metadata.get("feature_columns") != FEATURE_ORDER:

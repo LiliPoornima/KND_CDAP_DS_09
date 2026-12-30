@@ -9,14 +9,86 @@ export type AssessmentQuestion = {
   helpText?: string;
   note?: string;
 };
+export type Component02ResponseValue = {
+  state: "ANSWERED" | "MISSING" | "NOT_ASKED" | "NOT_APPLICABLE";
+  code?: number;
+};
+export type Component02SourceBlocker = {
+  dimension: string;
+  variable: string;
+  source: string;
+  reason: string;
+  missing_source_document: string;
+};
+export type Component02DimensionResult = {
+  dimension: string;
+  status: "scored" | "unavailable";
+  score: number | null;
+  valid_item_count: number;
+  minimum_valid_items: number;
+  unavailable_reason: string | null;
+};
+export type Component02Recommendation = {
+  recommendation_id: string;
+  dimension: string;
+  recommendation_title: string;
+  recommendation_description: string;
+  suggested_bank_officer_action: string;
+  suggested_customer_guidance: string;
+  priority: string;
+  recommendation_reason: string;
+  requires_bank_validation: boolean;
+};
+export type Component02AssessmentApiResponse = {
+  status: "success" | "partial_assessment" | "insufficient_data";
+  application_reference: string;
+  form_schema_version: string;
+  assessment_contract_version: string;
+  source_responses: Record<string, Component02ResponseValue>;
+  model_inputs: Record<string, number | null>;
+  dimensions: Record<string, Component02DimensionResult>;
+  dimension_scores: Record<string, number | null>;
+  dimension_valid_item_counts: Record<string, number>;
+  profile: {
+    cluster_id: number;
+    profile_id: string;
+    profile_name: string;
+    profile_description: string;
+  } | null;
+  profile_unavailable_reason: string | null;
+  kmeans: {
+    model_stage: string;
+    cluster_count: number;
+    used: boolean;
+    unavailable_reason: string | null;
+  };
+  gaps: Record<string, {
+    dimension: string;
+    assessment_status: string;
+    score: number | null;
+    valid_item_count: number | null;
+    cohort_relative_gap: number | null;
+    nonnegative_shortfall: number | null;
+  }>;
+  shap: {
+    available: boolean;
+    reason?: string;
+    explanation?: string;
+    explanation_scale?: string;
+  };
+  recommendation_status: string;
+  recommendations: Component02Recommendation[];
+  recommendation_limitations: string[];
+  source_blockers: Component02SourceBlocker[];
+  message: string;
+};
 
 const yesNoUnknownRefused = [
   { code: 1, label: "Yes" }, { code: 2, label: "No" },
   { code: 8, label: "Don't know" }, { code: 9, label: "Refused" },
 ];
 
-// Customer source questions from the authoritative 2O-Y-v2.0 assessment schema.
-// This form intentionally does not synthesize its constructed model variables.
+// Direct source questions retained from the authoritative 2O-Y-v2.0 schema.
 export const SOURCE_QUESTIONS: AssessmentQuestion[] = [
   {
     key: "con1", dimension: "Digital Connectivity",
@@ -81,53 +153,26 @@ export const SOURCE_QUESTIONS: AssessmentQuestion[] = [
   },
 ];
 
-export const ADDITIONAL_CODED_QUESTIONS: AssessmentQuestion[] = [
-  {
-    key: "receive_wages", dimension: "Digital Financial Usage", label: "How were wage payments received in the past year?",
-    options: [
-      { code: 1, label: "Received a wage payment into an account" },
-      { code: 2, label: "Received a wage payment in cash only" },
-      { code: 3, label: "Received a wage payment via another method" },
-      { code: 4, label: "Did not receive a wage payment" },
-      { code: 5, label: "Don't know / refused" },
-    ],
-    note: "Response labels supplied by the user. Upstream construction formula is unresolved; this response is not used for scoring.",
-    helpText: "Response labels supplied by the user. The official upstream construction remains unresolved.",
-  },
-  {
-    key: "receive_transfers", dimension: "Digital Financial Usage", label: "How were government transfers received in the past year?",
-    options: [
-      { code: 1, label: "Received government transfers into an account" },
-      { code: 2, label: "Received government transfers in cash only" },
-      { code: 3, label: "Received government transfers via another method" },
-      { code: 4, label: "Did not receive government transfers" },
-      { code: 5, label: "Don't know / refused" },
-    ],
-    note: "Response labels supplied by the user. Upstream construction formula is unresolved; this response is not used for scoring.",
-    helpText: "Response labels supplied by the user. The official upstream construction remains unresolved.",
-  },
-] as const;
-
 export const MODEL_INPUTS = [
-  { key: "con1", dimension: "Digital Connectivity", status: "Question in form; contextual only" },
-  { key: "internet_use", dimension: "Digital Connectivity", status: "Verified formula from con24/con25; 19-input service not implemented" },
-  { key: "con9", dimension: "Digital Connectivity", status: "Question in form; scorer mapping not wired" },
-  { key: "con12", dimension: "Digital Connectivity", status: "Question in form; scorer mapping not wired" },
-  { key: "account", dimension: "Financial Access", status: "Formula verified; required upstream source inputs are absent from approved form" },
-  { key: "account_mob", dimension: "Financial Access", status: "Formula verified; required upstream source inputs are absent from approved form" },
-  { key: "fin2", dimension: "Financial Access", status: "Question in form; scorer mapping not wired" },
-  { key: "anydigpayment", dimension: "Digital Financial Usage", status: "Formula recovered; complete source questions/input fields are unavailable" },
-  { key: "pay_utilities", dimension: "Digital Financial Usage", status: "Formula recovered; complete source questions/input fields are unavailable" },
-  { key: "receive_wages", dimension: "Digital Financial Usage", status: "BLOCKED: upstream ts_wg_* macro definitions unresolved" },
-  { key: "receive_transfers", dimension: "Digital Financial Usage", status: "BLOCKED: upstream ts_gt_* macro definitions unresolved" },
-  { key: "domestic_remittances", dimension: "Digital Financial Usage", status: "Formula recovered; complete source questions/input fields are unavailable" },
-  { key: "con18", dimension: "Digital Safety", status: "Question in form; scorer mapping not wired" },
-  { key: "con19", dimension: "Digital Safety", status: "Question in form; scorer mapping not wired" },
-  { key: "con21", dimension: "Digital Safety", status: "Question in form; scorer mapping not wired" },
-  { key: "con23", dimension: "Digital Safety", status: "Question in form; scorer mapping not wired" },
-  { key: "saved", dimension: "Financial Resilience", status: "Formula verified; required source questions are absent from approved form" },
-  { key: "fin24a", dimension: "Financial Resilience", status: "Question in form; scorer mapping not wired" },
-  { key: "fin24b", dimension: "Financial Resilience", status: "Question in form; scorer mapping not wired" },
+  { key: "con1", dimension: "Digital Connectivity", status: "Context and routing only; excluded from score" },
+  { key: "internet_use", dimension: "Digital Connectivity", status: "Derived from CON24/CON25 using the verified construction" },
+  { key: "con9", dimension: "Digital Connectivity", status: "Direct source response; original Scenario A map applied" },
+  { key: "con12", dimension: "Digital Connectivity", status: "Direct source response; original Scenario A map applied" },
+  { key: "account", dimension: "Financial Access", status: "Unavailable: account/eligibility source inputs are not in the form" },
+  { key: "account_mob", dimension: "Financial Access", status: "Unavailable: mobile-account source inputs and routes are not in the form" },
+  { key: "fin2", dimension: "Financial Access", status: "Direct source response; alone below the two-item dimension minimum" },
+  { key: "anydigpayment", dimension: "Digital Financial Usage", status: "Unavailable: full versioned payment source inputs/routes are not in the form" },
+  { key: "pay_utilities", dimension: "Digital Financial Usage", status: "Unavailable: FIN30/FIN31 and eligibility source inputs are not in the form" },
+  { key: "receive_wages", dimension: "Digital Financial Usage", status: "Excluded from scoring: official ts_wg_* definitions remain unresolved" },
+  { key: "receive_transfers", dimension: "Digital Financial Usage", status: "Excluded from scoring: official ts_gt_* definitions remain unresolved" },
+  { key: "domestic_remittances", dimension: "Digital Financial Usage", status: "Unavailable: send/receive source items and survey-version routing are not in the form" },
+  { key: "con18", dimension: "Digital Safety", status: "Direct source response; original Scenario A map applied" },
+  { key: "con19", dimension: "Digital Safety", status: "Direct source response; original Scenario A map applied" },
+  { key: "con21", dimension: "Digital Safety", status: "Direct source response; original Scenario A reverse map applied" },
+  { key: "con23", dimension: "Digital Safety", status: "Direct source response; original Scenario A reverse map applied" },
+  { key: "saved", dimension: "Financial Resilience", status: "Unavailable: FIN17 source prompts and routes are not collected" },
+  { key: "fin24a", dimension: "Financial Resilience", status: "Direct source response; original Scenario A map applied" },
+  { key: "fin24b", dimension: "Financial Resilience", status: "Direct source response; original Scenario A map applied" },
 ] as const;
 
 export const RESPONSE_STATES = [

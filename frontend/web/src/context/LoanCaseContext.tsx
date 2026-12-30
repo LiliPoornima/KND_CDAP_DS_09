@@ -1,6 +1,10 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { apiDelete, apiGet, apiPost } from "../api/client";
 import { useAuth } from "./AuthContext";
+import type {
+  Component02AssessmentApiResponse,
+  Component02ResponseValue,
+} from "../component02/assessmentSchema";
 
 export interface CreditRiskCaseSummary {
   probability: number;
@@ -29,6 +33,12 @@ export interface FinancialWellbeingCaseSummary {
   gapCount: number;
   strengthCount: number;
   topQuestions: string[];
+  updatedAt: string;
+}
+
+export interface Component02CaseAssessment {
+  sourceResponses: Record<string, Component02ResponseValue>;
+  result: Component02AssessmentApiResponse;
   updatedAt: string;
 }
 
@@ -83,6 +93,7 @@ export interface LoanCaseState {
   applicantReference: string;
   creditRisk: CreditRiskCaseSummary | null;
   financialInclusion: FinancialInclusionCaseSummary | null;
+  component02Assessment: Component02CaseAssessment | null;
   financialWellbeing: FinancialWellbeingCaseSummary | null;
   officerDecision: OfficerDecisionRecord | null;
   decisionHistory: DecisionHistoryEntry[];
@@ -99,6 +110,11 @@ interface LoanCaseContextValue {
   selectCase: (ref: string) => Promise<void>;
   recordCreditRisk: (summary: Omit<CreditRiskCaseSummary, "updatedAt">, ref?: string) => Promise<void>;
   recordFinancialInclusion: (summary: Omit<FinancialInclusionCaseSummary, "updatedAt">) => Promise<void>;
+  recordComponent02Assessment: (
+    sourceResponses: Record<string, Component02ResponseValue>,
+    result: Component02AssessmentApiResponse,
+    ref?: string,
+  ) => Promise<void>;
   recordFinancialWellbeing: (summary: Omit<FinancialWellbeingCaseSummary, "updatedAt">) => Promise<void>;
   saveOfficerDecision: (status: OfficerDecisionRecord["status"], notes: string) => Promise<void>;
   cancelLoanCase: (ref?: string) => Promise<void>;
@@ -111,6 +127,7 @@ const DEFAULT_STATE: LoanCaseState = {
   applicantReference: "APP-2026-0418",
   creditRisk: null,
   financialInclusion: null,
+  component02Assessment: null,
   financialWellbeing: null,
   officerDecision: null,
   decisionHistory: [],
@@ -132,6 +149,7 @@ function hydrateFromBackendCase(c: any): LoanCaseState {
   const cr = assessments.CR_01?.payload || null;
   const fi = assessments.FI_02?.payload || null;
   const fc = assessments.FC_04?.payload || null;
+  const c02 = assessments.C02_V1?.payload || null;
   const lastDec = c.latest_decision;
 
   return {
@@ -141,6 +159,9 @@ function hydrateFromBackendCase(c: any): LoanCaseState {
       : null,
     financialInclusion: fi
       ? { ...fi, updatedAt: new Date(assessments.FI_02.created_at).toLocaleTimeString() }
+      : null,
+    component02Assessment: c02
+      ? { ...c02, updatedAt: new Date(assessments.C02_V1.created_at).toLocaleTimeString() }
       : null,
     financialWellbeing: fc
       ? { ...fc, updatedAt: new Date(assessments.FC_04.created_at).toLocaleTimeString() }
@@ -300,6 +321,37 @@ export function LoanCaseProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function recordComponent02Assessment(
+    sourceResponses: Record<string, Component02ResponseValue>,
+    result: Component02AssessmentApiResponse,
+    ref?: string,
+  ) {
+    const targetRef = (ref && ref.trim()) || loanCase.applicantReference;
+    const assessment = {
+      sourceResponses,
+      result,
+      updatedAt: new Date().toLocaleTimeString(),
+    };
+    updateLocal((prev) => ({
+      ...prev,
+      applicantReference: targetRef,
+      component02Assessment: assessment,
+    }));
+
+    if (dbStatus?.connected) {
+      await apiPost(`/api/banking/cases/${encodeURIComponent(targetRef)}/assessments`, {
+        component_code: "C02_V1",
+        summary_label: result.status,
+        score_numeric: null,
+        payload_json: {
+          sourceResponses,
+          result,
+        },
+        officer_id: user?.officerId || null,
+      });
+    }
+  }
+
   async function recordFinancialWellbeing(summary: Omit<FinancialWellbeingCaseSummary, "updatedAt">) {
     const targetRef = loanCase.applicantReference;
     updateLocal((prev) => ({
@@ -384,6 +436,7 @@ export function LoanCaseProvider({ children }: { children: ReactNode }) {
         selectCase,
         recordCreditRisk,
         recordFinancialInclusion,
+        recordComponent02Assessment,
         recordFinancialWellbeing,
         saveOfficerDecision,
         cancelLoanCase,
