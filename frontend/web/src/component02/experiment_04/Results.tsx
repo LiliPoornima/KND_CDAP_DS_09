@@ -36,13 +36,15 @@ function Gauge({name,d}:{name:string;d:Dimension}) {
   </div>;
 }
 
-export function Results({result:r}:{result:Result}) {
+export function Results({result:r,description,children}:{
+  result:Result; description?:string; children?:React.ReactNode
+}) {
   const e = r.evidence;
   return <section className="space-y-5 pb-8" aria-label="Assessment results">
     <div className="rounded-3xl bg-gradient-to-r from-blue-950 to-blue-800 p-6 text-white">
       <div className="text-xs font-bold uppercase tracking-wider text-sky-200">{r.recorded ? "Recorded" : "Unsaved"} · {r.profile_id || "Partial assessment"}</div>
       <h2 className="my-2 text-2xl font-bold">{r.profile_name || "Full profile unavailable"}</h2>
-      <p className="text-sm text-blue-50">{r.profile_id ? descriptions[r.profile_id] : "Only complete dimensions are shown. Missing answers and unavailable phone questions do not count as zero."}</p>
+      <p className="text-sm text-blue-50">{description ?? (r.profile_id ? descriptions[r.profile_id] : "Only complete dimensions are shown. Missing answers and unavailable phone questions do not count as zero.")}</p>
     </div>
     <div className={panel}>
       <h2 className="text-lg font-bold">Dimension scores</h2>
@@ -54,6 +56,7 @@ export function Results({result:r}:{result:Result}) {
       {r.top_gaps.length ? <div className="flex flex-wrap gap-3">{r.top_gaps.map(d=>
         <span key={d} className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">{d} · {r.dimensions[d].gap?.toFixed(1)} points below reference</span>)}</div> : <p>{r.summary}</p>}
     </div>
+    {children}
     <div className="grid gap-5 lg:grid-cols-2">
       <section className={panel}><h2 className="text-lg font-bold">Response evidence</h2>
         {Object.entries(r.dimensions).map(([name,d])=><div className="mt-4" key={name}>

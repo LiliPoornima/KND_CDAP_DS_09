@@ -1,5 +1,9 @@
 # What changed between experiments
 
+**Final decision.** Use Experiment 05 Pathway 01 for the primary interface and paper. Keep Experiment 04 for comparison and its existing authorized case workflow. Reserve the two-pathway demonstration for explicit research comparison. Experiment 04's 99.96% agreement concerns generated labels. The exploratory assistance model's .661 test ROC-AUC measures discrimination of a separate observed response. Direct SHAP fidelity is measured by numerical reconstruction of the fixed profile contrast.
+
+Both versions retain the same original centers. The [adult-only candidate](ADULT_ONLY_SENSITIVITY_ANALYSIS.md) achieved adjusted Rand agreement .84285 with frozen assignments on shared adults. Its silhouette was .3497 versus .3527 for frozen centers on the same sample. The changed P02/P03 boundary and absence of independently established applicant benefit support keeping the refit as sensitivity evidence.
+
 |Question|Experiment 04|Experiment 05|
 |---|---|---|
 |Objective|Summarize inclusion and test reproduction of generated profiles|Explain the assignment itself and separately investigate reported assistance|

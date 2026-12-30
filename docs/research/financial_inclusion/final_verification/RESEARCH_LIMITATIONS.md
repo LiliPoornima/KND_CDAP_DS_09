@@ -1,5 +1,11 @@
 # Limits and publication decisions
 
+## Scope of the final selection
+
+The retained Pathway 01 model includes 2,103 development respondents aged 15–17. Its original means and SHAP background therefore describe a mixed-age eligible sample. [Adult-only refitting](ADULT_ONLY_SENSITIVITY_ANALYSIS.md) left 93.99% of adult development assignments unchanged after alignment, but reversed the leading P02 group gap from access to usage. High agreement does not establish interchangeability or validity for adult loan applicants. The decision to preserve the original benchmark is a research freeze. A separate adult validation remains warranted.
+
+The [final officer preview](FINAL_IMPLEMENTATION_SUMMARY.md) shows direct explanations only. A close boundary is a geometric flag. It does not quantify error risk. The preview cannot record completion or decide a loan. The assistance estimate remains exploratory and the Experiment 04 surrogate remains a generated-label benchmark.
+
 ## Evidence boundaries
 
 - The survey covers ages 15–100. Of 5,481 respondents under 18, 2,497 entered profiling and 1,903 entered assistance. These cohorts overlap. Neither represents verified adult loan applicants.

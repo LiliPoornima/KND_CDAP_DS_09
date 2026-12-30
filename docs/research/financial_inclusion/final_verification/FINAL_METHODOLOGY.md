@@ -1,5 +1,11 @@
 # Explainable digital financial inclusion gap profiling using global household data
 
+## Frozen primary method · Experiment 05 Pathway 01
+
+Use the 17-field contract (04.1), original five dimension mappings, four-center release 04.2 and its original 50,000-person development means. Keep the original IDs, names and descriptions. Apply the Experiment 05 direct explanation (05.1), individual and profile-level positive gaps, response-based support rules and partial scoring. Only complete cases receive a profile. This selection preserves the evaluated reference population and the explanation background.
+
+The [adult sensitivity analysis](ADULT_ONLY_SENSITIVITY_ANALYSIS.md) is separate evidence. No adult-fitted center or recalculated reference enters the primary pipeline. Restricting the sample moved reference scores by at most 1.19 points. Refitting shifted the P02/P03 boundary without demonstrating better applicant support. The Experiment 04 classifier remains a comparative fidelity measure. The assistance cohort, predictor selection and abstention procedures below describe exploratory Pathway 02 only. Neither supervised model contributes to primary profile assignment or recommendations.
+
 ## Population and measurement
 
 Use the supplied Global Findex 2025 release (2024 observations) as a cross-sectional respondent sample. Keep two analysis populations. For profiling, require personal phone use/ownership as operationalized by con1 and all five scores. Allocate development places proportionally by economy with largest remainders, ordering respondents within economy by seeded identifier digest. The remainder provides within-economy test cases. For assistance, require account_fin=0, an observed binary fin11_2 response and sufficient predictors. Preserve every shared split. Split new IDs in sorted order with seed 42, stratifying on response and phone status at the prior test fraction 8525/58525.

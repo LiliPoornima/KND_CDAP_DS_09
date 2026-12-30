@@ -30,6 +30,9 @@ def exercise(origin):
         page.locator("form:has(input[type=password]) button[type=submit]").first.click()
         page.wait_for_url("**/dashboard",wait_until="domcontentloaded")
         page.locator('a[title^="Component 02"]:visible').first.click()
+        comparison=page.get_by_text("Research comparison",exact=False).first
+        if comparison.is_visible():
+            comparison.click()
         page.get_by_role("link",name="Experiment 05").click()
         page.locator("select[name=account_fin]").wait_for()
         dismiss=page.get_by_role("button",name="Dismiss notification")
