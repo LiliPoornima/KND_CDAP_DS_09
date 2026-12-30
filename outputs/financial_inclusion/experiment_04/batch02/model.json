@@ -1,0 +1,102 @@
+{
+  "version": "04.2",
+  "dimensions": [
+    "Digital Connectivity",
+    "Financial Access",
+    "Digital Financial Usage",
+    "Digital Safety",
+    "Financial Resilience"
+  ],
+  "indicators": {
+    "Digital Connectivity": [
+      "internet_use",
+      "con9",
+      "con12"
+    ],
+    "Financial Access": [
+      "account",
+      "fin2"
+    ],
+    "Digital Financial Usage": [
+      "merchantpay_dig",
+      "pay_utilities",
+      "receive_wages",
+      "receive_transfers",
+      "domestic_remittances"
+    ],
+    "Digital Safety": [
+      "con18",
+      "con19"
+    ],
+    "Financial Resilience": [
+      "saved",
+      "fin24a",
+      "fin24b"
+    ]
+  },
+  "reference": {
+    "Digital Connectivity": 0.7909616666666667,
+    "Financial Access": 0.5166,
+    "Digital Financial Usage": 0.39198299999999997,
+    "Digital Safety": 0.56735,
+    "Financial Resilience": 0.5312783333333333
+  },
+  "profiles": [
+    {
+      "id": "C02-P00",
+      "name": "Multiple inclusion barriers",
+      "center": [
+        0.5415737188066909,
+        0.11443740519323625,
+        0.050562148657113226,
+        0.03479967877217549,
+        0.42001031101593406
+      ],
+      "original": 3
+    },
+    {
+      "id": "C02-P01",
+      "name": "Financially active with limited phone protection",
+      "center": [
+        0.6858502148557374,
+        0.7606862460017798,
+        0.49710833252561226,
+        0.07400407095087708,
+        0.5513149817453402
+      ],
+      "original": 0
+    },
+    {
+      "id": "C02-P02",
+      "name": "Connected with limited financial access and use",
+      "center": [
+        0.894748730410941,
+        0.15108888681189958,
+        0.08598778702061755,
+        0.9341059912142115,
+        0.47757578589899247
+      ],
+      "original": 1
+    },
+    {
+      "id": "C02-P03",
+      "name": "Broad digital participation",
+      "center": [
+        0.9467195439800914,
+        0.8484558699443653,
+        0.7303735163412424,
+        0.9686673791977807,
+        0.6221162800872517
+      ],
+      "original": 2
+    }
+  ],
+  "form_sha256": "84f5ce09a7a8a978034ec65154cb0106fbf389a7d4f4965a2fd76e40fa826ae7",
+  "method": "KMeans",
+  "n_init": 30,
+  "seed": 42,
+  "sklearn": "1.7.2",
+  "scipy": "1.16.2",
+  "numpy": "2.3.3",
+  "formula": "Mean of applicable indicators, structural zeros included. Require all applicable answers."
+}

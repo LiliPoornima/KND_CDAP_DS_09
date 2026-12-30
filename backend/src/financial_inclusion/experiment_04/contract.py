@@ -93,7 +93,10 @@ def states(frame):
         for parent in spec["show_if"]:
             state[hidden & ~result[parent].isin(["valid", "structural_skip"])] = "parent_unresolved"
         if spec["structural_zero_if"]:
-            state[hidden & matches(frame, spec["structural_zero_if"])] = "structural_zero"
+            implied = hidden & matches(frame, spec["structural_zero_if"])
+            for parent in spec["structural_zero_if"]:
+                implied &= result[parent].eq("valid")
+            state[implied] = "structural_zero"
         state[~shown & x.notna()] = "route_conflict"
         result[key] = state
     result.loc[frame.account.eq(0) & frame.fin2.eq(1), "fin2"] = "confirm_account"
