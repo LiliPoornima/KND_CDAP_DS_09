@@ -120,7 +120,14 @@ DIMENSION_BLOCKED_REASONS = {
 class Component02Response(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    state: Literal["ANSWERED", "MISSING", "NOT_ASKED", "NOT_APPLICABLE"]
+    state: Literal[
+        "ANSWERED",
+        "MISSING",
+        "NOT_ASKED",
+        "NOT_APPLICABLE",
+        "DON'T_KNOW",
+        "REFUSED",
+    ]
     code: StrictInt | None = None
 
     @model_validator(mode="after")
@@ -244,6 +251,54 @@ def _dimension_results(prediction: dict) -> dict[str, dict]:
     return results
 
 
+def _authoritative_dimension_gaps(
+    dimension_results: dict[str, dict],
+    recommendation_gaps: dict[str, dict],
+) -> dict[str, dict]:
+    """Use each dimension card as the authoritative score/status source."""
+    gaps: dict[str, dict] = {}
+    dimension_keys = {
+        "connectivity__score": "connectivity",
+        "financial_access__score": "financial_access",
+        "digital_financial_usage__score": "digital_financial_usage",
+        "digital_safety__score": "digital_safety",
+        "financial_resilience__score": "financial_resilience",
+    }
+    for feature, result in dimension_results.items():
+        dimension_key = dimension_keys[feature]
+        gap = recommendation_gaps.get(dimension_key, {})
+        scored = result["status"] == "scored" and result["score"] is not None
+        score = result["score"] if scored else None
+        count = result["valid_item_count"] if scored else None
+        reference = gap.get("cohort_reference_mean")
+        signed_gap = gap.get("cohort_relative_gap")
+        if not scored:
+            signed_gap = None
+            direction = "unavailable"
+        elif reference is not None and score is not None:
+            signed_gap = float(reference - score)
+            if score > reference:
+                direction = "above"
+            elif score < reference:
+                direction = "below"
+            else:
+                direction = "equal"
+        else:
+            direction = "unavailable"
+        gaps[dimension_key] = {
+            "dimension": dimension_key,
+            "dimension_score_column": feature,
+            "assessment_status": "scored" if scored else "insufficient_data",
+            "score": score,
+            "valid_item_count": count,
+            "cohort_reference_mean": reference,
+            "cohort_relative_gap": signed_gap,
+            "nonnegative_shortfall": max(0.0, float(signed_gap)) if signed_gap is not None else None,
+            "direction": direction,
+        }
+    return gaps
+
+
 @router.post("/assess")
 def assess_component02(payload: Component02AssessmentRequest) -> dict:
     """Score verified source responses; withhold profiles when any dimension is unavailable."""
@@ -301,6 +356,10 @@ def assess_component02(payload: Component02AssessmentRequest) -> dict:
             "source responses. No overall profile was assigned."
         )
     )
+    authoritative_gaps = _authoritative_dimension_gaps(
+        dimension_results,
+        recommendation_result["dimension_assessment"],
+    )
     return {
         "status": status,
         "application_reference": payload.application_reference,
@@ -324,7 +383,7 @@ def assess_component02(payload: Component02AssessmentRequest) -> dict:
             "used": status == "success",
             "unavailable_reason": profile_unavailable_reason,
         },
-        "gaps": recommendation_result["dimension_assessment"],
+        "gaps": authoritative_gaps,
         "shap": shap,
         "recommendation_status": recommendation_result["status"],
         "recommendations": recommendation_result["recommendations"],

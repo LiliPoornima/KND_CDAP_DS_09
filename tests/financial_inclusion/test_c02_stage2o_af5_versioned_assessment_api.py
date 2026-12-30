@@ -164,3 +164,46 @@ def test_boolean_is_not_an_integer_source_code():
     payload["responses"]["con1"] = {"state": "ANSWERED", "code": True}
     with pytest.raises(ValidationError):
         Component02AssessmentRequest.model_validate(payload)
+
+
+def test_separate_dont_know_and_refused_states_are_preserved():
+    payload = base_payload()
+    payload["responses"]["con1"] = {"state": "DON'T_KNOW"}
+    payload["responses"]["con9"] = {"state": "NOT_ASKED"}
+    payload["responses"]["con12"] = {"state": "NOT_ASKED"}
+    parsed = Component02AssessmentRequest.model_validate(payload)
+    assert parsed.responses["con1"].state == "DON'T_KNOW"
+    assert parsed.responses["con1"].code is None
+
+
+def test_gap_cards_use_authoritative_dimension_status_and_score():
+    payload = base_payload()
+    responses = payload["responses"]
+    responses.update({
+        "con1": {"state": "ANSWERED", "code": 1},
+        "con9": {"state": "ANSWERED", "code": 1},
+        "con12": {"state": "ANSWERED", "code": 1},
+        "con24": {"state": "ANSWERED", "code": 1},
+        "con25": {"state": "NOT_ASKED"},
+        "con18": {"state": "ANSWERED", "code": 1},
+        "con19": {"state": "ANSWERED", "code": 1},
+        "con21": {"state": "ANSWERED", "code": 2},
+        "con23": {"state": "ANSWERED", "code": 2},
+        "fin24": {"state": "ANSWERED", "code": 1},
+        "fin24a": {"state": "ANSWERED", "code": 3},
+        "fin24b": {"state": "ANSWERED", "code": 4},
+    })
+    result = assess_component02(Component02AssessmentRequest.model_validate(payload))
+
+    for feature, gap_key in (
+        ("connectivity__score", "connectivity"),
+        ("digital_safety__score", "digital_safety"),
+        ("financial_resilience__score", "financial_resilience"),
+        ("financial_access__score", "financial_access"),
+        ("digital_financial_usage__score", "digital_financial_usage"),
+    ):
+        gap = result["gaps"][gap_key]
+        assert gap["dimension_score_column"] == feature
+        dimension = result["dimensions"][feature]
+        assert gap["assessment_status"] == ("scored" if dimension["status"] == "scored" else "insufficient_data")
+        assert gap["score"] == dimension["score"]

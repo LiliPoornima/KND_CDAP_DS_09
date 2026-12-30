@@ -10,7 +10,7 @@ export type AssessmentQuestion = {
   note?: string;
 };
 export type Component02ResponseValue = {
-  state: "ANSWERED" | "MISSING" | "NOT_ASKED" | "NOT_APPLICABLE";
+  state: "ANSWERED" | "MISSING" | "NOT_ASKED" | "NOT_APPLICABLE" | "DON'T_KNOW" | "REFUSED";
   code?: number;
 };
 export type Component02SourceBlocker = {
@@ -64,11 +64,14 @@ export type Component02AssessmentApiResponse = {
   };
   gaps: Record<string, {
     dimension: string;
+    dimension_score_column: string;
     assessment_status: string;
     score: number | null;
     valid_item_count: number | null;
+    cohort_reference_mean: number | null;
     cohort_relative_gap: number | null;
     nonnegative_shortfall: number | null;
+    direction: "above" | "below" | "equal" | "unavailable";
   }>;
   shap: {
     available: boolean;
@@ -179,4 +182,6 @@ export const RESPONSE_STATES = [
   { value: "MISSING", label: "Missing / no response recorded" },
   { value: "NOT_ASKED", label: "Not asked" },
   { value: "NOT_APPLICABLE", label: "Not applicable" },
+  { value: "DON'T_KNOW", label: "Don't know" },
+  { value: "REFUSED", label: "Refused" },
 ] as const;

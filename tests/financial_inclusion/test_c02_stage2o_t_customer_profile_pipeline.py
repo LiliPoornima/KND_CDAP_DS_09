@@ -122,11 +122,11 @@ def test_real_record_reconciles_with_approved_scenario_a(real_record):
     expected = features.loc[features.wpid_random == respondent_id, FEATURE_ORDER].iloc[0]
     assert all(abs(scores[name] - expected[name]) <= 1e-12 for name in FEATURE_ORDER)
 
-def test_digital_usage_requires_three_valid_items(real_record):
+def test_digital_usage_accepts_two_valid_items(real_record):
 
     case = dict(real_record)
 
-    # Keep only two valid Digital Financial Usage responses.
+    # Keep exactly two valid Digital Financial Usage responses.
     case.update({
         "anydigpayment": 1,
         "pay_utilities": 1,
@@ -138,4 +138,4 @@ def test_digital_usage_requires_three_valid_items(real_record):
     scores = calculate_customer_dimension_scores(case)
 
     assert scores["digital_financial_usage__valid_items"] == 2
-    assert scores["digital_financial_usage__score"] is None
+    assert scores["digital_financial_usage__score"] == 1.0

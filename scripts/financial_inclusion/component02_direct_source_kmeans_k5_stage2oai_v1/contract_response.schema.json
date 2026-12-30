@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "component02_direct_source_kmeans_k5_stage2oai_v1/response.schema.json",
+  "title": "Component 02 Direct-Source Assessment Response",
+  "type": "object",
+  "required": [
+    "assessment_version",
+    "score_contract_version",
+    "case_context",
+    "response_states",
+    "dimension_scores",
+    "dimension_status",
+    "valid_indicator_counts",
+    "routing_issues",
+    "profile",
+    "profile_unavailable_reason",
+    "shap",
+    "shap_unavailable_reason",
+    "gaps",
+    "recommendations",
+    "recommendations_unavailable_reason"
+  ],
+  "properties": {
+    "assessment_version": {"const": "component02_direct_source_kmeans_k5_stage2oai_v1"},
+    "score_contract_version": {"type": "string"},
+    "case_context": {"type": "object"},
+    "response_states": {"type": "object"},
+    "dimension_scores": {
+      "type": "object",
+      "required": [
+        "Digital Connectivity",
+        "Financial Access",
+        "Digital Financial Usage",
+        "Digital Safety",
+        "Financial Resilience"
+      ],
+      "properties": {
+        "Digital Connectivity": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "Financial Access": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "Digital Financial Usage": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "Digital Safety": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "Financial Resilience": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+      },
+      "additionalProperties": false
+    },
+    "dimension_status": {"type": "object"},
+    "valid_indicator_counts": {"type": "object"},
+    "routing_issues": {"type": "array", "items": {"type": "object"}},
+    "profile": {"type": ["string", "null"]},
+    "profile_unavailable_reason": {"type": ["string", "null"]},
+    "shap": {"type": ["array", "null"], "items": {"type": "object"}},
+    "shap_unavailable_reason": {"type": ["string", "null"]},
+    "gaps": {"type": ["array", "null"], "items": {"type": "string"}},
+    "recommendations": {"type": ["object", "null"]},
+    "recommendations_unavailable_reason": {"type": ["string", "null"]}
+  },
+  "additionalProperties": true
+}

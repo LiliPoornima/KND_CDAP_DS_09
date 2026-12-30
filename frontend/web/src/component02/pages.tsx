@@ -45,6 +45,14 @@ function humanDimension(feature: string) {
   return feature.replace(/__score$/, "").replace(/_/g, " ");
 }
 
+const DIMENSION_FEATURE_BY_NAME: Record<string, string> = {
+  "Digital Connectivity": "connectivity__score",
+  "Financial Access": "financial_access__score",
+  "Digital Financial Usage": "digital_financial_usage__score",
+  "Digital Safety": "digital_safety__score",
+  "Financial Resilience": "financial_resilience__score",
+};
+
 export function CustomerAssessmentPage() {
   const { caseId = "current" } = useParams();
   const { loanCase, casesList, recordComponent02Assessment } = useLoanCase();
@@ -87,7 +95,14 @@ export function CustomerAssessmentPage() {
     event.preventDefault();
     const invalid = SOURCE_QUESTIONS.find(question => {
       const value = answers[question.key] || "MISSING";
-      return !["MISSING", "NOT_ASKED", "NOT_APPLICABLE", ...question.options.map(option => String(option.code))].includes(value);
+      return ![
+        "MISSING",
+        "NOT_ASKED",
+        "NOT_APPLICABLE",
+        "DON'T_KNOW",
+        "REFUSED",
+        ...question.options.map(option => String(option.code)),
+      ].includes(value);
     });
     if (invalid) {
       setValidationError(`Check the selected response for ${invalid.key}. It does not match the approved response codes.`);
@@ -206,10 +221,25 @@ export function CustomerAssessmentPage() {
     <section aria-labelledby="c02-profile" className="space-y-4"><h2 id="c02-profile" className="text-xl font-extrabold text-slate-900 dark:text-white">Customer Inclusion Profile</h2><Card>{result?.profile ? <><p className="text-sm font-extrabold">{result.profile.profile_id} · {result.profile.profile_name} (cluster {result.profile.cluster_id})</p><p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{result.profile.profile_description}</p><p className="mt-2 text-xs text-slate-500">Assigned by the existing Stage 2O-S K-Means k=5 model from the five Scenario A dimension scores.</p></> : <><p className="text-sm font-semibold">Profile not assigned.</p><p className="mt-1 text-xs text-slate-500">{result?.profile_unavailable_reason || "The original K-Means model requires all five dimension scores."}</p></>}</Card></section>
 
     <section aria-labelledby="c02-gaps" className="space-y-4"><h2 id="c02-gaps" className="text-xl font-extrabold text-slate-900 dark:text-white">Dimension-Level Inclusion Gaps</h2><Card><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{DIMENSIONS.map(dimension => {
-      const gap = Object.values(result?.gaps || {}).find(
-        value => value.dimension.replace(/_/g, " ") === humanDimension(dimension).toLowerCase(),
+      const feature = DIMENSION_FEATURE_BY_NAME[dimension];
+      const dimensionResult = Object.values(result?.dimensions || {}).find(value => value.dimension === dimension);
+      const gap = Object.values(result?.gaps || {}).find(value =>
+        value.dimension_score_column === feature ||
+        value.dimension === humanDimension(feature).toLowerCase(),
       );
-      return <div key={dimension} className="rounded-xl border border-sky-100 p-3"><div className="text-xs font-bold">{dimension}</div><div className="mt-1 text-xs">Score: {formatScore(gap?.score)}</div><div className="mt-1 text-xs">Cohort-relative gap: {gap?.cohort_relative_gap == null ? "Unavailable" : `${(gap.cohort_relative_gap * 100).toFixed(1)} percentage points`}</div><div className="mt-1 text-[11px] text-slate-500">{gap?.assessment_status === "scored" ? "Descriptive comparison with the research cohort." : "Not calculable: insufficient valid dimension items."}</div></div>;
+      const scored = dimensionResult?.status === "scored";
+      const score = scored ? dimensionResult?.score ?? null : null;
+      const gapValue = scored ? gap?.cohort_relative_gap ?? null : null;
+      const referenceMean = gap?.cohort_reference_mean ?? null;
+      const direction = gap?.direction ?? "unavailable";
+      return <div key={dimension} className="rounded-xl border border-sky-100 p-3">
+        <div className="text-xs font-bold">{dimension}</div>
+        <div className="mt-1 text-xs">Score: {formatScore(score)}</div>
+        <div className="mt-1 text-xs">Reference mean: {referenceMean == null ? "Unavailable" : `${(referenceMean * 100).toFixed(1)}%`}</div>
+        <div className="mt-1 text-xs">Signed gap: {gapValue == null ? "Unavailable" : `${gapValue >= 0 ? "+" : ""}${(gapValue * 100).toFixed(1)} percentage points`}</div>
+        <div className="mt-1 text-xs">Position: {direction === "unavailable" ? "Unavailable" : direction === "equal" ? "At reference mean" : direction === "above" ? "Above reference mean" : "Below reference mean"}</div>
+        <div className="mt-1 text-[11px] text-slate-500">{scored ? `Valid items: ${dimensionResult.valid_item_count}/${dimensionResult.minimum_valid_items} · scored` : `Valid items: ${dimensionResult?.valid_item_count ?? 0}/${dimensionResult?.minimum_valid_items ?? 2} · unavailable`}</div>
+      </div>;
     })}</div><p className="mt-3 text-[11px] text-slate-500">Gaps are descriptive cohort comparisons, not thresholds, causal findings, or intervention effects.</p></Card></section>
 
     <section aria-labelledby="c02-shap" className="space-y-4"><h2 id="c02-shap" className="text-xl font-extrabold text-slate-900 dark:text-white">SHAP Explanations</h2><Card>{result?.shap.available ? <><p className="text-sm font-semibold">{result.shap.explanation}</p><p className="mt-2 text-xs text-slate-500">Explains the saved supervised MLP profile-class probability, not the K-Means assignment itself, an independent outcome, or a causal effect.</p></> : <><p className="text-sm font-semibold">Customer SHAP explanation unavailable.</p><p className="mt-1 text-xs text-slate-500">{result?.shap.reason || "A complete five-dimensional score is required before the saved five-feature explainer can be run."}</p></>}</Card></section>

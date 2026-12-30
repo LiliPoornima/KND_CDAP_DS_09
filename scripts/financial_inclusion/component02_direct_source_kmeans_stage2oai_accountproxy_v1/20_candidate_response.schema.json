@@ -1,0 +1,565 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "component02_applicant_feature_contract_v1/response.schema.json",
+  "title": "Component 02 Stage 20 candidate applicant feature response",
+  "type": "object",
+  "required": [
+    "assessment_contract_version",
+    "questionnaire_version",
+    "country_code",
+    "indicators",
+    "dimensions",
+    "validation_errors",
+    "unresolved_indicators",
+    "assessment_readiness",
+    "profile_assignment_permitted",
+    "assessment_block_reasons"
+  ],
+  "properties": {
+    "assessment_contract_version": {
+      "const": "component02_applicant_feature_contract_v1"
+    },
+    "questionnaire_version": {
+      "const": "component02_applicant_questionnaire_v1"
+    },
+    "country_code": {
+      "type": "string"
+    },
+    "indicators": {
+      "type": "object",
+      "properties": {
+        "con1": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "internet_use": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "con9": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "con12": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "account_fin": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fin2": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fin25e2": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fin26a": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fin26b": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "con18": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "con19": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "con21": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "con23": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "saved": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fin24a": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fin24b": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "con1",
+        "internet_use",
+        "con9",
+        "con12",
+        "account_fin",
+        "fin2",
+        "fin25e2",
+        "fin26a",
+        "fin26b",
+        "con18",
+        "con19",
+        "con21",
+        "con23",
+        "saved",
+        "fin24a",
+        "fin24b"
+      ],
+      "additionalProperties": false
+    },
+    "dimensions": {
+      "type": "object",
+      "properties": {
+        "Digital Connectivity": {
+          "type": "object",
+          "required": [
+            "score",
+            "valid_indicator_count",
+            "maximum_indicator_count",
+            "coverage_pct",
+            "included_indicators",
+            "excluded_indicators",
+            "missing_or_unresolved_reasons",
+            "coverage_warnings",
+            "mathematically_calculable",
+            "authorized_for_live_assessment"
+          ],
+          "properties": {
+            "score": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "valid_indicator_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "maximum_indicator_count": {
+              "const": 4
+            },
+            "coverage_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "included_indicators": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "excluded_indicators": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "missing_or_unresolved_reasons": {
+              "type": "object"
+            },
+            "coverage_warnings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mathematically_calculable": {
+              "type": "boolean"
+            },
+            "authorized_for_live_assessment": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "Financial Access": {
+          "type": "object",
+          "required": [
+            "score",
+            "valid_indicator_count",
+            "maximum_indicator_count",
+            "coverage_pct",
+            "included_indicators",
+            "excluded_indicators",
+            "missing_or_unresolved_reasons",
+            "coverage_warnings",
+            "mathematically_calculable",
+            "authorized_for_live_assessment"
+          ],
+          "properties": {
+            "score": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "valid_indicator_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "maximum_indicator_count": {
+              "const": 2
+            },
+            "coverage_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "included_indicators": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "excluded_indicators": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "missing_or_unresolved_reasons": {
+              "type": "object"
+            },
+            "coverage_warnings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mathematically_calculable": {
+              "type": "boolean"
+            },
+            "authorized_for_live_assessment": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "Digital Financial Usage": {
+          "type": "object",
+          "required": [
+            "score",
+            "valid_indicator_count",
+            "maximum_indicator_count",
+            "coverage_pct",
+            "included_indicators",
+            "excluded_indicators",
+            "missing_or_unresolved_reasons",
+            "coverage_warnings",
+            "mathematically_calculable",
+            "authorized_for_live_assessment"
+          ],
+          "properties": {
+            "score": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "valid_indicator_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "maximum_indicator_count": {
+              "const": 3
+            },
+            "coverage_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "included_indicators": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "excluded_indicators": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "missing_or_unresolved_reasons": {
+              "type": "object"
+            },
+            "coverage_warnings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mathematically_calculable": {
+              "type": "boolean"
+            },
+            "authorized_for_live_assessment": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "Digital Safety": {
+          "type": "object",
+          "required": [
+            "score",
+            "valid_indicator_count",
+            "maximum_indicator_count",
+            "coverage_pct",
+            "included_indicators",
+            "excluded_indicators",
+            "missing_or_unresolved_reasons",
+            "coverage_warnings",
+            "mathematically_calculable",
+            "authorized_for_live_assessment"
+          ],
+          "properties": {
+            "score": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "valid_indicator_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "maximum_indicator_count": {
+              "const": 4
+            },
+            "coverage_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "included_indicators": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "excluded_indicators": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "missing_or_unresolved_reasons": {
+              "type": "object"
+            },
+            "coverage_warnings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mathematically_calculable": {
+              "type": "boolean"
+            },
+            "authorized_for_live_assessment": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "Financial Resilience": {
+          "type": "object",
+          "required": [
+            "score",
+            "valid_indicator_count",
+            "maximum_indicator_count",
+            "coverage_pct",
+            "included_indicators",
+            "excluded_indicators",
+            "missing_or_unresolved_reasons",
+            "coverage_warnings",
+            "mathematically_calculable",
+            "authorized_for_live_assessment"
+          ],
+          "properties": {
+            "score": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 1
+            },
+            "valid_indicator_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "maximum_indicator_count": {
+              "const": 3
+            },
+            "coverage_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "included_indicators": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "excluded_indicators": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "missing_or_unresolved_reasons": {
+              "type": "object"
+            },
+            "coverage_warnings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "mathematically_calculable": {
+              "type": "boolean"
+            },
+            "authorized_for_live_assessment": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "Digital Connectivity",
+        "Financial Access",
+        "Digital Financial Usage",
+        "Digital Safety",
+        "Financial Resilience"
+      ],
+      "additionalProperties": false
+    },
+    "validation_errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "question_id"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "question_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "unresolved_indicators": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "assessment_readiness": {
+      "enum": [
+        "READY_FOR_RESEARCH_SCORING",
+        "BLOCKED"
+      ]
+    },
+    "profile_assignment_permitted": {
+      "type": "boolean"
+    },
+    "assessment_block_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}
