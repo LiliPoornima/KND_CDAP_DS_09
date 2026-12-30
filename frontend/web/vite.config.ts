@@ -3,6 +3,13 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  // FastAPI reserves /assets for existing media and mounts the SPA at /app-assets.
+  build: { assetsDir: "assets" },
+  experimental: {
+    renderBuiltUrl(filename) {
+      if (filename.startsWith("assets/")) return "/app-assets/" + filename.slice(7);
+    },
+  },
   test: {
     environment: "jsdom",
     clearMocks: true,
