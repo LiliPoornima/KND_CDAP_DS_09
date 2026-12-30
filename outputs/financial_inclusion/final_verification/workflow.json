@@ -1,0 +1,494 @@
+[
+  {
+    "scenario": "complete",
+    "request": {
+      "version": "05.1",
+      "answers": {
+        "con1": 1,
+        "internet_use": 1,
+        "con9": 1,
+        "con12": 1,
+        "account": 1,
+        "fin2": 1,
+        "merchantpay_dig": 1,
+        "pay_utilities": 1,
+        "receive_wages": 1,
+        "receive_transfers": 1,
+        "domestic_remittances": 1,
+        "con18": 1,
+        "con19": 1,
+        "saved": 1,
+        "fin24": 1,
+        "fin24a": 3,
+        "fin24b": 4
+      },
+      "account_fin": 1
+    },
+    "profile": "C02-P03",
+    "assistance": "ineligible",
+    "probability": null,
+    "top": [],
+    "direct": {
+      "assigned": "C02-P03",
+      "alternative": "C02-P01",
+      "alternative_name": "Financially active with limited phone protection",
+      "margin": 1.2253671858561828,
+      "base": -0.09273462641145902,
+      "scale": "squared distance difference",
+      "close": false,
+      "threshold": 0.06185450655672561,
+      "distances": {
+        "C02-P00": 1.7787095596522615,
+        "C02-P01": 1.211465185548396,
+        "C02-P02": 1.3580925274784312,
+        "C02-P03": 0.4922201844089969
+      },
+      "contributions": {
+        "Digital Connectivity": 0.10906337955587951,
+        "Financial Access": 0.08485567242769164,
+        "Digital Financial Usage": 0.28365839453605596,
+        "Digital Safety": 0.7741521606260456,
+        "Financial Resilience": 0.06637220512196934
+      },
+      "ranking": [
+        "Digital Safety",
+        "Digital Financial Usage",
+        "Digital Connectivity",
+        "Financial Access",
+        "Financial Resilience"
+      ]
+    },
+    "recommendations": 0
+  },
+  {
+    "scenario": "lock",
+    "request": {
+      "version": "05.1",
+      "answers": {
+        "con1": 1,
+        "internet_use": 1,
+        "con9": 1,
+        "con12": 1,
+        "account": 1,
+        "fin2": 1,
+        "merchantpay_dig": 1,
+        "pay_utilities": 1,
+        "receive_wages": 1,
+        "receive_transfers": 1,
+        "domestic_remittances": 1,
+        "con18": 2,
+        "saved": 1,
+        "fin24": 1,
+        "fin24a": 3,
+        "fin24b": 4
+      },
+      "account_fin": 1
+    },
+    "profile": "C02-P01",
+    "assistance": "ineligible",
+    "probability": null,
+    "top": [
+      "Digital Safety"
+    ],
+    "direct": {
+      "assigned": "C02-P01",
+      "alternative": "C02-P03",
+      "alternative_name": "Broad digital participation",
+      "margin": 0.5639594306376242,
+      "base": 0.09273462641145902,
+      "scale": "squared distance difference",
+      "close": false,
+      "threshold": 0.06185450655672561,
+      "distances": {
+        "C02-P00": 1.49445878335359,
+        "C02-P01": 0.784637519939981,
+        "C02-P02": 1.6470055542168571,
+        "C02-P03": 1.0861010396529358
+      },
+      "contributions": {
+        "Digital Connectivity": -0.10906337955587951,
+        "Financial Access": -0.08485567242769164,
+        "Digital Financial Usage": -0.28365839453605596,
+        "Digital Safety": 1.0151744558677616,
+        "Financial Resilience": -0.06637220512196934
+      },
+      "ranking": [
+        "Digital Safety",
+        "Digital Financial Usage",
+        "Digital Connectivity",
+        "Financial Access",
+        "Financial Resilience"
+      ]
+    },
+    "recommendations": 1
+  },
+  {
+    "scenario": "multiple",
+    "request": {
+      "version": "05.1",
+      "answers": {
+        "con1": 1,
+        "internet_use": 0,
+        "con9": 2,
+        "con12": 1,
+        "account": 0,
+        "fin2": 2,
+        "merchantpay_dig": 0,
+        "pay_utilities": 2,
+        "receive_wages": 4,
+        "receive_transfers": 4,
+        "domestic_remittances": 3,
+        "con18": 2,
+        "saved": 0,
+        "fin24": 1,
+        "fin24a": 1,
+        "fin24b": 1
+      },
+      "account_fin": 0,
+      "fin11_2": 2
+    },
+    "profile": "C02-P00",
+    "assistance": "reported",
+    "probability": null,
+    "top": [
+      "Digital Safety",
+      "Financial Access"
+    ],
+    "direct": {
+      "assigned": "C02-P00",
+      "alternative": "C02-P01",
+      "alternative_name": "Financially active with limited phone protection",
+      "margin": 1.0009329229782629,
+      "base": -0.3110181950449131,
+      "scale": "squared distance difference",
+      "close": false,
+      "threshold": 0.06185450655672561,
+      "distances": {
+        "C02-P00": 0.41662802794629,
+        "C02-P01": 1.0837489730784882,
+        "C02-P02": 1.1719172810134002,
+        "C02-P03": 1.6906120297874503
+      },
+      "contributions": {
+        "Digital Connectivity": 0.1320500248521968,
+        "Financial Access": 0.6677043023233872,
+        "Digital Financial Usage": 0.3500770255826517,
+        "Digital Safety": 0.04448522380517269,
+        "Financial Resilience": 0.11763454145976768
+      },
+      "ranking": [
+        "Financial Access",
+        "Digital Financial Usage",
+        "Digital Connectivity",
+        "Financial Resilience",
+        "Digital Safety"
+      ]
+    },
+    "recommendations": 5
+  },
+  {
+    "scenario": "estimate",
+    "request": {
+      "version": "05.1",
+      "answers": {
+        "con1": 1,
+        "internet_use": 0,
+        "con9": 2,
+        "con12": 1,
+        "account": 0,
+        "fin2": 2,
+        "merchantpay_dig": 0,
+        "pay_utilities": 2,
+        "receive_wages": 4,
+        "receive_transfers": 4,
+        "domestic_remittances": 3,
+        "con18": 1,
+        "saved": 0,
+        "fin24": 1,
+        "fin24a": 1,
+        "fin24b": 1,
+        "con19": 1
+      },
+      "account_fin": 0
+    },
+    "profile": "C02-P02",
+    "assistance": "predicted",
+    "probability": 0.6471487443733233,
+    "top": [
+      "Financial Access",
+      "Digital Connectivity"
+    ],
+    "direct": {
+      "assigned": "C02-P02",
+      "alternative": "C02-P00",
+      "alternative_name": "Multiple inclusion barriers",
+      "margin": 0.598801425016646,
+      "base": 0.26109059683808855,
+      "scale": "squared distance difference",
+      "close": false,
+      "threshold": 0.06185450655672561,
+      "distances": {
+        "C02-P00": 1.050704314317812,
+        "C02-P01": 1.4235531935080343,
+        "C02-P02": 0.7107588417384744,
+        "C02-P03": 1.3859416570932852
+      },
+      "contributions": {
+        "Digital Connectivity": -0.32324578387086733,
+        "Financial Access": -0.037868310808402944,
+        "Digital Financial Usage": -0.027772496005283025,
+        "Digital Safety": 0.7781697521560936,
+        "Financial Resilience": -0.0515723332929832
+      },
+      "ranking": [
+        "Digital Safety",
+        "Digital Connectivity",
+        "Financial Resilience",
+        "Financial Access",
+        "Digital Financial Usage"
+      ]
+    },
+    "recommendations": 4
+  },
+  {
+    "scenario": "uncertain",
+    "request": {
+      "version": "05.1",
+      "answers": {
+        "con1": 1,
+        "internet_use": 1,
+        "con9": 2,
+        "con12": 1,
+        "account": 0,
+        "fin2": 2,
+        "merchantpay_dig": 0,
+        "pay_utilities": 2,
+        "receive_wages": 4,
+        "receive_transfers": 4,
+        "domestic_remittances": 3,
+        "con18": 1,
+        "saved": 0,
+        "fin24": 1,
+        "fin24a": 1,
+        "fin24b": 1,
+        "con19": 1
+      },
+      "account_fin": 0
+    },
+    "profile": "C02-P02",
+    "assistance": "abstained",
+    "probability": null,
+    "top": [
+      "Financial Access",
+      "Financial Resilience"
+    ],
+    "direct": {
+      "assigned": "C02-P02",
+      "alternative": "C02-P00",
+      "alternative_name": "Multiple inclusion barriers",
+      "margin": 0.8342514327528125,
+      "base": 0.26109059683808855,
+      "scale": "squared distance difference",
+      "close": false,
+      "threshold": 0.06185450655672561,
+      "distances": {
+        "C02-P00": 1.037431319937985,
+        "C02-P01": 1.3793489592955674,
+        "C02-P02": 0.4919474675567067,
+        "C02-P03": 1.2739785114147022
+      },
+      "contributions": {
+        "Digital Connectivity": -0.08779577613470065,
+        "Financial Access": -0.037868310808402944,
+        "Digital Financial Usage": -0.027772496005283025,
+        "Digital Safety": 0.7781697521560936,
+        "Financial Resilience": -0.0515723332929832
+      },
+      "ranking": [
+        "Digital Safety",
+        "Digital Connectivity",
+        "Financial Resilience",
+        "Financial Access",
+        "Digital Financial Usage"
+      ]
+    },
+    "recommendations": 4
+  },
+  {
+    "scenario": "mobile-only",
+    "request": {
+      "version": "05.1",
+      "answers": {
+        "con1": 1,
+        "internet_use": 0,
+        "con9": 2,
+        "con12": 1,
+        "account": 1,
+        "fin2": 2,
+        "merchantpay_dig": 0,
+        "pay_utilities": 2,
+        "receive_wages": 4,
+        "receive_transfers": 4,
+        "domestic_remittances": 3,
+        "con18": 1,
+        "saved": 0,
+        "fin24": 1,
+        "fin24a": 1,
+        "fin24b": 1,
+        "con19": 1
+      },
+      "account_fin": 0,
+      "fin11_2": 1
+    },
+    "profile": "C02-P02",
+    "assistance": "reported",
+    "probability": null,
+    "top": [
+      "Digital Connectivity",
+      "Financial Resilience"
+    ],
+    "direct": {
+      "assigned": "C02-P02",
+      "alternative": "C02-P00",
+      "alternative_name": "Multiple inclusion barriers",
+      "margin": 0.6354529066353092,
+      "base": 0.26109059683808855,
+      "scale": "squared distance difference",
+      "close": false,
+      "threshold": 0.06185450655672561,
+      "distances": {
+        "C02-P00": 1.1133472732857557,
+        "C02-P01": 1.2311853835816697,
+        "C02-P02": 0.777231782866294,
+        "C02-P03": 1.1499471322291803
+      },
+      "contributions": {
+        "Digital Connectivity": -0.32324578387086733,
+        "Financial Access": -0.0012168291897396188,
+        "Digital Financial Usage": -0.027772496005283025,
+        "Digital Safety": 0.7781697521560936,
+        "Financial Resilience": -0.0515723332929832
+      },
+      "ranking": [
+        "Digital Safety",
+        "Digital Connectivity",
+        "Financial Resilience",
+        "Digital Financial Usage",
+        "Financial Access"
+      ]
+    },
+    "recommendations": 4
+  },
+  {
+    "scenario": "phone-free",
+    "request": {
+      "version": "05.1",
+      "answers": {
+        "con1": 2,
+        "internet_use": 0,
+        "account": 0,
+        "fin2": 2,
+        "merchantpay_dig": 0,
+        "pay_utilities": 2,
+        "receive_wages": 4,
+        "receive_transfers": 4,
+        "domestic_remittances": 3,
+        "saved": 0,
+        "fin24": 1,
+        "fin24a": 1,
+        "fin24b": 1
+      },
+      "account_fin": 0
+    },
+    "profile": null,
+    "assistance": "abstained",
+    "probability": null,
+    "top": [
+      "Financial Access",
+      "Financial Resilience"
+    ],
+    "direct": null,
+    "recommendations": 4
+  },
+  {
+    "scenario": "reported",
+    "request": {
+      "version": "05.1",
+      "answers": {
+        "con1": 2,
+        "internet_use": 0,
+        "account": 0,
+        "fin2": 2,
+        "merchantpay_dig": 0,
+        "pay_utilities": 2,
+        "receive_wages": 4,
+        "receive_transfers": 4,
+        "domestic_remittances": 3,
+        "saved": 0,
+        "fin24": 1,
+        "fin24a": 1,
+        "fin24b": 1
+      },
+      "account_fin": 0,
+      "fin11_2": 2
+    },
+    "profile": null,
+    "assistance": "reported",
+    "probability": null,
+    "top": [
+      "Financial Access",
+      "Financial Resilience"
+    ],
+    "direct": null,
+    "recommendations": 4
+  },
+  {
+    "scenario": "partial",
+    "request": {
+      "version": "05.1",
+      "answers": {
+        "con1": 1,
+        "internet_use": 0,
+        "account": 0,
+        "fin2": 2,
+        "merchantpay_dig": 0,
+        "pay_utilities": 2,
+        "receive_wages": 4,
+        "receive_transfers": 4,
+        "domestic_remittances": 3,
+        "saved": 0,
+        "fin24": 1,
+        "fin24a": 1,
+        "fin24b": 1,
+        "con9": 2,
+        "con12": 1
+      },
+      "account_fin": 0
+    },
+    "profile": null,
+    "assistance": "predicted",
+    "probability": 0.6471487443733233,
+    "top": [
+      "Financial Access",
+      "Digital Connectivity"
+    ],
+    "direct": null,
+    "recommendations": 4
+  },
+  {
+    "scenario": "sparse",
+    "request": {
+      "version": "05.1",
+      "answers": {
+        "con1": 1
+      },
+      "account_fin": 0
+    },
+    "profile": null,
+    "assistance": "abstained",
+    "probability": null,
+    "top": [],
+    "direct": null,
+    "recommendations": 0
+  }
+]
