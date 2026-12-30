@@ -15,7 +15,7 @@ import MarketRiskPage from "./pages/MarketRiskPage";
 import IntegratedAssessmentPage from "./pages/IntegratedAssessmentPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminNotificationsPage from "./pages/AdminNotificationsPage";
-import { CustomerAssessmentPage } from "./component02/experiment_04/Assessment";
+import { CustomerAssessmentPage } from "./component02/experiment_05/Page";
 
 function PublicLayout({ children }: { children: React.ReactNode }) {
   return (

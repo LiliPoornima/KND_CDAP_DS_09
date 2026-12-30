@@ -1,0 +1,21 @@
+{
+  "model": "7cc83906de4edc7a6acb0298c1872459869f29c2117e1dca06c387731b547bc4",
+  "form": "ba3e62a8948385dc0e71685056a3d2ab57f40a281b98aed175949819f2dd17c8",
+  "mean": [
+    0.7909616666666667,
+    0.5166,
+    0.39198299999999997,
+    0.56735,
+    0.5312783333333333
+  ],
+  "boundary": 0.06185450655672561,
+  "background": "all 50000 development rows",
+  "dimension_order": [
+    "Digital Connectivity",
+    "Financial Access",
+    "Digital Financial Usage",
+    "Digital Safety",
+    "Financial Resilience"
+  ],
+  "version": "05.1"
+}
