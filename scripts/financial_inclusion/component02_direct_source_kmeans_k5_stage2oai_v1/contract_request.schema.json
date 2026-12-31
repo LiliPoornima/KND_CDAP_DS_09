@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "component02_direct_source_kmeans_k5_stage2oai_v1/request.schema.json",
+  "title": "Component 02 Direct-Source Assessment Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "assessment_version",
+    "case_context",
+    "questionnaire_context",
+    "responses"
+  ],
+  "properties": {
+    "assessment_version": {
+      "const": "component02_direct_source_kmeans_k5_stage2oai_v1"
+    },
+    "case_context": {
+      "type": "object",
+      "required": ["case_id"],
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "component01_assessment_id": {"type": ["string", "null"]},
+        "applicant_reference": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "questionnaire_context": {
+      "type": "object",
+      "required": ["country_code", "questionnaire_version", "fin24a_benchmark_id"],
+      "properties": {
+        "country_code": {"type": "string", "minLength": 2},
+        "questionnaire_version": {"type": "string", "minLength": 1},
+        "language": {"type": ["string", "null"]},
+        "fin24a_benchmark_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Identifies the officially localized FIN24A amount/currency wording for this questionnaire."
+        }
+      },
+      "additionalProperties": false
+    },
+    "responses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "con1",
+        "con9",
+        "con12",
+        "con18",
+        "con19",
+        "con21",
+        "con23",
+        "con24",
+        "con25",
+        "fin1",
+        "fin2",
+        "wp19480_r",
+        "fin25e2",
+        "fin26a",
+        "fin26b",
+        "fin17a",
+        "fin17b",
+        "fin17c",
+        "fin17f",
+        "fin18",
+        "fin24",
+        "fin24a",
+        "fin24b"
+      ],
+      "properties": {
+        "con1": {"$ref": "#/$defs/response"},
+        "con9": {"$ref": "#/$defs/response"},
+        "con12": {"$ref": "#/$defs/response"},
+        "con18": {"$ref": "#/$defs/response"},
+        "con19": {"$ref": "#/$defs/response"},
+        "con21": {"$ref": "#/$defs/response"},
+        "con23": {"$ref": "#/$defs/response"},
+        "con24": {"$ref": "#/$defs/response"},
+        "con25": {"$ref": "#/$defs/response"},
+        "fin1": {"$ref": "#/$defs/response"},
+        "fin2": {"$ref": "#/$defs/response"},
+        "wp19480_r": {"$ref": "#/$defs/response"},
+        "fin25e2": {"$ref": "#/$defs/response"},
+        "fin26a": {"$ref": "#/$defs/response"},
+        "fin26b": {"$ref": "#/$defs/response"},
+        "fin17a": {"$ref": "#/$defs/response"},
+        "fin17b": {"$ref": "#/$defs/response"},
+        "fin17c": {"$ref": "#/$defs/response"},
+        "fin17f": {"$ref": "#/$defs/response"},
+        "fin18": {"$ref": "#/$defs/response"},
+        "fin24": {"$ref": "#/$defs/response"},
+        "fin24a": {"$ref": "#/$defs/response"},
+        "fin24b": {"$ref": "#/$defs/response"}
+      }
+    }
+  },
+  "$defs": {
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "source_code"],
+      "properties": {
+        "state": {
+          "enum": [
+            "ANSWERED",
+            "MISSING",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "DON'T_KNOW",
+            "REFUSED"
+          ]
+        },
+        "source_code": {"type": ["integer", "null"]}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": ["ANSWERED", "DON'T_KNOW", "REFUSED"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_code": {"type": "integer"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": ["MISSING", "NOT_ASKED", "NOT_APPLICABLE"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_code": {"type": "null"}
+            }
+          }
+        }
+      ]
+    }
+  }
+}

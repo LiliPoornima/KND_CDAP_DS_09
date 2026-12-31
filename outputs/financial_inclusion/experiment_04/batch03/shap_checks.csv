@@ -1,0 +1,21 @@
+seed,profile,max_error,batch_ms,overlap,ranking
+42,C02-P00,5.684341886080802e-14,16.471900045871735,1.0,Digital Safety | Financial Access | Digital Financial Usage
+42,C02-P01,5.684341886080802e-14,16.471900045871735,1.0,Digital Safety | Financial Access | Digital Financial Usage
+42,C02-P02,5.684341886080802e-14,16.471900045871735,1.0,Digital Safety | Financial Access | Digital Financial Usage
+42,C02-P03,5.684341886080802e-14,16.471900045871735,1.0,Digital Safety | Digital Financial Usage | Financial Access
+43,C02-P00,5.684341886080802e-14,12.840399984270334,1.0,Digital Safety | Financial Access | Digital Financial Usage
+43,C02-P01,5.684341886080802e-14,12.840399984270334,1.0,Digital Safety | Financial Access | Digital Financial Usage
+43,C02-P02,5.684341886080802e-14,12.840399984270334,1.0,Digital Safety | Financial Access | Digital Financial Usage
+43,C02-P03,5.684341886080802e-14,12.840399984270334,1.0,Digital Safety | Digital Financial Usage | Financial Access
+44,C02-P00,5.684341886080802e-14,12.497599935159087,1.0,Digital Safety | Financial Access | Digital Financial Usage
+44,C02-P01,5.684341886080802e-14,12.497599935159087,1.0,Digital Safety | Financial Access | Digital Financial Usage
+44,C02-P02,5.684341886080802e-14,12.497599935159087,1.0,Digital Safety | Financial Access | Digital Financial Usage
+44,C02-P03,5.684341886080802e-14,12.497599935159087,1.0,Digital Safety | Digital Financial Usage | Financial Access
+45,C02-P00,5.684341886080802e-14,13.478700071573257,1.0,Digital Safety | Financial Access | Digital Financial Usage
+45,C02-P01,5.684341886080802e-14,13.478700071573257,1.0,Digital Safety | Financial Access | Digital Financial Usage
+45,C02-P02,5.684341886080802e-14,13.478700071573257,1.0,Digital Safety | Financial Access | Digital Financial Usage
+45,C02-P03,5.684341886080802e-14,13.478700071573257,1.0,Digital Safety | Digital Financial Usage | Financial Access
+46,C02-P00,5.684341886080802e-14,13.219100190326571,1.0,Digital Safety | Financial Access | Digital Financial Usage
+46,C02-P01,5.684341886080802e-14,13.219100190326571,1.0,Digital Safety | Financial Access | Digital Financial Usage
+46,C02-P02,5.684341886080802e-14,13.219100190326571,1.0,Digital Safety | Financial Access | Digital Financial Usage
+46,C02-P03,5.684341886080802e-14,13.219100190326571,1.0,Digital Safety | Digital Financial Usage | Financial Access

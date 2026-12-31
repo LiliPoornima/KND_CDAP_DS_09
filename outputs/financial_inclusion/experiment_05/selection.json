@@ -1,0 +1,21 @@
+{
+  "name": "logistic",
+  "keys": [
+    "con1",
+    "internet_use",
+    "account",
+    "merchantpay_dig",
+    "pay_utilities",
+    "receive_wages",
+    "receive_transfers",
+    "domestic_remittances",
+    "saved",
+    "fin24b",
+    "con9"
+  ],
+  "enabled": true,
+  "seed": 42,
+  "sklearn": "1.7.2",
+  "width": 0.1,
+  "model_sha256": "c723d03a522c315d0415c9422e7ed26ca9f02e6d9a2df6db6cb1539d3f3727a2"
+}

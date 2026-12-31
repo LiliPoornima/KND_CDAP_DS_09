@@ -1,0 +1,27 @@
+{
+  "shape": [
+    144090,
+    199
+  ],
+  "duplicates": 0,
+  "missing": 18562961,
+  "ids": 144090,
+  "economies": 140,
+  "raw_sha256": "f057eee43c478d0b8afd0f1fa00d2568d3a2e37ef7c40ae2e697494f3bb5409b",
+  "codebook_sha256": "980eb47a8358fb2b7b61853c527fd273854f085ab5416c49b737c835cbc2e3d9",
+  "mobile_only": 1361,
+  "merchant_conflict": 549,
+  "eligible_labelled": 21017,
+  "labelled_independent": 11076,
+  "labelled_help": 9941,
+  "max_centroid_mean_difference": 9.758860386455126e-14,
+  "direct_additivity": 7.216449660063518e-16,
+  "near_boundary": 2500,
+  "exact_ties": 0,
+  "boundary": 0.06185450655672561,
+  "ms_04": 0.04938820004463196,
+  "ms_05": 0.033835450070910156,
+  "surrogate_additivity": 8.526512829121202e-14,
+  "example_probability": 0.6503180142190261,
+  "weighted_help_prevalence": 0.47715740302572945
+}

@@ -111,7 +111,11 @@ def load_profile_shap_explainer():
     )
 
 
-def explain_customer_profile(customer, explainer=None):
+def explain_customer_profile(
+    customer: Mapping,
+    explainer: ProfileSHAPExplainer | None = None,
+    class_id: int | None = None,
+) -> dict:
     """Explain one five-score input or the score object from the customer pipeline.
 
     `customer` may be an ordered score mapping or a customer-pipeline result with
@@ -127,7 +131,12 @@ def explain_customer_profile(customer, explainer=None):
         explainer = load_profile_shap_explainer()
     probabilities = explainer.predict_proba(vector)[0]
     values = explainer.shap_values(vector)[0]
-    class_id = int(explainer.class_ids[int(np.argmax(probabilities))])
+    target_class_id = class_id is not None
+    if class_id is None:
+        class_id = int(explainer.class_ids[int(np.argmax(probabilities))])
+    elif int(class_id) not in explainer.class_ids:
+        raise ValueError(f"Requested class_id {class_id} is not present in the saved explainer.")
+    class_id = int(class_id)
     class_position = int(np.where(explainer.class_ids == class_id)[0][0])
     contributions = values[:, class_position]
     mapping = explainer.metadata["profile_id_mapping"][str(class_id)]
@@ -142,7 +151,10 @@ def explain_customer_profile(customer, explainer=None):
     ]
     top_positive = positive[0] if positive else None
     top_negative = negative[0] if negative else None
-    explanation = f"The MLP assigns the highest probability to {mapping['profile_id']} ({mapping['profile_name']}) at {probabilities[class_position]:.3f}."
+    explanation = (
+        f"The supervised MLP assigns probability {probabilities[class_position]:.3f} "
+        f"to {mapping['profile_id']} ({mapping['profile_name']})."
+    )
     if top_positive:
         explanation += f" {top_positive['feature']} contributes {top_positive['shap_probability_contribution']:+.3f} toward this class probability."
     if top_negative:
@@ -158,6 +170,7 @@ def explain_customer_profile(customer, explainer=None):
         "top_negative_contributions": negative,
         "explanation": explanation,
         "explanation_scale": "class probability; positive SHAP adds to the explained class probability relative to the background expectation",
+        "explained_class_source": "kmeans_assigned_profile" if target_class_id else "surrogate_highest_probability",
     }
 
 

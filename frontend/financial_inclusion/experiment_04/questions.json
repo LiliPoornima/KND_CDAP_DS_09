@@ -1,0 +1,625 @@
+{
+  "version": "04.1",
+  "fields": {
+    "con1": {
+      "dimension": "Digital Connectivity",
+      "page": 22,
+      "definition": "Personal mobile phone",
+      "question": "Do you have your own mobile phone for personal calls?",
+      "options": {
+        "1": [
+          "Yes",
+          "valid",
+          1
+        ],
+        "2": [
+          "No",
+          "valid",
+          0
+        ],
+        "3": [
+          "Don't know",
+          "unknown",
+          null
+        ],
+        "4": [
+          "Prefer not to answer",
+          "refused",
+          null
+        ]
+      },
+      "show_if": {},
+      "structural_zero_if": {},
+      "role": "requires_yes",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "internet_use": {
+      "dimension": "Digital Connectivity",
+      "page": 22,
+      "definition": "Internet use (codebook alias internet)",
+      "question": "Have you used the internet in the last three months?",
+      "options": {
+        "0": [
+          "No",
+          "valid",
+          0
+        ],
+        "1": [
+          "Yes",
+          "valid",
+          1
+        ]
+      },
+      "show_if": {},
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "con9": {
+      "dimension": "Digital Connectivity",
+      "page": 25,
+      "definition": "Main phone type",
+      "question": "What type of phone do you mainly use?",
+      "options": {
+        "1": [
+          "Smartphone",
+          "valid",
+          1
+        ],
+        "2": [
+          "Basic text phone",
+          "valid",
+          0
+        ],
+        "8": [
+          "Don't know",
+          "unknown",
+          null
+        ],
+        "9": [
+          "Prefer not to answer",
+          "refused",
+          null
+        ]
+      },
+      "show_if": {
+        "con1": [
+          1
+        ]
+      },
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "con12": {
+      "dimension": "Digital Connectivity",
+      "page": 25,
+      "definition": "Mobile use frequency",
+      "question": "How often do you use your mobile phone?",
+      "options": {
+        "1": [
+          "Daily",
+          "valid",
+          1
+        ],
+        "2": [
+          "Weekly",
+          "valid",
+          0.75
+        ],
+        "3": [
+          "Monthly",
+          "valid",
+          0.5
+        ],
+        "4": [
+          "Less than monthly",
+          "valid",
+          0.25
+        ],
+        "7": [
+          "Never",
+          "valid",
+          0
+        ],
+        "8": [
+          "Don't know",
+          "unknown",
+          null
+        ],
+        "9": [
+          "Prefer not to answer",
+          "refused",
+          null
+        ]
+      },
+      "show_if": {
+        "con1": [
+          1
+        ]
+      },
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "account": {
+      "dimension": "Financial Access",
+      "page": 3,
+      "definition": "Any account",
+      "question": "Do you have a financial institution or mobile money account?",
+      "options": {
+        "0": [
+          "No",
+          "valid",
+          0
+        ],
+        "1": [
+          "Yes",
+          "valid",
+          1
+        ]
+      },
+      "show_if": {},
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "fin2": {
+      "dimension": "Financial Access",
+      "page": 5,
+      "definition": "ATM/debit card ownership",
+      "question": "Do you have an ATM or debit card?",
+      "options": {
+        "1": [
+          "Yes",
+          "valid",
+          1
+        ],
+        "2": [
+          "No",
+          "valid",
+          0
+        ],
+        "3": [
+          "Don't know",
+          "unknown",
+          null
+        ],
+        "4": [
+          "Prefer not to answer",
+          "refused",
+          null
+        ]
+      },
+      "show_if": {},
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "merchantpay_dig": {
+      "dimension": "Digital Financial Usage",
+      "page": 5,
+      "definition": "Digital merchant payment",
+      "question": "In the past year, did you pay for a purchase in store or online by card or mobile phone?",
+      "options": {
+        "0": [
+          "No",
+          "valid",
+          0
+        ],
+        "1": [
+          "Yes",
+          "valid",
+          1
+        ]
+      },
+      "show_if": {},
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "pay_utilities": {
+      "dimension": "Digital Financial Usage",
+      "page": 5,
+      "definition": "Utility payment method",
+      "question": "How did you pay utility bills in the past year?",
+      "options": {
+        "1": [
+          "Via account",
+          "valid",
+          1
+        ],
+        "2": [
+          "Cash only",
+          "valid",
+          0
+        ],
+        "3": [
+          "Other method",
+          "valid",
+          0
+        ],
+        "4": [
+          "No utility payments",
+          "not_applicable",
+          null
+        ],
+        "5": [
+          "Don't know or prefer not to answer",
+          "unknown_or_refused",
+          null
+        ]
+      },
+      "show_if": {},
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "receive_wages": {
+      "dimension": "Digital Financial Usage",
+      "page": 4,
+      "definition": "Wage receipt method",
+      "question": "How did you receive wages in the past year?",
+      "options": {
+        "1": [
+          "Via account",
+          "valid",
+          1
+        ],
+        "2": [
+          "Cash only",
+          "valid",
+          0
+        ],
+        "3": [
+          "Other method",
+          "valid",
+          0
+        ],
+        "4": [
+          "No wages",
+          "not_applicable",
+          null
+        ],
+        "5": [
+          "Don't know or prefer not to answer",
+          "unknown_or_refused",
+          null
+        ]
+      },
+      "show_if": {},
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "receive_transfers": {
+      "dimension": "Digital Financial Usage",
+      "page": 4,
+      "definition": "Government transfer method",
+      "question": "How did you receive government transfers in the past year?",
+      "options": {
+        "1": [
+          "Via account",
+          "valid",
+          1
+        ],
+        "2": [
+          "Cash only",
+          "valid",
+          0
+        ],
+        "3": [
+          "Other method",
+          "valid",
+          0
+        ],
+        "4": [
+          "No transfers",
+          "not_applicable",
+          null
+        ],
+        "5": [
+          "Don't know or prefer not to answer",
+          "unknown_or_refused",
+          null
+        ]
+      },
+      "show_if": {},
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "domestic_remittances": {
+      "dimension": "Digital Financial Usage",
+      "page": 5,
+      "definition": "Domestic remittance method",
+      "question": "How did you send or receive domestic remittances in the past year?",
+      "options": {
+        "1": [
+          "Via account",
+          "valid",
+          1
+        ],
+        "2": [
+          "Other method",
+          "valid",
+          0
+        ],
+        "3": [
+          "None",
+          "not_applicable",
+          null
+        ],
+        "4": [
+          "Don't know or prefer not to answer",
+          "unknown_or_refused",
+          null
+        ]
+      },
+      "show_if": {},
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "con18": {
+      "dimension": "Digital Safety",
+      "page": 26,
+      "definition": "Phone lock",
+      "question": "Do you lock your phone with a PIN, password or fingerprint?",
+      "options": {
+        "1": [
+          "Yes",
+          "valid",
+          1
+        ],
+        "2": [
+          "No",
+          "valid",
+          0
+        ],
+        "8": [
+          "Don't know",
+          "unknown",
+          null
+        ],
+        "9": [
+          "Prefer not to answer",
+          "refused",
+          null
+        ]
+      },
+      "show_if": {
+        "con1": [
+          1
+        ]
+      },
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "con19": {
+      "dimension": "Digital Safety",
+      "page": 26,
+      "definition": "Independent lock change",
+      "question": "Can you change your phone PIN or password without help?",
+      "options": {
+        "1": [
+          "Yes",
+          "valid",
+          1
+        ],
+        "2": [
+          "No",
+          "valid",
+          0
+        ],
+        "8": [
+          "Don't know",
+          "unknown",
+          null
+        ],
+        "9": [
+          "Prefer not to answer",
+          "refused",
+          null
+        ]
+      },
+      "show_if": {
+        "con1": [
+          1
+        ],
+        "con18": [
+          1
+        ]
+      },
+      "structural_zero_if": {
+        "con18": [
+          2
+        ]
+      },
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "saved": {
+      "dimension": "Financial Resilience",
+      "page": 4,
+      "definition": "Past-year saving",
+      "question": "Did you save or set aside any money in the past year?",
+      "options": {
+        "0": [
+          "No",
+          "valid",
+          0
+        ],
+        "1": [
+          "Yes",
+          "valid",
+          1
+        ]
+      },
+      "show_if": {},
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "fin24": {
+      "dimension": "Financial Resilience",
+      "page": 14,
+      "definition": "Main emergency funds source within 30 days",
+      "question": "What would be your main source of emergency money within 30 days?",
+      "options": {
+        "1": [
+          "Savings",
+          "valid",
+          1
+        ],
+        "2": [
+          "Family or friends",
+          "valid",
+          1
+        ],
+        "3": [
+          "Work",
+          "valid",
+          1
+        ],
+        "4": [
+          "Bank, employer or private loan",
+          "valid",
+          1
+        ],
+        "5": [
+          "Asset sale",
+          "valid",
+          1
+        ],
+        "6": [
+          "Other",
+          "valid",
+          1
+        ],
+        "7": [
+          "Cannot raise funds",
+          "valid",
+          0
+        ],
+        "8": [
+          "Don't know",
+          "unknown",
+          null
+        ],
+        "9": [
+          "Prefer not to answer",
+          "refused",
+          null
+        ]
+      },
+      "show_if": {},
+      "structural_zero_if": {},
+      "role": "routing_only",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "fin24a": {
+      "dimension": "Financial Resilience",
+      "page": 14,
+      "definition": "Emergency funds difficulty",
+      "question": "How difficult would it be to raise that money within 30 days?",
+      "options": {
+        "1": [
+          "Very difficult",
+          "valid",
+          0.25
+        ],
+        "2": [
+          "Somewhat difficult",
+          "valid",
+          0.5
+        ],
+        "3": [
+          "Not difficult at all",
+          "valid",
+          1
+        ],
+        "4": [
+          "Don't know",
+          "unknown",
+          null
+        ],
+        "5": [
+          "Prefer not to answer",
+          "refused",
+          null
+        ]
+      },
+      "show_if": {
+        "fin24": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "structural_zero_if": {
+        "fin24": [
+          7
+        ]
+      },
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    },
+    "fin24b": {
+      "dimension": "Financial Resilience",
+      "page": 14,
+      "definition": "Household income loss buffer",
+      "question": "How long could your household cover expenses if its main income stopped?",
+      "options": {
+        "1": [
+          "Under two weeks",
+          "valid",
+          0
+        ],
+        "2": [
+          "About one month",
+          "valid",
+          0.3333333333333333
+        ],
+        "3": [
+          "About two months",
+          "valid",
+          0.6666666666666666
+        ],
+        "4": [
+          "Over two months",
+          "valid",
+          1
+        ],
+        "5": [
+          "Don't know",
+          "unknown",
+          null
+        ],
+        "6": [
+          "Prefer not to answer",
+          "refused",
+          null
+        ]
+      },
+      "show_if": {},
+      "structural_zero_if": {},
+      "role": "indicator",
+      "missing": "Incomplete if shown. Otherwise skip subject to parent rules."
+    }
+  },
+  "option_format": [
+    "label",
+    "state",
+    "proposed_value"
+  ],
+  "unanswered": "Use null for missing. Preserve unknown/refused separately as form metadata when no survey code exists.",
+  "confirm_if": {
+    "account": 0,
+    "fin2": 1
+  }
+}

@@ -142,16 +142,16 @@
             },
             {
               "label": "Don't know",
-              "code": 8
+              "code": 3
             },
             {
               "label": "Refused",
-              "code": 9
+              "code": 4
             }
           ],
           "required": false,
           "visibility_rule": "No codebook skip specified",
-          "validation_rule": "Accept only source codes 1,2,8,9; preserve DK/refusal/not-asked/missing state.",
+          "validation_rule": "Accept only source codes 1,2,3,4; preserve DK/refusal/not-asked/missing state.",
           "scoring_relevance": "upstream/context only",
           "help_text": "Used to derive internet_use; missing/non-substantive stays missing."
         },
@@ -179,7 +179,7 @@
             }
           ],
           "required": false,
-          "visibility_rule": "Display only when con24=2",
+          "visibility_rule": "Display only when con24=2,3,4",
           "validation_rule": "Accept only source codes 1,2,8,9; preserve DK/refusal/not-asked/missing state.",
           "scoring_relevance": "upstream/context only",
           "help_text": "Used to derive internet_use; not displayed is stored NOT_ASKED, not No."
@@ -607,8 +607,15 @@
   "response_state_policy": "Preserve exact raw response and response state; map non-substantive/not-asked values to None only at the existing scorer boundary.",
   "scoring_contract": {
     "method": "Existing Scenario A maps; arithmetic mean of available mapped items",
-    "minimum_valid_items": 2,
-    "no_scoring_change": true
+    "minimum_valid_items_by_dimension": {
+      "connectivity__score": 2,
+      "financial_access__score": 2,
+      "digital_financial_usage__score": 2,
+      "digital_safety__score": 2,
+      "financial_resilience__score": 2
+    },
+    "response_mapping_unchanged": true,
+    "minimum_item_threshold_policy": "Dimension-specific minimum valid-item requirements"
   },
   "supersedes": "2O-W-v1.0",
   "source_recovery_note": "Account and account_mob are account ownership indicators (not the Stage 2O-W prose description of mobile-money activity); account_mob means has a mobile money account. Formulas/routes are governed by Stage 2O-Y evidence. receive_wages and receive_transfers remain blocked because the named ts_* macro definitions are absent from the public package.",

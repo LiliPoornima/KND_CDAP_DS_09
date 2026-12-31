@@ -1,0 +1,31 @@
+{
+  "version": "04.3",
+  "selected": "logistic",
+  "seed": 42,
+  "features": [
+    "Digital Connectivity",
+    "Financial Access",
+    "Digital Financial Usage",
+    "Digital Safety",
+    "Financial Resilience"
+  ],
+  "classes": [
+    "C02-P00",
+    "C02-P01",
+    "C02-P02",
+    "C02-P03"
+  ],
+  "teacher": "1f1e84c8875c2254541d8834e6352c318e9911e829463cf02feea3e54f0ef463",
+  "files": {
+    "logistic": "64424c793e9042e1198bed70e6a5841c308c00a4e29760ef218b2d4624d91f71",
+    "forest": "03bc531cd41bccb2b5cffeb9c854dc85a8295f9f9f84f047b3fdc7364bbf10da",
+    "boosting": "a79c88770e1e8de04c3f1924b1d9df62586503964e6c6353bda6c9304512b4c4",
+    "mlp": "e83e5718801659a41025b9a8633c160ec90054a2df09433f01ad56e40b51f21d"
+  },
+  "sklearn": "1.7.2",
+  "min_macro_f1": 0.9,
+  "min_recall": 0.8,
+  "max_cv_drop": 0.01,
+  "min_top3_overlap": 0.6666666666666666,
+  "max_additivity_error": 1e-06
+}

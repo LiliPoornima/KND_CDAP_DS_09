@@ -1,0 +1,10 @@
+{
+  "rows": 50000,
+  "mismatches": 0,
+  "additivity_error": 7.216449660063518e-16,
+  "exact_rows": 259,
+  "exact_error": 3.3306690738754696e-16,
+  "mean_ms": 0.03348300000652671,
+  "boundary": 0.06185450655672561,
+  "shap": "0.54.1"
+}

@@ -143,6 +143,18 @@ def main():
     ])
 
     schema=json.loads((ROOT/"data/financial_inclusion/reference/component02_customer_assessment_form_schema_v1.0.json").read_text(encoding="utf-8"))
+    for section in schema["sections"]:
+        for question in section["questions"]:
+            if question.get("source_variable") == "con24":
+                question["options"] = [
+                    {"label": "Yes", "code": 1},
+                    {"label": "No", "code": 2},
+                    {"label": "Don't know", "code": 3},
+                    {"label": "Refused", "code": 4},
+                ]
+                question["validation_rule"] = "Accept only source codes 1,2,3,4; preserve DK/refusal/not-asked/missing state."
+            elif question.get("source_variable") == "con25":
+                question["visibility_rule"] = "Display only when con24=2,3,4"
     schema["schema_version"]="2O-Y-v2.0"
     schema["supersedes"]="2O-W-v1.0"
     schema["status"]="NOT_FIELD_READY_TWO_SOURCE_MACRO_BLOCKERS"

@@ -1,0 +1,31 @@
+{
+  "source": "f057eee43c478d0b8afd0f1fa00d2568d3a2e37ef7c40ae2e697494f3bb5409b",
+  "seed": 42,
+  "short": [
+    "con1",
+    "internet_use",
+    "account"
+  ],
+  "rich": [
+    "con1",
+    "internet_use",
+    "account",
+    "merchantpay_dig",
+    "pay_utilities",
+    "receive_wages",
+    "receive_transfers",
+    "domestic_remittances",
+    "saved",
+    "fin24b",
+    "con9"
+  ],
+  "valid": 21017,
+  "economies": 58,
+  "independent": 11076,
+  "help": 9941,
+  "no_phone": 3947,
+  "retained": 21009,
+  "development": 17982,
+  "holdout": 3027,
+  "manifest": "fa838f777e111e6d5de2b8ef36b78f673801c14e61c155e33006204399f16d96"
+}

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "component02_direct_source_kmeans_stage2oai_accountproxy_v1/response.schema.json",
+  "title": "Component 02 account-proxy research assessment response",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "assessment_version",
+    "score_contract_version",
+    "case_context",
+    "response_states",
+    "dimension_scores",
+    "dimension_status",
+    "valid_indicator_counts",
+    "routing_issues",
+    "profile",
+    "profile_unavailable_reason",
+    "shap",
+    "shap_unavailable_reason",
+    "gaps",
+    "recommendations",
+    "recommendations_unavailable_reason"
+  ],
+  "properties": {
+    "assessment_version": {
+      "const": "component02_direct_source_kmeans_stage2oai_accountproxy_v1"
+    },
+    "score_contract_version": {"type": "string"},
+    "case_context": {"type": "object"},
+    "response_states": {"type": "object"},
+    "dimension_scores": {
+      "type": "object",
+      "required": [
+        "Digital Connectivity",
+        "Financial Access",
+        "Digital Financial Usage",
+        "Digital Safety",
+        "Financial Resilience"
+      ],
+      "properties": {
+        "Digital Connectivity": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "Financial Access": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "Digital Financial Usage": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "Digital Safety": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "Financial Resilience": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+      },
+      "additionalProperties": false
+    },
+    "dimension_status": {
+      "type": "object",
+      "required": [
+        "Digital Connectivity",
+        "Financial Access",
+        "Digital Financial Usage",
+        "Digital Safety",
+        "Financial Resilience"
+      ],
+      "properties": {
+        "Digital Connectivity": {"enum": ["AVAILABLE", "INSUFFICIENT_VALID_INDICATORS"]},
+        "Financial Access": {"enum": ["AVAILABLE", "INSUFFICIENT_VALID_INDICATORS"]},
+        "Digital Financial Usage": {"enum": ["AVAILABLE", "INSUFFICIENT_VALID_INDICATORS"]},
+        "Digital Safety": {"enum": ["AVAILABLE", "INSUFFICIENT_VALID_INDICATORS"]},
+        "Financial Resilience": {"enum": ["AVAILABLE", "INSUFFICIENT_VALID_INDICATORS"]}
+      },
+      "additionalProperties": false
+    },
+    "valid_indicator_counts": {
+      "type": "object",
+      "required": [
+        "Digital Connectivity",
+        "Financial Access",
+        "Digital Financial Usage",
+        "Digital Safety",
+        "Financial Resilience"
+      ],
+      "properties": {
+        "Digital Connectivity": {"type": "integer", "minimum": 0, "maximum": 4},
+        "Financial Access": {"type": "integer", "minimum": 0, "maximum": 2},
+        "Digital Financial Usage": {"type": "integer", "minimum": 0, "maximum": 3},
+        "Digital Safety": {"type": "integer", "minimum": 0, "maximum": 4},
+        "Financial Resilience": {"type": "integer", "minimum": 0, "maximum": 3}
+      },
+      "additionalProperties": false
+    },
+    "routing_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "variable"],
+        "properties": {
+          "code": {"type": "string"},
+          "variable": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "profile": {"type": ["string", "null"]},
+    "profile_unavailable_reason": {"type": ["string", "null"]},
+    "shap": {"type": ["array", "null"], "items": {"type": "object"}},
+    "shap_unavailable_reason": {"type": ["string", "null"]},
+    "gaps": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["dimension", "gap"],
+        "properties": {
+          "dimension": {"type": "string"},
+          "gap": {"type": "number", "minimum": 0, "maximum": 1}
+        },
+        "additionalProperties": false
+      }
+    },
+    "recommendations": {"type": ["array", "null"], "items": {"type": "object"}},
+    "recommendations_unavailable_reason": {"type": ["string", "null"]}
+  }
+}

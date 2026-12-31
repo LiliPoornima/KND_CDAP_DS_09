@@ -5,15 +5,19 @@ import { useLoanCase } from "../context/LoanCaseContext";
 
 interface AssessmentProgressBarProps {
   currentStep?: 1 | 2 | 3;
+  step2CompletedOverride?: boolean;
 }
 
-export default function AssessmentProgressBar({ currentStep }: AssessmentProgressBarProps) {
+export default function AssessmentProgressBar({
+  currentStep,
+  step2CompletedOverride,
+}: AssessmentProgressBarProps) {
   const navigate = useNavigate();
   const { loanCase, cancelLoanCase } = useLoanCase();
   const [cancelling, setCancelling] = useState(false);
 
   const step1Done = Boolean(loanCase.creditRisk);
-  const step2Done = Boolean(loanCase.financialInclusion);
+  const step2Done = step2CompletedOverride ?? Boolean(loanCase.financialInclusion);
   const step3Done = Boolean(loanCase.financialWellbeing);
 
   const steps = [
@@ -31,7 +35,7 @@ export default function AssessmentProgressBar({ currentStep }: AssessmentProgres
       title: "Financial Inclusion Profiling & Gap Analytics",
       roleTag: "Additional Support",
       completed: step2Done,
-      to: "/financial-inclusion?flow=assessment",
+      to: `/assessments/${encodeURIComponent(loanCase.applicantReference)}/component-02`,
     },
     {
       step: 3 as const,

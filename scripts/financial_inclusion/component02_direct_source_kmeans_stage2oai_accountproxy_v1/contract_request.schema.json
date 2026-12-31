@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "component02_direct_source_kmeans_stage2oai_accountproxy_v1/request.schema.json",
+  "title": "Component 02 account-proxy research assessment request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "assessment_version",
+    "case_context",
+    "questionnaire_context",
+    "responses"
+  ],
+  "properties": {
+    "assessment_version": {
+      "const": "component02_direct_source_kmeans_stage2oai_accountproxy_v1"
+    },
+    "case_context": {
+      "type": "object",
+      "required": ["case_id"],
+      "properties": {
+        "case_id": {"type": "string", "minLength": 1},
+        "component01_assessment_id": {"type": ["string", "null"]},
+        "applicant_reference": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "questionnaire_context": {
+      "type": "object",
+      "required": [
+        "country_code",
+        "questionnaire_version",
+        "fin24a_benchmark_id",
+        "account_fin_source",
+        "m24_mobile_money_available"
+      ],
+      "properties": {
+        "country_code": {"type": "string", "minLength": 2},
+        "questionnaire_version": {"type": "string", "minLength": 1},
+        "language": {"type": ["string", "null"]},
+        "fin24a_benchmark_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Official country/language-specific emergency amount identifier."
+        },
+        "account_fin_source": {
+          "const": "GLOBAL_FINDEX_ACC24FIN",
+          "description": "Provenance for the account_fin proxy; it is not a direct FIN1 response."
+        },
+        "m24_mobile_money_available": {
+          "enum": [true, false, null],
+          "description": "Official economy/wave module metadata required to route FIN17B safely."
+        }
+      },
+      "additionalProperties": false
+    },
+    "responses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "con1",
+        "con9",
+        "con12",
+        "con18",
+        "con19",
+        "con21",
+        "con23",
+        "con24",
+        "con25",
+        "account_fin",
+        "fin1",
+        "fin2",
+        "wp19480_r",
+        "fin25e2",
+        "fin26a",
+        "fin26b",
+        "fin17a",
+        "fin17b",
+        "fin17c",
+        "fin17f",
+        "fin18",
+        "fin24",
+        "fin24a",
+        "fin24b"
+      ],
+      "properties": {
+        "con1": {"$ref": "#/$defs/con1"},
+        "con9": {"$ref": "#/$defs/con9"},
+        "con12": {"$ref": "#/$defs/con12"},
+        "con18": {"$ref": "#/$defs/yesNoDKRefused"},
+        "con19": {"$ref": "#/$defs/yesNoDKRefused"},
+        "con21": {"$ref": "#/$defs/yesNoDKRefused"},
+        "con23": {"$ref": "#/$defs/yesNoDKRefused"},
+        "con24": {"$ref": "#/$defs/con24"},
+        "con25": {"$ref": "#/$defs/con25"},
+        "account_fin": {"$ref": "#/$defs/accountFinProxy"},
+        "fin1": {"$ref": "#/$defs/yesNoDKRefusedFin"},
+        "fin2": {"$ref": "#/$defs/yesNoDKRefusedFin"},
+        "wp19480_r": {"$ref": "#/$defs/yesNoDKRefusedFin"},
+        "fin25e2": {"$ref": "#/$defs/yesNoDKRefusedFin"},
+        "fin26a": {"$ref": "#/$defs/yesNoDKRefusedFin"},
+        "fin26b": {"$ref": "#/$defs/yesNoDKRefusedFin"},
+        "fin17a": {"$ref": "#/$defs/yesNoDKRefusedFin"},
+        "fin17b": {"$ref": "#/$defs/yesNoDKRefusedFin"},
+        "fin17c": {"$ref": "#/$defs/yesNoDKRefusedFin"},
+        "fin17f": {"$ref": "#/$defs/yesNoDKRefusedFin"},
+        "fin18": {"$ref": "#/$defs/yesNoDKRefusedFin"},
+        "fin24": {"$ref": "#/$defs/fin24"},
+        "fin24a": {"$ref": "#/$defs/fin24a"},
+        "fin24b": {"$ref": "#/$defs/fin24b"}
+      }
+    }
+  },
+  "$defs": {
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "source_code"],
+      "properties": {
+        "state": {
+          "enum": [
+            "ANSWERED",
+            "MISSING",
+            "NOT_ASKED",
+            "NOT_APPLICABLE",
+            "DON'T_KNOW",
+            "REFUSED"
+          ]
+        },
+        "source_code": {"type": ["integer", "null"]}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": ["ANSWERED", "DON'T_KNOW", "REFUSED"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_code": {"type": "integer"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": ["MISSING", "NOT_ASKED", "NOT_APPLICABLE"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_code": {"type": "null"}
+            }
+          }
+        }
+      ]
+    },
+    "con1": {
+      "allOf": [
+        {"$ref": "#/$defs/response"},
+        {"properties": {"source_code": {"enum": [1, 2, 3, 4, null]}}}
+      ]
+    },
+    "con9": {
+      "allOf": [
+        {"$ref": "#/$defs/response"},
+        {"properties": {"source_code": {"enum": [1, 2, 8, 9, null]}}}
+      ]
+    },
+    "con12": {
+      "allOf": [
+        {"$ref": "#/$defs/response"},
+        {"properties": {"source_code": {"enum": [1, 2, 3, 4, 7, 8, 9, null]}}}
+      ]
+    },
+    "yesNoDKRefused": {
+      "allOf": [
+        {"$ref": "#/$defs/response"},
+        {"properties": {"source_code": {"enum": [1, 2, 8, 9, null]}}}
+      ]
+    },
+    "con24": {
+      "allOf": [
+        {"$ref": "#/$defs/response"},
+        {"properties": {"source_code": {"enum": [1, 2, 3, 4, null]}}}
+      ]
+    },
+    "con25": {
+      "allOf": [
+        {"$ref": "#/$defs/response"},
+        {"properties": {"source_code": {"enum": [1, 2, 8, 9, null]}}}
+      ]
+    },
+    "accountFinProxy": {
+      "allOf": [
+        {"$ref": "#/$defs/response"},
+        {"properties": {"source_code": {"enum": [0, 1, null]}}}
+      ]
+    },
+    "yesNoDKRefusedFin": {
+      "allOf": [
+        {"$ref": "#/$defs/response"},
+        {"properties": {"source_code": {"enum": [1, 2, 3, 4, null]}}}
+      ]
+    },
+    "fin24": {
+      "allOf": [
+        {"$ref": "#/$defs/response"},
+        {"properties": {"source_code": {"enum": [1, 2, 3, 4, 5, 6, 7, 8, 9, null]}}}
+      ]
+    },
+    "fin24a": {
+      "allOf": [
+        {"$ref": "#/$defs/response"},
+        {"properties": {"source_code": {"enum": [1, 2, 3, 4, 5, null]}}}
+      ]
+    },
+    "fin24b": {
+      "allOf": [
+        {"$ref": "#/$defs/response"},
+        {"properties": {"source_code": {"enum": [1, 2, 3, 4, 5, 6, null]}}}
+      ]
+    }
+  }
+}

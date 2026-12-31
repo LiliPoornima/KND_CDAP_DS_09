@@ -1,0 +1,17 @@
+stage,profile,n,pct,priorities
+original,C02-P00,11207,22.414,Digital Safety / Financial Access
+original,C02-P01,10317,20.634,Digital Safety / Digital Connectivity
+original,C02-P02,10699,21.398,Financial Access / Digital Financial Usage
+original,C02-P03,17777,35.554,None
+adult_frozen,C02-P00,10783,22.512892247948724,Digital Safety / Financial Access
+adult_frozen,C02-P01,10137,21.16416477023613,Digital Safety / Digital Connectivity
+adult_frozen,C02-P02,9629,20.103555546276386,Financial Access / Digital Financial Usage
+adult_frozen,C02-P03,17348,36.21938743553876,None
+adult_referenced,C02-P00,10783,22.512892247948724,Digital Safety / Financial Access
+adult_referenced,C02-P01,10137,21.16416477023613,Digital Safety / Digital Connectivity
+adult_referenced,C02-P02,9629,20.103555546276386,Financial Access / Digital Financial Usage
+adult_referenced,C02-P03,17348,36.21938743553876,None
+adult_refit,C02-P00,10873,22.70079545691797,Digital Safety / Financial Access
+adult_refit,C02-P01,10069,21.0221934567927,Digital Safety / Digital Connectivity
+adult_refit,C02-P02,12224,25.521431404889658,Digital Financial Usage / Financial Access
+adult_refit,C02-P03,14731,30.75557968139967,None

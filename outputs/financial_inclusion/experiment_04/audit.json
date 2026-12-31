@@ -1,0 +1,16 @@
+{
+  "source": "findex_microdata_2025_labelled_update112425.csv",
+  "sha256": "f057eee43c478d0b8afd0f1fa00d2568d3a2e37ef7c40ae2e697494f3bb5409b",
+  "python": "3.13.7",
+  "pandas": "2.3.2",
+  "seed": 42,
+  "shape": [
+    144090,
+    199
+  ],
+  "missing": 18562961,
+  "duplicates": 0,
+  "unique_ids": 144090,
+  "economies": 140,
+  "merchant_without_composite": 549
+}

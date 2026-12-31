@@ -1,0 +1,15 @@
+path,stage,rows,economies,without_phone
+Both,Raw,144090,140,14862
+Profile,Phone,129126,140,0
+Profile,Digital Connectivity,64232,75,0
+Profile,Financial Access,64028,75,0
+Profile,Digital Financial Usage,63600,75,0
+Profile,Digital Safety,63260,75,0
+Profile,Financial Resilience,58525,75,0
+Profile,development,50000,75,0
+Profile,test,8525,75,0
+Help,No FI account,48118,140,9873
+Help,Labelled,21017,58,3947
+Help,eligible,21009,58,3947
+Help,development,17982,58,3372
+Help,test,3027,58,575
