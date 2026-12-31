@@ -269,7 +269,7 @@ The officer always decides. The tool does not approve or reject loans.
 
 ## Earlier work on Home Credit 2018
 
-The study was first run on Home Credit Default Risk (2018), with a random split and external credit scores in the conventional set. There, behavioural data raised thin-file ROC-AUC by 0.025 (LightGBM, interval excluding zero). The two results are not directly comparable: in 2018, 94% of thin-file applicants had applied to the lender before, while in 2024 only 18% had. The 2018 code and results remain in `outputs/credit_risk/home_credit/` for reference.
+The study was first run on Home Credit Default Risk (2018), with a random split and external credit scores in the conventional set. There, behavioural data raised thin-file ROC-AUC by 0.028 (LightGBM, 0.018–0.037). Previous applications helped thin-file borrowers (+0.010), and bureau records gave them no gain (+0.001) while widening their false-positive gap (+0.009). The two results are not directly comparable: in 2018, 94% of thin-file applicants had applied to the lender before, while in 2024 only 18% had. The 2018 code and results remain in `outputs/credit_risk/home_credit/` for reference.
 
 ## Sources and reproducibility
 
