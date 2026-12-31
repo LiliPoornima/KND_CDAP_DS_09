@@ -1,0 +1,691 @@
+{
+  "schema_version": "2O-Y-v2.0",
+  "form_title": "Customer Financial Inclusion Assessment",
+  "status": "NOT_FIELD_READY_TWO_SOURCE_MACRO_BLOCKERS",
+  "source": {
+    "codebook": "docs/research/references/codebook_microdata_2025.pdf",
+    "raw_labelled_csv_status": "available respondent-level labelled microdata; 144090 rows and 199 columns; upstream construction inputs are incomplete",
+    "research_proposal_status": "not found in workspace",
+    "raw_labelled_csv_rows": 144090,
+    "raw_labelled_csv_columns": 199
+  },
+  "sections": [
+    {
+      "section_id": "SEC_AI",
+      "title": "Assessment information",
+      "questions": [],
+      "metadata_fields": [
+        "assessment_reference_id",
+        "assessment_date",
+        "institution_reference_optional",
+        "branch_reference_optional",
+        "officer_reference"
+      ],
+      "unresolved_scoring_inputs": []
+    },
+    {
+      "section_id": "SEC_DC",
+      "title": "Digital connectivity",
+      "questions": [
+        {
+          "question_id": "Q_CON1",
+          "label": "Do you have a mobile phone that you use to make and receive personal calls?",
+          "source_variable": "con1",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Yes",
+              "code": 1
+            },
+            {
+              "label": "No",
+              "code": 2
+            },
+            {
+              "label": "Don't know",
+              "code": 3
+            },
+            {
+              "label": "Refused",
+              "code": 4
+            }
+          ],
+          "required": false,
+          "visibility_rule": "No skip; codes 1/2/3/4",
+          "validation_rule": "Accept only source codes 1,2,3,4; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "upstream/context only",
+          "help_text": "Not part of scoring; retained as contextual question."
+        },
+        {
+          "question_id": "Q_CON9",
+          "label": "What type of mobile phone do you use most?",
+          "source_variable": "con9",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Smartphone",
+              "code": 1
+            },
+            {
+              "label": "Basic text phone",
+              "code": 2
+            },
+            {
+              "label": "Don't know",
+              "code": 8
+            },
+            {
+              "label": "Refused",
+              "code": 9
+            }
+          ],
+          "required": false,
+          "visibility_rule": "Ask if customer has a phone; codes 1/2/8/9",
+          "validation_rule": "Accept only source codes 1,2,8,9; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "scored",
+          "help_text": "Existing scorer treats Don't know/Refused as missing."
+        },
+        {
+          "question_id": "Q_CON12",
+          "label": "How often do you use your mobile phone?",
+          "source_variable": "con12",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Daily",
+              "code": 1
+            },
+            {
+              "label": "Weekly",
+              "code": 2
+            },
+            {
+              "label": "Monthly",
+              "code": 3
+            },
+            {
+              "label": "Less than once a month",
+              "code": 4
+            },
+            {
+              "label": "Never",
+              "code": 7
+            },
+            {
+              "label": "Don't know",
+              "code": 8
+            },
+            {
+              "label": "Refused",
+              "code": 9
+            }
+          ],
+          "required": false,
+          "visibility_rule": "Ask if customer has a phone; codes 1/2/3/4/7/8/9",
+          "validation_rule": "Accept only source codes 1,2,3,4,7,8,9; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "scored",
+          "help_text": "Existing scorer treats Don't know/Refused as missing."
+        },
+        {
+          "question_id": "Q_CON24",
+          "label": "Have you used the internet in the past 7 days?",
+          "source_variable": "con24",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Yes",
+              "code": 1
+            },
+            {
+              "label": "No",
+              "code": 2
+            },
+            {
+              "label": "Don't know",
+              "code": 8
+            },
+            {
+              "label": "Refused",
+              "code": 9
+            }
+          ],
+          "required": false,
+          "visibility_rule": "No codebook skip specified",
+          "validation_rule": "Accept only source codes 1,2,8,9; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "upstream/context only",
+          "help_text": "Used to derive internet_use; missing/non-substantive stays missing."
+        },
+        {
+          "question_id": "Q_CON25",
+          "label": "If not in the past 7 days, have you used the internet in the past 3 months?",
+          "source_variable": "con25",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Yes",
+              "code": 1
+            },
+            {
+              "label": "No",
+              "code": 2
+            },
+            {
+              "label": "Don't know",
+              "code": 8
+            },
+            {
+              "label": "Refused",
+              "code": 9
+            }
+          ],
+          "required": false,
+          "visibility_rule": "Display only when con24=2",
+          "validation_rule": "Accept only source codes 1,2,8,9; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "upstream/context only",
+          "help_text": "Used to derive internet_use; not displayed is stored NOT_ASKED, not No."
+        }
+      ],
+      "metadata_fields": [],
+      "unresolved_scoring_inputs": []
+    },
+    {
+      "section_id": "SEC_FA",
+      "title": "Financial access",
+      "questions": [
+        {
+          "question_id": "Q_FIN2",
+          "label": "Do you have an ATM or debit card?",
+          "source_variable": "fin2",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Yes",
+              "code": 1
+            },
+            {
+              "label": "No",
+              "code": 2
+            },
+            {
+              "label": "Don't know",
+              "code": 3
+            },
+            {
+              "label": "Refused",
+              "code": 4
+            }
+          ],
+          "required": false,
+          "visibility_rule": "Codes 1/2/3/4",
+          "validation_rule": "Accept only source codes 1,2,3,4; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "scored",
+          "help_text": "Don't know/Refused do not score."
+        }
+      ],
+      "metadata_fields": [
+        "account",
+        "account_mob"
+      ],
+      "unresolved_scoring_inputs": [
+        "account",
+        "account_mob"
+      ]
+    },
+    {
+      "section_id": "SEC_DFU",
+      "title": "Digital financial usage",
+      "questions": [],
+      "metadata_fields": [
+        "anydigpayment",
+        "pay_utilities",
+        "receive_wages",
+        "receive_transfers",
+        "domestic_remittances"
+      ],
+      "unresolved_scoring_inputs": [
+        "anydigpayment",
+        "pay_utilities",
+        "receive_wages",
+        "receive_transfers",
+        "domestic_remittances"
+      ]
+    },
+    {
+      "section_id": "SEC_DS",
+      "title": "Digital safety",
+      "questions": [
+        {
+          "question_id": "Q_CON18",
+          "label": "Does your mobile phone have a lock, such as a PIN, password, or fingerprint?",
+          "source_variable": "con18",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Yes",
+              "code": 1
+            },
+            {
+              "label": "No",
+              "code": 2
+            },
+            {
+              "label": "Don't know",
+              "code": 8
+            },
+            {
+              "label": "Refused",
+              "code": 9
+            }
+          ],
+          "required": false,
+          "visibility_rule": "Ask if customer has a phone; codes 1/2/8/9",
+          "validation_rule": "Accept only source codes 1,2,8,9; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "scored",
+          "help_text": "Never ask the customer to disclose the credential."
+        },
+        {
+          "question_id": "Q_CON19",
+          "label": "Can you change your phone PIN or password without help?",
+          "source_variable": "con19",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Yes, without help",
+              "code": 1
+            },
+            {
+              "label": "No",
+              "code": 2
+            },
+            {
+              "label": "Don't know",
+              "code": 8
+            },
+            {
+              "label": "Refused",
+              "code": 9
+            }
+          ],
+          "required": false,
+          "visibility_rule": "Display only when con18=1",
+          "validation_rule": "Accept only source codes 1,2,8,9; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "scored",
+          "help_text": "Do not ask for the PIN/password itself."
+        },
+        {
+          "question_id": "Q_CON21",
+          "label": "In the past 12 months, have you received a phone call or text from someone you did not know asking for money?",
+          "source_variable": "con21",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Yes",
+              "code": 1
+            },
+            {
+              "label": "No",
+              "code": 2
+            },
+            {
+              "label": "Don't know",
+              "code": 8
+            },
+            {
+              "label": "Refused",
+              "code": 9
+            }
+          ],
+          "required": false,
+          "visibility_rule": "Ask if customer has a phone; codes 1/2/8/9",
+          "validation_rule": "Accept only source codes 1,2,8,9; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "scored",
+          "help_text": "Exposure is not a judgment of customer behavior."
+        },
+        {
+          "question_id": "Q_CON23",
+          "label": "In the past 12 months, have you received unwanted or offensive messages, photos, or videos on your phone?",
+          "source_variable": "con23",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Yes",
+              "code": 1
+            },
+            {
+              "label": "No",
+              "code": 2
+            },
+            {
+              "label": "Don't know",
+              "code": 8
+            },
+            {
+              "label": "Refused",
+              "code": 9
+            }
+          ],
+          "required": false,
+          "visibility_rule": "Ask if customer has a phone; codes 1/2/8/9",
+          "validation_rule": "Accept only source codes 1,2,8,9; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "scored",
+          "help_text": "Customer may decline; avoid requesting message content."
+        }
+      ],
+      "metadata_fields": [],
+      "unresolved_scoring_inputs": []
+    },
+    {
+      "section_id": "SEC_FR",
+      "title": "Financial resilience",
+      "questions": [
+        {
+          "question_id": "Q_FIN24",
+          "label": "What would be your main source of emergency money in the next 30 days?",
+          "source_variable": "fin24",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Savings",
+              "code": 1
+            },
+            {
+              "label": "Family, relatives, or friends",
+              "code": 2
+            },
+            {
+              "label": "Money from working",
+              "code": 3
+            },
+            {
+              "label": "Borrowing",
+              "code": 4
+            },
+            {
+              "label": "Sale of assets",
+              "code": 5
+            },
+            {
+              "label": "Other source",
+              "code": 6
+            },
+            {
+              "label": "Could not come up with money",
+              "code": 7
+            },
+            {
+              "label": "Don't know",
+              "code": 8
+            },
+            {
+              "label": "Refused",
+              "code": 9
+            }
+          ],
+          "required": false,
+          "visibility_rule": "Codebook asks if possible to come up with funds; codes 1-9",
+          "validation_rule": "Accept only source codes 1,2,3,4,5,6,7,8,9; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "upstream/context only",
+          "help_text": "Routing parent required to reproduce fin24a eligibility."
+        },
+        {
+          "question_id": "Q_FIN24A",
+          "label": "How difficult would it be to come up with emergency money in the next 30 days?",
+          "source_variable": "fin24a",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Very difficult",
+              "code": 1
+            },
+            {
+              "label": "Somewhat difficult",
+              "code": 2
+            },
+            {
+              "label": "Not difficult at all",
+              "code": 3
+            },
+            {
+              "label": "Don't know",
+              "code": 4
+            },
+            {
+              "label": "Refused",
+              "code": 5
+            }
+          ],
+          "required": false,
+          "visibility_rule": "Display only for fin24=1-6; codes 1-5",
+          "validation_rule": "Accept only source codes 1,2,3,4,5; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "scored",
+          "help_text": "Existing Scenario A mapping applies unchanged."
+        },
+        {
+          "question_id": "Q_FIN24B",
+          "label": "If your household lost its main source of income, how long could it cover expenses?",
+          "source_variable": "fin24b",
+          "input_type": "single_select",
+          "options": [
+            {
+              "label": "Less than two weeks",
+              "code": 1
+            },
+            {
+              "label": "About one month",
+              "code": 2
+            },
+            {
+              "label": "About two months",
+              "code": 3
+            },
+            {
+              "label": "More than two months",
+              "code": 4
+            },
+            {
+              "label": "Don't know",
+              "code": 5
+            },
+            {
+              "label": "Refused",
+              "code": 6
+            }
+          ],
+          "required": false,
+          "visibility_rule": "Codes 1-6",
+          "validation_rule": "Accept only source codes 1,2,3,4,5,6; preserve DK/refusal/not-asked/missing state.",
+          "scoring_relevance": "scored",
+          "help_text": "Not documented as conditional in supplied codebook."
+        }
+      ],
+      "metadata_fields": [],
+      "unresolved_scoring_inputs": []
+    },
+    {
+      "section_id": "SEC_RAC",
+      "title": "Review and confirmation",
+      "questions": [],
+      "metadata_fields": [
+        "customer_consent_status",
+        "assessment_status"
+      ],
+      "unresolved_scoring_inputs": []
+    }
+  ],
+  "constructed_input_contract": {
+    "internet_use": {
+      "source_items": [
+        "con24",
+        "con25"
+      ],
+      "derivation": "1 when con24==1 or con25==1; otherwise 0 according to the prepared Global Findex construction",
+      "routing_reference": "con25 is normally asked only after con24=2; raw anomalies are not recoded",
+      "raw_reconciliation": "0 mismatches in 144090 raw labelled records",
+      "status": "verified"
+    },
+    "anydigpayment": {
+      "status": "UNRESOLVED",
+      "reason": "The codebook gives a broad constructed-variable definition but no exact upstream item formula; do not infer or hand-code this field."
+    },
+    "other_constructed_inputs": [
+      "account",
+      "account_mob",
+      "pay_utilities",
+      "receive_wages",
+      "receive_transfers",
+      "domestic_remittances",
+      "saved"
+    ]
+  },
+  "assessment_metadata": [
+    "assessment_reference_id",
+    "assessment_date",
+    "institution_reference_optional",
+    "branch_reference_optional",
+    "officer_reference",
+    "customer_consent_status",
+    "assessment_status",
+    "form_version",
+    "scoring_methodology_version",
+    "model_version"
+  ],
+  "data_separation": {
+    "bank_identity_store": "Customer identity and contact details remain in a separately controlled bank system.",
+    "assessment_response_store": "Use a random assessment reference; do not use names, national IDs, phone numbers or account numbers as model features.",
+    "model_output_store": "Store scores/profile/recommendations under assessment reference with restricted access."
+  },
+  "model_inputs": {
+    "scoring_variables": [
+      "con1",
+      "internet_use",
+      "con9",
+      "con12",
+      "account",
+      "account_mob",
+      "fin2",
+      "anydigpayment",
+      "pay_utilities",
+      "receive_wages",
+      "receive_transfers",
+      "domestic_remittances",
+      "con18",
+      "con19",
+      "con21",
+      "con23",
+      "saved",
+      "fin24a",
+      "fin24b"
+    ],
+    "score_columns": [
+      "connectivity__score",
+      "financial_access__score",
+      "digital_financial_usage__score",
+      "digital_safety__score",
+      "financial_resilience__score"
+    ],
+    "model_or_score_fields_officer_must_not_enter": [
+      "dimension scores",
+      "cluster IDs",
+      "profile IDs",
+      "SHAP values",
+      "recommendation priority"
+    ],
+    "sensitive_credentials_forbidden": [
+      "password",
+      "PIN",
+      "OTP",
+      "account number"
+    ]
+  },
+  "response_state_codes": [
+    "DK",
+    "REFUSED",
+    "NOT_APPLICABLE",
+    "NOT_ASKED",
+    "MISSING"
+  ],
+  "response_state_policy": "Preserve exact raw response and response state; map non-substantive/not-asked values to None only at the existing scorer boundary.",
+  "scoring_contract": {
+    "method": "Existing Scenario A maps; arithmetic mean of available mapped items",
+    "minimum_valid_items": 2,
+    "no_scoring_change": true
+  },
+  "supersedes": "2O-W-v1.0",
+  "source_recovery_note": "Account and account_mob are account ownership indicators (not the Stage 2O-W prose description of mobile-money activity); account_mob means has a mobile money account. Formulas/routes are governed by Stage 2O-Y evidence. receive_wages and receive_transfers remain blocked because the named ts_* macro definitions are absent from the public package.",
+  "authoritative_constructed_input_contract": {
+    "internet_use": {
+      "official_indicator": "internet",
+      "upstream_source_items": "con24; con25",
+      "formula": "1 if con24=1 OR con25=1; 0 if neither is 1, following the approved already-reconciled construction. Preserve DK/refusal/missing values at source boundary.",
+      "status": "BACKEND_DERIVED_VERIFIED",
+      "reconciliation": "verified baseline from Stage 2O-W/X: 144090 records, 0 mismatches"
+    },
+    "account": {
+      "official_indicator": "account",
+      "upstream_source_items": "acc24any; acc24fin; acc24mob; i24; m24",
+      "formula": "acc24any: 1 if acc24fin=1 OR acc24mob=1; 0 if both are not 1 and mobile eligibility m24=1, or acc24fin is not 1 and financial-institution eligibility i24=1; otherwise NA.",
+      "status": "CONSTRUCTED_FORMULA_VERIFIED",
+      "reconciliation": "account output compared with OR of labelled account_fin/account_mob: 144090 comparable, 0 mismatches; this is output-layer verification, while the official AD_2024.R formula confirms construction."
+    },
+    "account_mob": {
+      "official_indicator": "account_mob",
+      "upstream_source_items": "acc24mob; m24; wp19480_r_f; wp19517_r; wp19509_r; wp19524",
+      "formula": "1 when m24=1 and any mobile-account signal is 1 (Fin12 filtered account, government payment to mobile, wage to mobile, agriculture payment to mobile); 0 when m24=1 and none is 1; otherwise NA.",
+      "status": "CONSTRUCTED_FORMULA_VERIFIED",
+      "reconciliation": "official formula recovered; public labelled microdata lacks the raw WP inputs and m24 flag, so component-level reproduction is unavailable"
+    },
+    "anydigpayment": {
+      "official_indicator": "anydigpayment",
+      "upstream_source_items": "ts_digpay_imputed; fin_digpay; fin_digpay_make_q5; fin3_all; ts_merpaydig_acc; fin_digpay_receive",
+      "formula": "ts_digpay_imputed: for findex_q=5, 1 if fin_digpay_make_q5 OR fin3_all OR ts_merpaydig_acc is 1, else 0; otherwise ts_digpay. ts_digpay is 1 for the documented digital-payment construction, 0 for eligible non-Q5 2024 cases without it, otherwise NA.",
+      "status": "CONSTRUCTED_FORMULA_VERIFIED",
+      "reconciliation": "formula documented in Constructed_Variables.R and Time_Series_Variables.R; source items are not all present in the public labelled CSV, so no independent full formula reconciliation"
+    },
+    "pay_utilities": {
+      "official_indicator": "pay_utilities",
+      "upstream_source_items": "ts_util_dig; ts_util_cashonly; ts_util_any; wp14940",
+      "formula": "1 if digital utility payment=1; else 2 if cash-only=1; else 3 if utility payment=1 and neither digital nor cash-only; else 4 if WP14940=2; else 5 if WP14940 in {3,4}; else NA.",
+      "status": "CONSTRUCTED_FORMULA_VERIFIED",
+      "reconciliation": "final category and 2024 digital/cash/any macro formulas are official; underlying questionnaire variables are described in 2025 naming script and questionnaire"
+    },
+    "receive_wages": {
+      "official_indicator": "receive_wages",
+      "upstream_source_items": "ts_wg_dig; ts_wg_cashonly; ts_wg_any; wp19507_r",
+      "formula": "1 if digital=1; else 2 if cash-only=1; else 3 if any=1 and digital=0 and cash-only=0; else 4 if WP19507_R=2; else 5 if WP19507_R in {3,4}; else NA.",
+      "status": "UNRESOLVED_SOURCE_DEFINITION",
+      "reconciliation": "The official naming script references ts_wg_* macros, but those definitions were not found in the downloaded public package. FIN32/FIN34 questions are documented, but the full exact construction cannot be confirmed."
+    },
+    "receive_transfers": {
+      "official_indicator": "receive_transfers",
+      "upstream_source_items": "ts_gt_dig; ts_gt_cashonly; ts_gt_any; wp21386",
+      "formula": "1 if digital=1; else 2 if cash-only=1; else 3 if any=1 and digital=0 and cash-only=0; else 4 if WP21386=2; else 5 if WP21386 in {3,4}; else NA.",
+      "status": "UNRESOLVED_SOURCE_DEFINITION",
+      "reconciliation": "The official naming script references ts_gt_* macros, but those definitions were not found in the downloaded public package. FIN37/FIN39 questionnaire wording and routes are documented, but the exact macro construction is not."
+    },
+    "domestic_remittances": {
+      "official_indicator": "domestic_remittances",
+      "upstream_source_items": "fin_SRrem_dig; fin_SRrem; fin_Srem; fin_Rrem; wp19494_r; wp21379_r; wp24018; wp21381_r; findex_q",
+      "formula": "1 if sent/received digitally=1; else 2 if sent/received any=1 and digital=0; else 3 if WP19494_R=2 AND WP24018=2; else 4 if findex_q!=5 and neither source response is 1 or 2; else NA.",
+      "status": "CONSTRUCTED_FORMULA_VERIFIED",
+      "reconciliation": "exact formula and macro recipes documented in Constructed_Variables.R; full raw reproduction not possible because findex_q and original WP variables are absent from labelled CSV"
+    },
+    "saved": {
+      "official_indicator": "saved",
+      "upstream_source_items": "ts_anysavings; wp15165_r; wp21375_r; wp19486_r; wp21374_r; wp14914_r",
+      "formula": "For 2024: 1 if any of the five listed source questions equals 1; 0 for the 2024 survey wave if no listed response equals 1; NA outside documented survey coverage. Preserve unavailable source responses as distinct states for a new form.",
+      "status": "CONSTRUCTED_FORMULA_VERIFIED",
+      "reconciliation": "independently reconstructed on all nonmissing labelled rows: 102954 eligible/comparable, 0 mismatches; 41136 excluded because target is missing"
+    }
+  },
+  "version_history": [
+    {
+      "version": "2O-W-v1.0",
+      "status": "FORM_SPECIFICATION_CREATED_WITH_SOURCE_BLOCKERS"
+    },
+    {
+      "version": "2O-Y-v2.0",
+      "status": "NOT_FIELD_READY_TWO_SOURCE_MACRO_BLOCKERS",
+      "change": "Corrected account_mob indicator meaning and added authoritative formula/source status; no scoring or model mapping changed."
+    }
+  ]
+}

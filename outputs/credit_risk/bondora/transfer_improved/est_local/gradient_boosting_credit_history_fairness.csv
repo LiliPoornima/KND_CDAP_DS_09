@@ -1,0 +1,4 @@
+attribute,group,n,positive_support,negative_support,outcome_rate,selection_rate,true_positive_rate,false_positive_rate,precision,sample_sufficient,positive_support_sufficient,negative_support_sufficient,true_positives,false_positives,true_negatives,false_negatives
+credit_history,Has history,20852,2805,18047,0.13451947055438326,0.4350661807020909,0.6092691622103387,0.4079902476865961,0.18838183421516755,True,True,True,1709,7363,10684,1096
+credit_history,Thin-file,9361,1666,7695,0.17797243884200406,0.6752483709005448,0.8211284513805522,0.6436647173489278,0.21642145230185098,True,True,True,1368,4953,2742,298
+credit_history,[missing],2,0,2,0.0,1.0,,1.0,0.0,False,False,False,0,2,0,0

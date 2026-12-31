@@ -1,0 +1,98 @@
+BONDORA GO / NO-GO CHECK
+Automatic result: GO (licence still to check)
+
+[PASS] 1. Default label with 12 months of follow-up: 299,236 loans labelled; defaults recorded until 2024-05-23
+[PASS] 2. Enough loans and defaults per country: needs 1,000 loans and 300 defaults in each
+[PASS] 3. Income, debt and loan amount usable: worst country-level missing share 0%
+[PASS] 4. Age or gender usable for fairness: gender NOT usable, age usable
+[PASS] 5. Thin-file borrowers can be identified: needs 100 defaults in both groups per country
+[PASS] 6. Leakage columns kept out: 93 unapproved columns never loaded; approved but absent: none
+[CHECK] 7. Licence allows research use: read the Kaggle page yourself
+
+Loans by country
+          loans  defaults  default_rate  first_year  last_year
+country                                                       
+EST      151997     22684         0.149        2014       2023
+FIN      116422     21815         0.187        2014       2023
+ESP       30817     16533         0.536        2014       2023
+
+Loans by year and country
+    loan_year country  loans  default_rate
+0        2014     ESP   1609         0.539
+1        2014     EST   4145         0.133
+2        2014     FIN   1408         0.346
+3        2015     ESP   2187         0.552
+4        2015     EST   3432         0.144
+5        2015     FIN   2424         0.365
+6        2016     ESP   2642         0.635
+7        2016     EST   6023         0.213
+8        2016     FIN   1849         0.365
+9        2017     ESP   4174         0.657
+10       2017     EST  11109         0.220
+11       2017     FIN   2650         0.512
+12       2018     ESP   1625         0.417
+13       2018     EST  16946         0.169
+14       2018     FIN   6532         0.494
+15       2019     ESP  10953         0.532
+16       2019     EST  28487         0.171
+17       2019     FIN  16399         0.361
+18       2020     ESP   3019         0.508
+19       2020     EST  19959         0.115
+20       2020     FIN   4541         0.215
+21       2021     ESP    145         0.310
+22       2021     EST  30266         0.122
+23       2021     FIN  20815         0.074
+24       2022     ESP   3134         0.430
+25       2022     EST  24333         0.146
+26       2022     FIN  35368         0.098
+27       2023     ESP   1329         0.452
+28       2023     EST   7297         0.089
+29       2023     FIN  24436         0.134
+
+Missing share by feature
+country                      EST   FIN   ESP
+loan_to_income             0.001 0.000 0.000
+instalment_to_income       0.001 0.000 0.000
+debt_to_income             0.001 0.000 0.000
+income_to_national_average 0.001 0.000 0.000
+loan_term_months           0.000 0.000 0.000
+existing_liability_count   0.000 0.000 0.000
+employment_years           0.083 0.213 0.084
+owns_home                  0.000 0.000 0.000
+previous_loan_count        0.000 0.000 0.000
+previous_loans_to_income   0.001 0.000 0.000
+
+Share with a known gender and age
+         gender_known  age_known
+country                         
+EST             1.000      1.000
+FIN             1.000      1.000
+ESP             0.466      1.000
+
+Defaults by gender
+gender   Female   Male
+country               
+EST        7657  15024
+FIN        7419  14396
+ESP        1142   6693
+
+Defaults by credit history
+credit_history  Thin-file  Has history
+country                               
+EST                  8453        14231
+FIN                 13198         8617
+ESP                 12342         4191
+
+Share of loans from repeat borrowers: 75.3%
+
+Row counts
+rows_in_file: 389970
+observation_end: 2024-05-23
+removed_missing_loan_date: 0
+removed_default_before_loan: 0
+removed_incomplete_follow_up: 84179
+removed_duplicate_loan_id: 0
+rows_labelled: 305791
+removed_before_2014: 5242
+removed_other_country: 1313
+rows_final: 299236
