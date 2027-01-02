@@ -14,6 +14,7 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    UniqueConstraint,
     String,
     Text,
     create_engine,
@@ -136,6 +137,40 @@ class ComponentAssessment(Base):
     loan_case: Mapped["LoanCase"] = relationship(back_populates="assessments")
 
 
+class Component02Assessment(Base):
+    """Versioned Component 02 draft and validation state (no model result)."""
+
+    __tablename__ = "component02_assessments"
+    __table_args__ = (
+        UniqueConstraint(
+            "created_by_officer_id", "client_request_id",
+            name="uq_component02_officer_client_request",
+        ),
+    )
+
+    assessment_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    case_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("loan_cases.case_id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    created_by_officer_id: Mapped[str | None] = mapped_column(
+        String(40), ForeignKey("officers.officer_id", ondelete="SET NULL"), nullable=True
+    )
+    branch_reference: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    status: Mapped[str] = mapped_column(String(40), nullable=False, default="DRAFT")
+    form_schema_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    assessment_contract_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    responses_json: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    validation_json: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    client_request_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False, index=True
+    )
+
+
 class UnderwritingDecision(Base):
     __tablename__ = "underwriting_decisions"
 
@@ -220,7 +255,16 @@ def init_db() -> dict[str, Any]:
         )
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
-        Base.metadata.create_all(engine)
+        # Component 02 has an explicit versioned migration. Keep the rest of
+        # the legacy schema's existing create_all behavior unchanged.
+        Base.metadata.create_all(
+            engine,
+            tables=[table for table in Base.metadata.sorted_tables
+                    if table.name != "component02_assessments"],
+        )
+        from frontend.api.migrations.runner import run_component02_migrations
+
+        run_component02_migrations(engine)
         factory = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
 
         with factory() as session:

@@ -95,6 +95,14 @@ def test_prediction_class_matches_explanation_class(fitted_explainer, score_row)
     assert result["cluster_id"] == int(np.argmax(probabilities))
 
 
+def test_explanation_can_target_the_assigned_kmeans_class(fitted_explainer, score_row):
+    automatic = explain_customer_profile(score_row, fitted_explainer)
+    assigned_class = (automatic["cluster_id"] + 1) % 5
+    result = explain_customer_profile(score_row, fitted_explainer, class_id=assigned_class)
+    assert result["cluster_id"] == assigned_class
+    assert result["profile_id"] == fitted_explainer.metadata["profile_id_mapping"][str(assigned_class)]["profile_id"]
+
+
 def test_invalid_input_dimensions_rejected(fitted_explainer):
     with pytest.raises(ValueError, match="exactly five"):
         fitted_explainer.shap_values(np.zeros((1, 4)))

@@ -23,6 +23,10 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from frontend.api.db import init_db
 from frontend.api.routes_banking import router as banking_router
+from frontend.api.routes_component02 import router as component02_router
+from frontend.api.routes_component02_assessment import router as component02_assessment_router
+from frontend.api.routes_component02_experiment04 import router as component02_experiment04_router
+from backend.src.financial_inclusion.experiment_05.api import router as component02_experiment05_router
 from frontend.api.routes_credit_risk import router as credit_risk_router
 from frontend.api.routes_financial_capability import router as financial_capability_router
 from frontend.api.routes_financial_inclusion import router as financial_inclusion_router
@@ -43,6 +47,10 @@ app.add_middleware(
 )
 
 app.include_router(banking_router)
+app.include_router(component02_router)
+app.include_router(component02_assessment_router)
+app.include_router(component02_experiment04_router)
+app.include_router(component02_experiment05_router)
 app.include_router(credit_risk_router)
 app.include_router(financial_inclusion_router)
 app.include_router(financial_capability_router)

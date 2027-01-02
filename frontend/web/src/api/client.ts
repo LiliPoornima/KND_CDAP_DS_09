@@ -1,7 +1,14 @@
 /** Shared fetch & download helpers for the FinSight AI FastAPI bridge. */
 
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(`${message} (HTTP ${status})`);
+    this.name = "ApiError";
+  }
+}
+
 export async function apiGet<T>(path: string, headers?: Record<string, string>): Promise<T> {
-  const res = await fetch(path, { headers });
+  const res = await fetch(path, { headers, credentials: "same-origin" });
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {
@@ -12,7 +19,7 @@ export async function apiGet<T>(path: string, headers?: Record<string, string>):
     } catch {
       // ignore json parse failure
     }
-    throw new Error(message);
+    throw new ApiError(message, res.status);
   }
   return res.json() as Promise<T>;
 }
@@ -26,6 +33,7 @@ export async function apiPost<T>(
     method: "POST",
     headers: { "Content-Type": "application/json", ...(headers || {}) },
     body: JSON.stringify(body),
+    credentials: "same-origin",
   });
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
@@ -43,7 +51,7 @@ export async function apiPost<T>(
     } catch {
       // ignore
     }
-    throw new Error(message);
+    throw new ApiError(message, res.status);
   }
   return res.json() as Promise<T>;
 }
@@ -57,6 +65,7 @@ export async function apiPatch<T>(
     method: "PATCH",
     headers: { "Content-Type": "application/json", ...(headers || {}) },
     body: JSON.stringify(body),
+    credentials: "same-origin",
   });
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
@@ -68,7 +77,7 @@ export async function apiPatch<T>(
     } catch {
       // ignore
     }
-    throw new Error(message);
+    throw new ApiError(message, res.status);
   }
   return res.json() as Promise<T>;
 }
@@ -80,6 +89,7 @@ export async function apiDelete<T>(
   const res = await fetch(path, {
     method: "DELETE",
     headers,
+    credentials: "same-origin",
   });
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
@@ -91,7 +101,7 @@ export async function apiDelete<T>(
     } catch {
       // ignore
     }
-    throw new Error(message);
+    throw new ApiError(message, res.status);
   }
   return res.json() as Promise<T>;
 }
@@ -101,6 +111,7 @@ export async function apiDownload(path: string, body: unknown, fallbackFilename:
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    credentials: "same-origin",
   });
   if (!res.ok) {
     let message = `Download failed (${res.status})`;
@@ -110,7 +121,7 @@ export async function apiDownload(path: string, body: unknown, fallbackFilename:
     } catch {
       // ignore
     }
-    throw new Error(message);
+    throw new ApiError(message, res.status);
   }
   const blob = await res.blob();
   const disposition = res.headers.get("Content-Disposition") || "";

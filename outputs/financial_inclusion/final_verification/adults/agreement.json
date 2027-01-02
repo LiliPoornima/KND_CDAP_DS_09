@@ -1,0 +1,14 @@
+{
+  "ari": 0.8428509754039013,
+  "agreement": 0.9398709731298411,
+  "changed": 2880,
+  "aligned_order": [
+    1,
+    0,
+    2,
+    3
+  ],
+  "sklearn": "1.7.2",
+  "adult_silhouette_frozen": 0.35270541556925195,
+  "max_center_change_points": 13.872055131686023
+}

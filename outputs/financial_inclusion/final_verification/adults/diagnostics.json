@@ -1,0 +1,13 @@
+{
+  "top_gap_changed": 134,
+  "ordered_pair_changed": 326,
+  "frozen_sse": 12222.984260690053,
+  "adult_sse": 12199.456764034465,
+  "p03_to_p02_means": {
+    "Digital Connectivity": 89.61056105610565,
+    "Financial Access": 77.48514851485149,
+    "Digital Financial Usage": 22.124092409240912,
+    "Digital Safety": 100.0,
+    "Financial Resilience": 52.70627062706299
+  }
+}

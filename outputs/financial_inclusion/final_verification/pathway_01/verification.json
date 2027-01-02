@@ -1,0 +1,1010 @@
+{
+  "scenarios": [
+    {
+      "label": "broad",
+      "request": {
+        "version": "05.1",
+        "answers": {
+          "con1": 1,
+          "internet_use": 1,
+          "con9": 1,
+          "con12": 1,
+          "account": 1,
+          "fin2": 1,
+          "merchantpay_dig": 1,
+          "pay_utilities": 1,
+          "receive_wages": 1,
+          "receive_transfers": 1,
+          "domestic_remittances": 1,
+          "con18": 1,
+          "con19": 1,
+          "saved": 1,
+          "fin24": 1,
+          "fin24a": 3,
+          "fin24b": 4
+        }
+      },
+      "profile": "C02-P03",
+      "top": [],
+      "direct": {
+        "assigned": "C02-P03",
+        "alternative": "C02-P01",
+        "alternative_name": "Financially active with limited phone protection",
+        "margin": 1.2253671858561828,
+        "base": -0.09273462641145902,
+        "scale": "squared distance difference",
+        "close": false,
+        "threshold": 0.06185450655672561,
+        "distances": {
+          "C02-P00": 1.7787095596522615,
+          "C02-P01": 1.211465185548396,
+          "C02-P02": 1.3580925274784312,
+          "C02-P03": 0.4922201844089969
+        },
+        "contributions": {
+          "Digital Connectivity": 0.10906337955587951,
+          "Financial Access": 0.08485567242769164,
+          "Digital Financial Usage": 0.28365839453605596,
+          "Digital Safety": 0.7741521606260456,
+          "Financial Resilience": 0.06637220512196934
+        },
+        "ranking": [
+          "Digital Safety",
+          "Digital Financial Usage",
+          "Digital Connectivity",
+          "Financial Access",
+          "Financial Resilience"
+        ]
+      },
+      "dimensions": {
+        "Digital Connectivity": {
+          "points": 100.0,
+          "gap": 0.0,
+          "reference": 79.09616666666666,
+          "evidence": [
+            "Internet use (codebook alias internet) \u2014 Yes (100.0/100)",
+            "Main phone type \u2014 Smartphone (100.0/100)",
+            "Mobile use frequency \u2014 Daily (100.0/100)"
+          ]
+        },
+        "Financial Access": {
+          "points": 100.0,
+          "gap": 0.0,
+          "reference": 51.66,
+          "evidence": [
+            "Any account \u2014 Yes (100.0/100)",
+            "ATM/debit card ownership \u2014 Yes (100.0/100)"
+          ]
+        },
+        "Digital Financial Usage": {
+          "points": 100.0,
+          "gap": 0.0,
+          "reference": 39.198299999999996,
+          "evidence": [
+            "Digital merchant payment \u2014 Yes (100.0/100)",
+            "Utility payment method \u2014 Via account (100.0/100)",
+            "Wage receipt method \u2014 Via account (100.0/100)",
+            "Government transfer method \u2014 Via account (100.0/100)",
+            "Domestic remittance method \u2014 Via account (100.0/100)"
+          ]
+        },
+        "Digital Safety": {
+          "points": 100.0,
+          "gap": 0.0,
+          "reference": 56.735,
+          "evidence": [
+            "Phone lock \u2014 Yes (100.0/100)",
+            "Independent lock change \u2014 Yes (100.0/100)"
+          ]
+        },
+        "Financial Resilience": {
+          "points": 100.0,
+          "gap": 0.0,
+          "reference": 53.12783333333333,
+          "evidence": [
+            "Past-year saving \u2014 Yes (100.0/100)",
+            "Emergency funds difficulty \u2014 Not difficult at all (100.0/100)",
+            "Household income loss buffer \u2014 Over two months (100.0/100)"
+          ]
+        }
+      },
+      "actions": []
+    },
+    {
+      "label": "protected_skip",
+      "request": {
+        "version": "05.1",
+        "answers": {
+          "con1": 1,
+          "internet_use": 1,
+          "con9": 1,
+          "con12": 1,
+          "account": 1,
+          "fin2": 1,
+          "merchantpay_dig": 1,
+          "pay_utilities": 1,
+          "receive_wages": 1,
+          "receive_transfers": 1,
+          "domestic_remittances": 1,
+          "con18": 2,
+          "saved": 1,
+          "fin24": 1,
+          "fin24a": 3,
+          "fin24b": 4
+        }
+      },
+      "profile": "C02-P01",
+      "top": [
+        "Digital Safety"
+      ],
+      "direct": {
+        "assigned": "C02-P01",
+        "alternative": "C02-P03",
+        "alternative_name": "Broad digital participation",
+        "margin": 0.5639594306376242,
+        "base": 0.09273462641145902,
+        "scale": "squared distance difference",
+        "close": false,
+        "threshold": 0.06185450655672561,
+        "distances": {
+          "C02-P00": 1.49445878335359,
+          "C02-P01": 0.784637519939981,
+          "C02-P02": 1.6470055542168571,
+          "C02-P03": 1.0861010396529358
+        },
+        "contributions": {
+          "Digital Connectivity": -0.10906337955587951,
+          "Financial Access": -0.08485567242769164,
+          "Digital Financial Usage": -0.28365839453605596,
+          "Digital Safety": 1.0151744558677616,
+          "Financial Resilience": -0.06637220512196934
+        },
+        "ranking": [
+          "Digital Safety",
+          "Digital Financial Usage",
+          "Digital Connectivity",
+          "Financial Access",
+          "Financial Resilience"
+        ]
+      },
+      "dimensions": {
+        "Digital Connectivity": {
+          "points": 100.0,
+          "gap": 0.0,
+          "reference": 79.09616666666666,
+          "evidence": [
+            "Internet use (codebook alias internet) \u2014 Yes (100.0/100)",
+            "Main phone type \u2014 Smartphone (100.0/100)",
+            "Mobile use frequency \u2014 Daily (100.0/100)"
+          ]
+        },
+        "Financial Access": {
+          "points": 100.0,
+          "gap": 0.0,
+          "reference": 51.66,
+          "evidence": [
+            "Any account \u2014 Yes (100.0/100)",
+            "ATM/debit card ownership \u2014 Yes (100.0/100)"
+          ]
+        },
+        "Digital Financial Usage": {
+          "points": 100.0,
+          "gap": 0.0,
+          "reference": 39.198299999999996,
+          "evidence": [
+            "Digital merchant payment \u2014 Yes (100.0/100)",
+            "Utility payment method \u2014 Via account (100.0/100)",
+            "Wage receipt method \u2014 Via account (100.0/100)",
+            "Government transfer method \u2014 Via account (100.0/100)",
+            "Domestic remittance method \u2014 Via account (100.0/100)"
+          ]
+        },
+        "Digital Safety": {
+          "points": 0.0,
+          "gap": 56.735,
+          "reference": 56.735,
+          "evidence": [
+            "Phone lock \u2014 No (0.0/100)"
+          ]
+        },
+        "Financial Resilience": {
+          "points": 100.0,
+          "gap": 0.0,
+          "reference": 53.12783333333333,
+          "evidence": [
+            "Past-year saving \u2014 Yes (100.0/100)",
+            "Emergency funds difficulty \u2014 Not difficult at all (100.0/100)",
+            "Household income loss buffer \u2014 Over two months (100.0/100)"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "rule": "phone_lock",
+          "dimension": "Digital Safety",
+          "fields": [
+            "con18"
+          ],
+          "reasons": [
+            "Phone lock \u2014 No"
+          ],
+          "gap_points": 56.735,
+          "action": "Offer a private walkthrough of screen lock settings. Let the applicant enter any PIN privately."
+        }
+      ]
+    },
+    {
+      "label": "multiple",
+      "request": {
+        "version": "05.1",
+        "answers": {
+          "con1": 1,
+          "internet_use": 0,
+          "con9": 2,
+          "con12": 1,
+          "account": 0,
+          "fin2": 2,
+          "merchantpay_dig": 0,
+          "pay_utilities": 2,
+          "receive_wages": 4,
+          "receive_transfers": 4,
+          "domestic_remittances": 3,
+          "con18": 2,
+          "saved": 0,
+          "fin24": 1,
+          "fin24a": 1,
+          "fin24b": 1
+        }
+      },
+      "profile": "C02-P00",
+      "top": [
+        "Digital Safety",
+        "Financial Access"
+      ],
+      "direct": {
+        "assigned": "C02-P00",
+        "alternative": "C02-P01",
+        "alternative_name": "Financially active with limited phone protection",
+        "margin": 1.0009329229782629,
+        "base": -0.3110181950449131,
+        "scale": "squared distance difference",
+        "close": false,
+        "threshold": 0.06185450655672561,
+        "distances": {
+          "C02-P00": 0.41662802794629,
+          "C02-P01": 1.0837489730784882,
+          "C02-P02": 1.1719172810134002,
+          "C02-P03": 1.6906120297874503
+        },
+        "contributions": {
+          "Digital Connectivity": 0.1320500248521968,
+          "Financial Access": 0.6677043023233872,
+          "Digital Financial Usage": 0.3500770255826517,
+          "Digital Safety": 0.04448522380517269,
+          "Financial Resilience": 0.11763454145976768
+        },
+        "ranking": [
+          "Financial Access",
+          "Digital Financial Usage",
+          "Digital Connectivity",
+          "Financial Resilience",
+          "Digital Safety"
+        ]
+      },
+      "dimensions": {
+        "Digital Connectivity": {
+          "points": 33.33333333333333,
+          "gap": 45.76283333333333,
+          "reference": 79.09616666666666,
+          "evidence": [
+            "Internet use (codebook alias internet) \u2014 No (0.0/100)",
+            "Main phone type \u2014 Basic text phone (0.0/100)",
+            "Mobile use frequency \u2014 Daily (100.0/100)"
+          ]
+        },
+        "Financial Access": {
+          "points": 0.0,
+          "gap": 51.66,
+          "reference": 51.66,
+          "evidence": [
+            "Any account \u2014 No (0.0/100)",
+            "ATM/debit card ownership \u2014 No (0.0/100)"
+          ]
+        },
+        "Digital Financial Usage": {
+          "points": 0.0,
+          "gap": 39.198299999999996,
+          "reference": 39.198299999999996,
+          "evidence": [
+            "Digital merchant payment \u2014 No (0.0/100)",
+            "Utility payment method \u2014 Cash only (0.0/100)",
+            "Wage receipt method \u2014 No wages (excluded)",
+            "Government transfer method \u2014 No transfers (excluded)",
+            "Domestic remittance method \u2014 None (excluded)"
+          ]
+        },
+        "Digital Safety": {
+          "points": 0.0,
+          "gap": 56.735,
+          "reference": 56.735,
+          "evidence": [
+            "Phone lock \u2014 No (0.0/100)"
+          ]
+        },
+        "Financial Resilience": {
+          "points": 8.333333333333332,
+          "gap": 44.7945,
+          "reference": 53.12783333333333,
+          "evidence": [
+            "Past-year saving \u2014 No (0.0/100)",
+            "Emergency funds difficulty \u2014 Very difficult (25.0/100)",
+            "Household income loss buffer \u2014 Under two weeks (0.0/100)"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "rule": "phone_lock",
+          "dimension": "Digital Safety",
+          "fields": [
+            "con18"
+          ],
+          "reasons": [
+            "Phone lock \u2014 No"
+          ],
+          "gap_points": 56.735,
+          "action": "Offer a private walkthrough of screen lock settings. Let the applicant enter any PIN privately."
+        },
+        {
+          "rule": "account_options",
+          "dimension": "Financial Access",
+          "fields": [
+            "account"
+          ],
+          "reasons": [
+            "Any account \u2014 No"
+          ],
+          "gap_points": 51.66,
+          "action": "Compare account options, fees and assisted onboarding if the applicant is interested."
+        },
+        {
+          "rule": "channels",
+          "dimension": "Digital Connectivity",
+          "fields": [
+            "internet_use",
+            "con9"
+          ],
+          "reasons": [
+            "Internet use (codebook alias internet) \u2014 No",
+            "Main phone type \u2014 Basic text phone"
+          ],
+          "gap_points": 45.76283333333333,
+          "action": "Discuss branch service and low-bandwidth options that work on the available device."
+        },
+        {
+          "rule": "payment_choices",
+          "dimension": "Digital Financial Usage",
+          "fields": [
+            "pay_utilities"
+          ],
+          "reasons": [
+            "Utility payment method \u2014 Cash only"
+          ],
+          "gap_points": 39.198299999999996,
+          "action": "Discuss optional account-based alternatives for utility payment method. Keep cash or assisted options available."
+        },
+        {
+          "rule": "emergency_planning",
+          "dimension": "Financial Resilience",
+          "fields": [
+            "saved",
+            "fin24a",
+            "fin24b"
+          ],
+          "reasons": [
+            "Past-year saving \u2014 No",
+            "Emergency funds difficulty \u2014 Very difficult",
+            "Household income loss buffer \u2014 Under two weeks"
+          ],
+          "gap_points": 44.7945,
+          "action": "Offer a voluntary budgeting session or a referral for emergency support and savings guidance."
+        }
+      ]
+    },
+    {
+      "label": "connected",
+      "request": {
+        "version": "05.1",
+        "answers": {
+          "con1": 1,
+          "internet_use": 0,
+          "con9": 2,
+          "con12": 1,
+          "account": 0,
+          "fin2": 2,
+          "merchantpay_dig": 0,
+          "pay_utilities": 2,
+          "receive_wages": 4,
+          "receive_transfers": 4,
+          "domestic_remittances": 3,
+          "con18": 1,
+          "saved": 0,
+          "fin24": 1,
+          "fin24a": 1,
+          "fin24b": 1,
+          "con19": 1
+        }
+      },
+      "profile": "C02-P02",
+      "top": [
+        "Financial Access",
+        "Digital Connectivity"
+      ],
+      "direct": {
+        "assigned": "C02-P02",
+        "alternative": "C02-P00",
+        "alternative_name": "Multiple inclusion barriers",
+        "margin": 0.598801425016646,
+        "base": 0.26109059683808855,
+        "scale": "squared distance difference",
+        "close": false,
+        "threshold": 0.06185450655672561,
+        "distances": {
+          "C02-P00": 1.050704314317812,
+          "C02-P01": 1.4235531935080343,
+          "C02-P02": 0.7107588417384744,
+          "C02-P03": 1.3859416570932852
+        },
+        "contributions": {
+          "Digital Connectivity": -0.32324578387086733,
+          "Financial Access": -0.037868310808402944,
+          "Digital Financial Usage": -0.027772496005283025,
+          "Digital Safety": 0.7781697521560936,
+          "Financial Resilience": -0.0515723332929832
+        },
+        "ranking": [
+          "Digital Safety",
+          "Digital Connectivity",
+          "Financial Resilience",
+          "Financial Access",
+          "Digital Financial Usage"
+        ]
+      },
+      "dimensions": {
+        "Digital Connectivity": {
+          "points": 33.33333333333333,
+          "gap": 45.76283333333333,
+          "reference": 79.09616666666666,
+          "evidence": [
+            "Internet use (codebook alias internet) \u2014 No (0.0/100)",
+            "Main phone type \u2014 Basic text phone (0.0/100)",
+            "Mobile use frequency \u2014 Daily (100.0/100)"
+          ]
+        },
+        "Financial Access": {
+          "points": 0.0,
+          "gap": 51.66,
+          "reference": 51.66,
+          "evidence": [
+            "Any account \u2014 No (0.0/100)",
+            "ATM/debit card ownership \u2014 No (0.0/100)"
+          ]
+        },
+        "Digital Financial Usage": {
+          "points": 0.0,
+          "gap": 39.198299999999996,
+          "reference": 39.198299999999996,
+          "evidence": [
+            "Digital merchant payment \u2014 No (0.0/100)",
+            "Utility payment method \u2014 Cash only (0.0/100)",
+            "Wage receipt method \u2014 No wages (excluded)",
+            "Government transfer method \u2014 No transfers (excluded)",
+            "Domestic remittance method \u2014 None (excluded)"
+          ]
+        },
+        "Digital Safety": {
+          "points": 100.0,
+          "gap": 0.0,
+          "reference": 56.735,
+          "evidence": [
+            "Phone lock \u2014 Yes (100.0/100)",
+            "Independent lock change \u2014 Yes (100.0/100)"
+          ]
+        },
+        "Financial Resilience": {
+          "points": 8.333333333333332,
+          "gap": 44.7945,
+          "reference": 53.12783333333333,
+          "evidence": [
+            "Past-year saving \u2014 No (0.0/100)",
+            "Emergency funds difficulty \u2014 Very difficult (25.0/100)",
+            "Household income loss buffer \u2014 Under two weeks (0.0/100)"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "rule": "account_options",
+          "dimension": "Financial Access",
+          "fields": [
+            "account"
+          ],
+          "reasons": [
+            "Any account \u2014 No"
+          ],
+          "gap_points": 51.66,
+          "action": "Compare account options, fees and assisted onboarding if the applicant is interested."
+        },
+        {
+          "rule": "channels",
+          "dimension": "Digital Connectivity",
+          "fields": [
+            "internet_use",
+            "con9"
+          ],
+          "reasons": [
+            "Internet use (codebook alias internet) \u2014 No",
+            "Main phone type \u2014 Basic text phone"
+          ],
+          "gap_points": 45.76283333333333,
+          "action": "Discuss branch service and low-bandwidth options that work on the available device."
+        },
+        {
+          "rule": "payment_choices",
+          "dimension": "Digital Financial Usage",
+          "fields": [
+            "pay_utilities"
+          ],
+          "reasons": [
+            "Utility payment method \u2014 Cash only"
+          ],
+          "gap_points": 39.198299999999996,
+          "action": "Discuss optional account-based alternatives for utility payment method. Keep cash or assisted options available."
+        },
+        {
+          "rule": "emergency_planning",
+          "dimension": "Financial Resilience",
+          "fields": [
+            "saved",
+            "fin24a",
+            "fin24b"
+          ],
+          "reasons": [
+            "Past-year saving \u2014 No",
+            "Emergency funds difficulty \u2014 Very difficult",
+            "Household income loss buffer \u2014 Under two weeks"
+          ],
+          "gap_points": 44.7945,
+          "action": "Offer a voluntary budgeting session or a referral for emergency support and savings guidance."
+        }
+      ]
+    },
+    {
+      "label": "boundary",
+      "request": {
+        "version": "05.1",
+        "answers": {
+          "con1": 1,
+          "internet_use": 0,
+          "con9": 2,
+          "con12": 2,
+          "account": 1,
+          "fin2": 2,
+          "merchantpay_dig": 1,
+          "pay_utilities": 1,
+          "receive_wages": 1,
+          "receive_transfers": 2,
+          "domestic_remittances": 2,
+          "con18": 1,
+          "saved": 0,
+          "fin24": 1,
+          "fin24a": 1,
+          "fin24b": 1,
+          "con19": 1
+        }
+      },
+      "profile": "C02-P03",
+      "top": [
+        "Digital Connectivity",
+        "Financial Resilience"
+      ],
+      "direct": {
+        "assigned": "C02-P03",
+        "alternative": "C02-P02",
+        "alternative_name": "Connected with limited financial access and use",
+        "margin": 0.04631191029862691,
+        "base": -0.04280702820463511,
+        "scale": "squared distance difference",
+        "close": true,
+        "threshold": 0.06185450655672561,
+        "distances": {
+          "C02-P00": 1.2571868388990406,
+          "C02-P01": 1.159734757496696,
+          "C02-P02": 0.9805190345747957,
+          "C02-P03": 0.95661155484599
+        },
+        "contributions": {
+          "Digital Connectivity": -0.05622843585278037,
+          "Financial Access": -0.023152583839997787,
+          "Digital Financial Usage": 0.2680863725121768,
+          "Digital Safety": 0.029905969022182448,
+          "Financial Resilience": -0.12949238333831958
+        },
+        "ranking": [
+          "Digital Financial Usage",
+          "Financial Resilience",
+          "Digital Connectivity",
+          "Digital Safety",
+          "Financial Access"
+        ]
+      },
+      "dimensions": {
+        "Digital Connectivity": {
+          "points": 25.0,
+          "gap": 54.09616666666667,
+          "reference": 79.09616666666666,
+          "evidence": [
+            "Internet use (codebook alias internet) \u2014 No (0.0/100)",
+            "Main phone type \u2014 Basic text phone (0.0/100)",
+            "Mobile use frequency \u2014 Weekly (75.0/100)"
+          ]
+        },
+        "Financial Access": {
+          "points": 50.0,
+          "gap": 1.6599999999999948,
+          "reference": 51.66,
+          "evidence": [
+            "Any account \u2014 Yes (100.0/100)",
+            "ATM/debit card ownership \u2014 No (0.0/100)"
+          ]
+        },
+        "Digital Financial Usage": {
+          "points": 60.0,
+          "gap": 0.0,
+          "reference": 39.198299999999996,
+          "evidence": [
+            "Digital merchant payment \u2014 Yes (100.0/100)",
+            "Utility payment method \u2014 Via account (100.0/100)",
+            "Wage receipt method \u2014 Via account (100.0/100)",
+            "Government transfer method \u2014 Cash only (0.0/100)",
+            "Domestic remittance method \u2014 Other method (0.0/100)"
+          ]
+        },
+        "Digital Safety": {
+          "points": 100.0,
+          "gap": 0.0,
+          "reference": 56.735,
+          "evidence": [
+            "Phone lock \u2014 Yes (100.0/100)",
+            "Independent lock change \u2014 Yes (100.0/100)"
+          ]
+        },
+        "Financial Resilience": {
+          "points": 8.333333333333332,
+          "gap": 44.7945,
+          "reference": 53.12783333333333,
+          "evidence": [
+            "Past-year saving \u2014 No (0.0/100)",
+            "Emergency funds difficulty \u2014 Very difficult (25.0/100)",
+            "Household income loss buffer \u2014 Under two weeks (0.0/100)"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "rule": "channels",
+          "dimension": "Digital Connectivity",
+          "fields": [
+            "internet_use",
+            "con9"
+          ],
+          "reasons": [
+            "Internet use (codebook alias internet) \u2014 No",
+            "Main phone type \u2014 Basic text phone"
+          ],
+          "gap_points": 54.09616666666667,
+          "action": "Discuss branch service and low-bandwidth options that work on the available device."
+        },
+        {
+          "rule": "emergency_planning",
+          "dimension": "Financial Resilience",
+          "fields": [
+            "saved",
+            "fin24a",
+            "fin24b"
+          ],
+          "reasons": [
+            "Past-year saving \u2014 No",
+            "Emergency funds difficulty \u2014 Very difficult",
+            "Household income loss buffer \u2014 Under two weeks"
+          ],
+          "gap_points": 44.7945,
+          "action": "Offer a voluntary budgeting session or a referral for emergency support and savings guidance."
+        },
+        {
+          "rule": "access_preferences",
+          "dimension": "Financial Access",
+          "fields": [
+            "account",
+            "fin2"
+          ],
+          "reasons": [
+            "Any account \u2014 Yes",
+            "ATM/debit card ownership \u2014 No"
+          ],
+          "gap_points": 1.6599999999999948,
+          "action": "Ask whether existing account channels meet the applicant\u2019s needs. Explain card-free alternatives."
+        },
+        {
+          "rule": "payment_choices",
+          "dimension": "Digital Financial Usage",
+          "fields": [
+            "receive_transfers",
+            "domestic_remittances"
+          ],
+          "reasons": [
+            "Government transfer method \u2014 Cash only",
+            "Domestic remittance method \u2014 Other method"
+          ],
+          "gap_points": 0.0,
+          "action": "Discuss optional account-based alternatives for government transfer method, domestic remittance method. Keep cash or assisted options available."
+        }
+      ]
+    },
+    {
+      "label": "phone_free",
+      "request": {
+        "version": "05.1",
+        "answers": {
+          "con1": 2,
+          "internet_use": 0,
+          "account": 0,
+          "fin2": 2,
+          "merchantpay_dig": 0,
+          "pay_utilities": 2,
+          "receive_wages": 4,
+          "receive_transfers": 4,
+          "domestic_remittances": 3,
+          "saved": 0,
+          "fin24": 1,
+          "fin24a": 1,
+          "fin24b": 1
+        }
+      },
+      "profile": null,
+      "top": [
+        "Financial Access",
+        "Financial Resilience"
+      ],
+      "direct": null,
+      "dimensions": {
+        "Financial Access": {
+          "points": 0.0,
+          "gap": 51.66,
+          "reference": 51.66,
+          "evidence": [
+            "Any account \u2014 No (0.0/100)",
+            "ATM/debit card ownership \u2014 No (0.0/100)"
+          ]
+        },
+        "Digital Financial Usage": {
+          "points": 0.0,
+          "gap": 39.198299999999996,
+          "reference": 39.198299999999996,
+          "evidence": [
+            "Digital merchant payment \u2014 No (0.0/100)",
+            "Utility payment method \u2014 Cash only (0.0/100)",
+            "Wage receipt method \u2014 No wages (excluded)",
+            "Government transfer method \u2014 No transfers (excluded)",
+            "Domestic remittance method \u2014 None (excluded)"
+          ]
+        },
+        "Financial Resilience": {
+          "points": 8.333333333333332,
+          "gap": 44.7945,
+          "reference": 53.12783333333333,
+          "evidence": [
+            "Past-year saving \u2014 No (0.0/100)",
+            "Emergency funds difficulty \u2014 Very difficult (25.0/100)",
+            "Household income loss buffer \u2014 Under two weeks (0.0/100)"
+          ]
+        },
+        "Digital Connectivity": {
+          "points": null,
+          "gap": null,
+          "reference": 79.09616666666666,
+          "evidence": []
+        },
+        "Digital Safety": {
+          "points": null,
+          "gap": null,
+          "reference": 56.735,
+          "evidence": []
+        }
+      },
+      "actions": [
+        {
+          "rule": "account_options",
+          "dimension": "Financial Access",
+          "fields": [
+            "account"
+          ],
+          "reasons": [
+            "Any account \u2014 No"
+          ],
+          "gap_points": 51.66,
+          "action": "Compare account options, fees and assisted onboarding if the applicant is interested."
+        },
+        {
+          "rule": "emergency_planning",
+          "dimension": "Financial Resilience",
+          "fields": [
+            "saved",
+            "fin24a",
+            "fin24b"
+          ],
+          "reasons": [
+            "Past-year saving \u2014 No",
+            "Emergency funds difficulty \u2014 Very difficult",
+            "Household income loss buffer \u2014 Under two weeks"
+          ],
+          "gap_points": 44.7945,
+          "action": "Offer a voluntary budgeting session or a referral for emergency support and savings guidance."
+        },
+        {
+          "rule": "assisted",
+          "dimension": "Digital Connectivity",
+          "fields": [
+            "con1"
+          ],
+          "reasons": [
+            "Personal mobile phone \u2014 No"
+          ],
+          "gap_points": null,
+          "action": "Offer branch or assisted service without requiring a mobile phone."
+        },
+        {
+          "rule": "payment_choices",
+          "dimension": "Digital Financial Usage",
+          "fields": [
+            "pay_utilities"
+          ],
+          "reasons": [
+            "Utility payment method \u2014 Cash only"
+          ],
+          "gap_points": 39.198299999999996,
+          "action": "Discuss optional account-based alternatives for utility payment method. Keep cash or assisted options available."
+        }
+      ]
+    },
+    {
+      "label": "missing",
+      "request": {
+        "version": "05.1",
+        "answers": {
+          "con1": 1,
+          "internet_use": 0,
+          "account": 0,
+          "fin2": 3,
+          "merchantpay_dig": 0,
+          "pay_utilities": 2,
+          "receive_wages": 4,
+          "receive_transfers": 4,
+          "domestic_remittances": 3,
+          "saved": 0,
+          "fin24": 1,
+          "fin24a": 1,
+          "con9": 2,
+          "con12": 1,
+          "con18": 9
+        }
+      },
+      "profile": null,
+      "top": [
+        "Digital Connectivity",
+        "Digital Financial Usage"
+      ],
+      "direct": null,
+      "dimensions": {
+        "Digital Connectivity": {
+          "points": 33.33333333333333,
+          "gap": 45.76283333333333,
+          "reference": 79.09616666666666,
+          "evidence": [
+            "Internet use (codebook alias internet) \u2014 No (0.0/100)",
+            "Main phone type \u2014 Basic text phone (0.0/100)",
+            "Mobile use frequency \u2014 Daily (100.0/100)"
+          ]
+        },
+        "Digital Financial Usage": {
+          "points": 0.0,
+          "gap": 39.198299999999996,
+          "reference": 39.198299999999996,
+          "evidence": [
+            "Digital merchant payment \u2014 No (0.0/100)",
+            "Utility payment method \u2014 Cash only (0.0/100)",
+            "Wage receipt method \u2014 No wages (excluded)",
+            "Government transfer method \u2014 No transfers (excluded)",
+            "Domestic remittance method \u2014 None (excluded)"
+          ]
+        },
+        "Financial Access": {
+          "points": null,
+          "gap": null,
+          "reference": 51.66,
+          "evidence": []
+        },
+        "Digital Safety": {
+          "points": null,
+          "gap": null,
+          "reference": 56.735,
+          "evidence": []
+        },
+        "Financial Resilience": {
+          "points": null,
+          "gap": null,
+          "reference": 53.12783333333333,
+          "evidence": []
+        }
+      },
+      "actions": [
+        {
+          "rule": "channels",
+          "dimension": "Digital Connectivity",
+          "fields": [
+            "internet_use",
+            "con9"
+          ],
+          "reasons": [
+            "Internet use (codebook alias internet) \u2014 No",
+            "Main phone type \u2014 Basic text phone"
+          ],
+          "gap_points": 45.76283333333333,
+          "action": "Discuss branch service and low-bandwidth options that work on the available device."
+        },
+        {
+          "rule": "payment_choices",
+          "dimension": "Digital Financial Usage",
+          "fields": [
+            "pay_utilities"
+          ],
+          "reasons": [
+            "Utility payment method \u2014 Cash only"
+          ],
+          "gap_points": 39.198299999999996,
+          "action": "Discuss optional account-based alternatives for utility payment method. Keep cash or assisted options available."
+        },
+        {
+          "rule": "account_options",
+          "dimension": "Financial Access",
+          "fields": [
+            "account"
+          ],
+          "reasons": [
+            "Any account \u2014 No"
+          ],
+          "gap_points": null,
+          "action": "Compare account options, fees and assisted onboarding if the applicant is interested."
+        },
+        {
+          "rule": "emergency_planning",
+          "dimension": "Financial Resilience",
+          "fields": [
+            "saved",
+            "fin24a"
+          ],
+          "reasons": [
+            "Past-year saving \u2014 No",
+            "Emergency funds difficulty \u2014 Very difficult"
+          ],
+          "gap_points": null,
+          "action": "Offer a voluntary budgeting session or a referral for emergency support and savings guidance."
+        }
+      ]
+    }
+  ],
+  "conflict": 422,
+  "comparison_navigation": true,
+  "progress_unchanged": true,
+  "case_writes": 0
+}

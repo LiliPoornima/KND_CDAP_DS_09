@@ -161,16 +161,41 @@ def _variable_rows():
 
 
 def _mapping_rows():
-    out=[]
-    for score_col,variables in pipeline.SCORE_DIMENSIONS.items():
-        for position,var in enumerate(variables,1):
-            mapping=pipeline.BASE_MAPS.get(var,pipeline.TRANSACTION_MAPS.get(var,{}))
-            rendered="; ".join(f"{code}→{value:.6g}" for code,value in mapping.items()) or "All codes unmapped (missing)"
-            out.append({"dimension_score_column":score_col,"dimension":score_col.removesuffix("__score"),"item_order":position,
-                        "scoring_variable":var,"scenario_a_response_map":rendered,"minimum_valid_items":pipeline.MIN_VALID_ITEMS,
-                        "aggregate":"unweighted arithmetic mean of mapped substantive item values","missing_behavior":"Unmapped/non-substantive/None are excluded; score None if fewer than two mapped items.",
-                        "conditional_behavior":"Not-asked and not-applicable are retained as state in form data and projected to None for this unchanged scorer.",
-                        "verified_against":"pipeline BASE_MAPS/TRANSACTION_MAPS/SCORE_DIMENSIONS"})
+    out = []
+    for score_col, variables in pipeline.SCORE_DIMENSIONS.items():
+        minimum = pipeline.MIN_VALID_ITEMS_BY_DIMENSION[score_col]
+        for position, var in enumerate(variables, 1):
+            mapping = pipeline.BASE_MAPS.get(
+                var, pipeline.TRANSACTION_MAPS.get(var, {})
+            )
+            rendered = "; ".join(
+                f"{code}→{value:.6g}" for code, value in mapping.items()
+            ) or "All codes unmapped (missing)"
+
+            out.append({
+                "dimension_score_column": score_col,
+                "dimension": score_col.removesuffix("__score"),
+                "item_order": position,
+                "scoring_variable": var,
+                "scenario_a_response_map": rendered,
+                "minimum_valid_items": minimum,
+                "aggregate": (
+                    "unweighted arithmetic mean of mapped substantive item values"
+                ),
+                "missing_behavior": (
+                    "Unmapped/non-substantive/None are excluded; score is None "
+                    "if the dimension-specific minimum valid-item requirement "
+                    "is not met."
+                ),
+                "conditional_behavior": (
+                    "Not-asked and not-applicable are retained as state in form "
+                    "data and projected to None for this unchanged scorer."
+                ),
+                "verified_against": (
+                    "pipeline BASE_MAPS/TRANSACTION_MAPS/SCORE_DIMENSIONS/"
+                    "MIN_VALID_ITEMS_BY_DIMENSION"
+                ),
+            })
     return out
 
 
@@ -236,7 +261,19 @@ def _json_schema(question_rows):
             "model_inputs":{"scoring_variables":pipeline.INPUT_VARIABLES,"score_columns":pipeline.FEATURE_ORDER,"model_or_score_fields_officer_must_not_enter":["dimension scores","cluster IDs","profile IDs","SHAP values","recommendation priority"],"sensitive_credentials_forbidden":["password","PIN","OTP","account number"]},
             "response_state_codes":["DK","REFUSED","NOT_APPLICABLE","NOT_ASKED","MISSING"],
             "response_state_policy":"Preserve exact raw response and response state; map non-substantive/not-asked values to None only at the existing scorer boundary.",
-            "scoring_contract":{"method":"Existing Scenario A maps; arithmetic mean of available mapped items","minimum_valid_items":pipeline.MIN_VALID_ITEMS,"no_scoring_change":True}}
+            "scoring_contract": {
+                "method": (
+                    "Existing Scenario A maps; arithmetic mean of available "
+                    "mapped items"
+                ),
+                "minimum_valid_items_by_dimension": (
+                    pipeline.MIN_VALID_ITEMS_BY_DIMENSION
+                ),
+                "response_mapping_unchanged": True,
+                "minimum_item_threshold_policy": (
+                    "Dimension-specific minimum valid-item requirements"
+                ),
+            }}
 
 
 def main():

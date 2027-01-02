@@ -1,6 +1,7 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { LoanCaseProvider } from "./context/LoanCaseContext";
+import { useLoanCase } from "./context/LoanCaseContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import Navbar from "./components/Navbar";
 import DashboardLayout from "./components/DashboardLayout";
@@ -14,6 +15,7 @@ import MarketRiskPage from "./pages/MarketRiskPage";
 import IntegratedAssessmentPage from "./pages/IntegratedAssessmentPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminNotificationsPage from "./pages/AdminNotificationsPage";
+import { CustomerAssessmentPage } from "./component02/experiment_05/Page";
 
 function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -41,6 +43,15 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
     return <Navigate to="/?signin=1" replace />;
   }
   return <DashboardLayout>{children}</DashboardLayout>;
+}
+
+function FinancialInclusionRoute() {
+  const [searchParams] = useSearchParams();
+  const { loanCase } = useLoanCase();
+  if (searchParams.get("flow") === "assessment") {
+    return <Navigate to={`/assessments/${encodeURIComponent(loanCase.applicantReference)}/component-02`} replace />;
+  }
+  return <FinancialInclusionPage />;
 }
 
 export default function App() {
@@ -86,7 +97,7 @@ export default function App() {
                 path="/financial-inclusion"
                 element={
                   <RequireAuth>
-                    <FinancialInclusionPage />
+                    <FinancialInclusionRoute />
                   </RequireAuth>
                 }
               />
@@ -127,6 +138,14 @@ export default function App() {
                 element={
                   <RequireAuth>
                     <AdminNotificationsPage />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/assessments/:caseId/component-02"
+                element={
+                  <RequireAuth>
+                    <CustomerAssessmentPage />
                   </RequireAuth>
                 }
               />

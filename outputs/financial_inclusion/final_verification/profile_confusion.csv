@@ -1,0 +1,17 @@
+teacher,C02-P00,C02-P01,C02-P02,C02-P03,model
+C02-P00,1848,0,0,0,logistic
+C02-P01,1,1738,0,0,logistic
+C02-P02,0,0,1793,0,logistic
+C02-P03,0,0,2,3143,logistic
+C02-P00,1847,1,0,0,forest
+C02-P01,2,1736,0,1,forest
+C02-P02,0,1,1790,2,forest
+C02-P03,0,1,1,3143,forest
+C02-P00,1847,1,0,0,boosting
+C02-P01,1,1737,0,1,boosting
+C02-P02,0,1,1790,2,boosting
+C02-P03,0,1,0,3144,boosting
+C02-P00,1848,0,0,0,mlp
+C02-P01,1,1737,0,1,mlp
+C02-P02,0,0,1793,0,mlp
+C02-P03,0,0,2,3143,mlp

@@ -1,0 +1,6057 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "component02_applicant_feature_contract_v1/request.schema.json",
+  "title": "Component 02 Stage 20 candidate applicant questionnaire request",
+  "type": "object",
+  "required": [
+    "assessment_contract_version",
+    "questionnaire_version",
+    "country_code",
+    "module_availability",
+    "localization",
+    "responses"
+  ],
+  "properties": {
+    "assessment_contract_version": {
+      "const": "component02_applicant_feature_contract_v1"
+    },
+    "questionnaire_version": {
+      "const": "component02_applicant_questionnaire_v1"
+    },
+    "country_code": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "module_availability": {
+      "type": "object",
+      "properties": {
+        "I24": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "M24": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "evidence_source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "I24",
+        "M24",
+        "evidence_source"
+      ],
+      "additionalProperties": false
+    },
+    "localization": {
+      "type": "object",
+      "required": [
+        "country_code",
+        "currency",
+        "benchmark_id",
+        "amount",
+        "evidence_source",
+        "verification_status"
+      ],
+      "properties": {
+        "country_code": {
+          "type": "string"
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "benchmark_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "amount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "evidence_source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verification_status": {
+          "enum": [
+            "OFFICIALLY_VERIFIED",
+            "UNRESOLVED"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "responses": {
+      "type": "object",
+      "properties": {
+        "con1": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "con24": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "con25": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    8,
+                    9,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      8
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      9
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "con9": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    8,
+                    9,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      8
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      9
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "con12": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    7,
+                    8,
+                    9,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      7
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      8
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      9
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin1": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin2": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp19480_r": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp21386": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp19515": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp19507": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp19522": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp21388_r": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp21384_r": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp21392_r": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp14940": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp19548_r": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp19516_r": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp19508_r": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp19523_r": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp21389_r": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp21385_r": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp19504_r": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "wp21393_r": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin25e2": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin26a": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin26b": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "con18": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    8,
+                    9,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      8
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      9
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "con19": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    8,
+                    9,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      8
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      9
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "con21": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    8,
+                    9,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      8
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      9
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "con23": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    8,
+                    9,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      8
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      9
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin17a": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin17b": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin17c": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin17f": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin18": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin24": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2,
+                      3,
+                      4,
+                      5,
+                      6,
+                      7
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      8
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      9
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin24a": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2,
+                      3
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      5
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "fin24b": {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "state",
+                "source_code",
+                "provenance"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "ANSWERED",
+                    "MISSING",
+                    "NOT_ASKED",
+                    "NOT_APPLICABLE",
+                    "DONT_KNOW",
+                    "REFUSED"
+                  ]
+                },
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "provenance": {
+                  "type": "object",
+                  "required": [
+                    "captured_at",
+                    "capture_method",
+                    "operator_id"
+                  ],
+                  "properties": {
+                    "captured_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "capture_method": {
+                      "enum": [
+                        "BANK_OFFICER",
+                        "SECURE_SELF_REPORT",
+                        "IMPORT"
+                      ]
+                    },
+                    "operator_id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "source_reference": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "properties": {
+                "source_code": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "enum": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    null
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "ANSWERED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      1,
+                      2,
+                      3,
+                      4
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "DONT_KNOW"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      5
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "const": "REFUSED"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "enum": [
+                      6
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "MISSING",
+                      "NOT_ASKED",
+                      "NOT_APPLICABLE"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "source_code": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
