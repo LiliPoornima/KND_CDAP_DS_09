@@ -7,7 +7,6 @@ import {
   CheckCheck,
   ClipboardCheck,
   FileText,
-  Globe,
   History,
   Home,
   Landmark,
@@ -19,7 +18,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
-  ShieldCheck,
   Smartphone,
   Sun,
   User,
@@ -54,11 +52,9 @@ const SIDEBAR_SECTIONS = [
     title: "ASSESSMENT",
     items: [
       { to: "/__component02__", label: "Component 02 · Inclusion", icon: Activity },
-      { to: "/credit-risk", label: "Credit Risk Assessment", icon: ShieldCheck },
       { to: "/financial-inclusion", label: "Financial Inclusion", icon: Smartphone },
       { to: "/financial-wellbeing", label: "Financial Well-being", icon: Wallet },
       { to: "/dashboard?section=calculator", label: "Loan Calculator", icon: Calculator },
-      { to: "/market-risk", label: "Market Risk Context", icon: Globe },
     ],
   },
   {
