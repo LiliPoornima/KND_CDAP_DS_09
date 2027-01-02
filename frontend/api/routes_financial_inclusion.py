@@ -21,10 +21,11 @@ from frontend.api.utils import (
     read_json_safe,
     read_text_safe,
 )
-from frontend.financial_inclusion import data_loader as loader
-from frontend.financial_inclusion.constants import CLUSTER_IDS, CLUSTER_LABELS, CLUSTER_NAMES
-from frontend.financial_inclusion.sections.gaps import build_gap_comparison, gap_insights
-from frontend.financial_inclusion.sections.individual_assessment import (
+from frontend.api import fi_data_loader as loader
+from frontend.api.fi_constants import CLUSTER_IDS, CLUSTER_LABELS, CLUSTER_NAMES
+from frontend.api.fi_analysis import (
+    build_gap_comparison,
+    gap_insights,
     INPUT_LABELS,
     build_assessment_pdf,
 )

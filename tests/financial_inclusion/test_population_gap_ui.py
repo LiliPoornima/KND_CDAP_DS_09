@@ -1,13 +1,13 @@
 import pandas as pd
 import pytest
 
-from frontend.financial_inclusion.constants import CLUSTER_LABELS
-from frontend.financial_inclusion.sections.gaps import (
+from frontend.api.fi_constants import CLUSTER_LABELS
+from frontend.api.fi_analysis import (
     build_gap_comparison,
     gap_insights,
     region_dimension_summary,
 )
-from frontend.financial_inclusion.sections.subgroups import (
+from frontend.api.fi_analysis import (
     AGE_BANDS,
     VERIFIED_REGION_CATEGORIES,
     demographic_profile_distribution,

@@ -27,7 +27,7 @@ from frontend.api.utils import (
     read_json_safe,
     read_text_safe,
 )
-from frontend.components.credit_risk_assessment import (
+from frontend.api.cr_assessment_helpers import (
     _build_pdf,
     _build_summary,
     _out_of_training_range,

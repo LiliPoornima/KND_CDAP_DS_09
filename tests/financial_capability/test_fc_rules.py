@@ -135,7 +135,7 @@ def test_officer_guidance_and_questions_generated_from_actual_findings():
 
 
 def test_pdf_and_txt_reports_include_component_04_title_and_mandatory_disclaimer():
-    from frontend.financial_capability.pdf_report import (
+    from frontend.api.fc_report import (
         MANDATORY_REPORT_DISCLAIMER,
         REPORT_TITLE,
         build_capability_assessment_pdf,

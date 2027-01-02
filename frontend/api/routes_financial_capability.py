@@ -39,14 +39,14 @@ from backend.src.financial_capability.fc_predictor import (
 )
 from backend.src.financial_capability.fc_what_if import CHANGEABLE_FEATURES, run_what_if
 from frontend.api.utils import clean_value, df_to_records
-from frontend.financial_capability.constants import (
+from frontend.api.fc_constants import (
     BANK_LOAN_NOTICE,
     COMPONENT_SUBTITLE,
     COMPONENT_TITLE,
     DISCLAIMER,
     EXAMPLE_RESPONSE,
 )
-from frontend.financial_capability.pdf_report import (
+from frontend.api.fc_report import (
     build_capability_assessment_pdf,
     build_capability_assessment_txt,
 )

@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from backend.src.financial_capability import fc_predictor
 from frontend.api.routes_financial_capability import router as fc_router
 from frontend.api.routes_integrated import router as integrated_router
-from frontend.financial_capability.constants import EXAMPLE_RESPONSE
+from frontend.api.fc_constants import EXAMPLE_RESPONSE
 
 pytestmark = pytest.mark.skipif(
     not fc_predictor.artifacts_available(),

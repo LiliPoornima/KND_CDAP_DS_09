@@ -1,9 +1,8 @@
-"""Tests for the Home page's Credit Risk section (Home Credit 2024 form)."""
+"""Tests for the Credit Risk (Home Credit 2024) assessment helpers used by the API."""
 
 import numpy as np
 import pandas as pd
 import pytest
-from streamlit.testing.v1 import AppTest
 
 from backend.src.credit_risk.home_credit.prediction import cr_summarize_risk_levels
 from backend.src.credit_risk.home_credit_2024.data_loader import APPLICATION_ONLY
@@ -19,13 +18,9 @@ from backend.src.credit_risk.home_credit_2024.prediction import (
     cr_loan_suggestion,
     cr_stability_label,
 )
-from frontend.components import credit_risk_assessment as assessment
+from frontend.api import cr_assessment_helpers as assessment
 
 
-SCRIPT = (
-    "from frontend.components.credit_risk_assessment import "
-    "render_credit_risk_assessment\nrender_credit_risk_assessment()"
-)
 PAYMENTS = BEHAVIOUR_INPUTS["instalment payments"]
 TEXT = ["APP_credtype_322L", "APP_disbursementtype_67L", "APP_inittransactioncode_186L",
         "APP_education_927M", "APP_incometype_1044T", "APP_familystate_447L"]
@@ -47,17 +42,6 @@ FAKE_BUNDLE = {
 }
 
 
-def _metric(app, label):
-    return next(item.value for item in app.metric if item.label == label)
-
-
-def _assess(app):
-    app.button(key="cr_assess").click().run()
-    assert not app.exception
-    assert not app.error
-    return app
-
-
 def _application(**behaviour):
     return {
         "loan_type": "Cash loan",
@@ -75,85 +59,6 @@ def _application(**behaviour):
         "APP_empl_employedfrom_271D": -4 * 365.25,
         **behaviour,
     }
-
-
-@pytest.fixture
-def app():
-    if not all((assessment.PROCESSED_DIR / name).is_file() for name in assessment.SPLIT_FILES):
-        pytest.skip("Home Credit 2024 processed files are not available.")
-    return AppTest.from_string(SCRIPT, default_timeout=1800).run()
-
-
-def test_every_tab_renders_before_any_assessment(app):
-    assert not app.exception
-    assert [tab.label for tab in app.tabs] == [
-        "Assess an applicant",
-        "Which data helps?",
-        "How reliable is it?",
-        "Is it fair?",
-        "Why? (SHAP)",
-    ]
-
-
-def test_thin_file_applicant_is_assessed_with_both_models(app):
-    _assess(app)
-    assert _metric(app, "Risk level") in {"Lower", "Average", "Higher"}
-    comparison = next(
-        item.value for item in app.dataframe if "Suggestion" in item.value.columns
-        and "Model" in item.value.columns
-    )
-    assert list(comparison["Model"]) == ["Application details only", "With past records"]
-    assert set(comparison["Suggestion"]) <= set(SUGGESTIONS)
-    assert any("No past records were entered" in m.value for m in app.markdown)
-
-
-def test_inputs_of_a_type_appear_only_when_it_is_ticked(app):
-    column = PAYMENTS["inputs"][1]
-    assert not any(item.key == f"cr_{column}" for item in app.number_input)
-    app.checkbox(key=f"cr_has_{PAYMENTS['flag']}").check().run()
-    assert any(item.key == f"cr_{column}" for item in app.number_input)
-
-
-def test_full_record_applicant_uses_past_records(app):
-    thin = _metric(_assess(app), "Estimated risk")
-    for spec in BEHAVIOUR_INPUTS.values():
-        app.checkbox(key=f"cr_has_{spec['flag']}").check()
-    app.run()
-    app.number_input(key=f"cr_{PAYMENTS['inputs'][1]}").set_value(40.0)
-    _assess(app)
-
-    raw = app.session_state["cr_submission"]["raw"]
-    assert all(raw[spec["flag"]] == 1 for spec in BEHAVIOUR_INPUTS.values())
-    assert raw[PAYMENTS["inputs"][1]] == pytest.approx(0.40)
-    assert _metric(app, "Estimated risk") != thin
-    assert not any("No past records were entered" in m.value for m in app.markdown)
-
-
-def test_assessment_stays_visible_when_the_simulator_changes(app):
-    _assess(app)
-    before = _metric(app, "Estimated risk")
-
-    app.number_input(key=f"sim_{LOAN}_1").set_value(150000.0).run()
-
-    assert not app.exception
-    assert _metric(app, "Estimated risk") == before
-    assert _metric(app, "New estimate") != before
-
-
-def test_reasons_add_up_to_the_estimate(app):
-    _assess(app)
-    submission = app.session_state["cr_submission"]
-    reasons = submission["cache"]["reasons"]
-    models = assessment._load_form_models(
-        tuple((assessment.PROCESSED_DIR / n).stat().st_mtime_ns for n in assessment.SPLIT_FILES)
-    )
-    applicant = cr24_prepare_application(submission["raw"], models["with"])
-    from backend.src.credit_risk.home_credit_2024.prediction import cr24_reason_points
-
-    _, typical = cr24_reason_points(models["with"], applicant)
-    estimate = float(_metric(app, "Estimated risk").rstrip("%"))
-    assert estimate - reasons["Points"].sum() == pytest.approx(100 * typical, abs=0.06)
-    assert {"Type", "Stable_in", "Stability"} <= set(reasons.columns)
 
 
 def test_a_type_without_a_record_gets_the_no_record_values():

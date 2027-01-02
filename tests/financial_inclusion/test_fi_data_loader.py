@@ -6,7 +6,7 @@ import sys
 import pandas as pd
 import pytest
 
-from frontend.financial_inclusion import data_loader
+from frontend.api import fi_data_loader as data_loader
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]

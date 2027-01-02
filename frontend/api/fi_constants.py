@@ -1,6 +1,6 @@
 """Labels shared by the Component 02 dashboard."""
 
-from .data_loader import DIMENSION_COLUMNS, DIMENSION_LABELS
+from frontend.api.fi_data_loader import DIMENSION_COLUMNS, DIMENSION_LABELS
 
 CLUSTER_NAMES = {
     0: "Digitally Active, Safety Gap",
