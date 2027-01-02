@@ -1,14 +1,23 @@
+/**
+ * Component 1 · Applicant credit risk assessment (Home Credit 2024 models).
+ *
+ * Mirrors the Streamlit form in frontend/components/credit_risk_assessment.py:
+ * the server (frontend/api/routes_credit_risk.py) runs the same assessment, so
+ * both sites give the same estimate, reasons, suggestion and report.
+ */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  BarChart,
   Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
+  BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
 } from "recharts";
 import {
   AlertTriangle,
@@ -16,8 +25,8 @@ import {
   CheckCircle2,
   Download,
   FileText,
+  Info,
   Sliders,
-  Sparkles,
   XCircle,
 } from "lucide-react";
 import { apiDownload, apiGet, apiPost } from "../api/client";
@@ -28,221 +37,520 @@ import DataTable from "../components/DataTable";
 import AssessmentProgressBar from "../components/AssessmentProgressBar";
 import NextStepReminderModal from "../components/NextStepReminderModal";
 
-interface SchemaOptions {
-  options: Record<string, string[]>;
+const RAISES = "#c2570c";
+const LOWERS = "#1769aa";
+const SUGGESTION_GIVE = "Give the loan";
+const SUGGESTION_DECLINE = "Don't give this loan as requested";
+
+// ----------------------------------------------------------------- Server types
+
+interface LoanType {
+  label: string;
+  code: string;
+  has_goods_price: boolean;
+  has_interest_rate: boolean;
+  default_rate: number;
+}
+
+interface RecordField {
+  column: string;
+  label: string;
+  kind: "count" | "percent" | "amount";
+  default: number;
+}
+
+interface RecordType {
+  data_type: string;
+  name: string;
+  help: string;
+  fields: RecordField[];
+}
+
+interface Schema {
+  loan_types: LoanType[];
+  income_types: string[];
+  not_employed: string[];
+  family_states: string[];
+  records: RecordType[];
+  credit_history: string[];
+  decisions: string[];
+  defaults: Record<string, number>;
+  hints: Record<string, string>;
+  levels: { average_from: number; higher_from: number };
+}
+
+interface Reason {
+  feature: string;
+  reason: string;
+  points: number;
+  type: string;
+  stable_in: number;
+  stability: string;
+}
+
+interface LoanOption {
+  parameter: string;
+  feature_name: string;
+  current_value: number;
+  suggested_value: number;
+  new_probability: number;
+  new_level: string;
+  form_changes: Partial<Record<"requested_credit" | "instalment" | "income", number>>;
+  removes_serious: boolean;
+}
+
+interface AssessmentResult {
+  applicant_reference: string;
+  probability: number;
+  probability_without: number;
+  threshold: number;
+  average_from: number;
+  level: string;
+  level_without: string;
+  suggestion: string;
+  suggestion_without: string;
+  suggestion_advice: string;
+  recommendation: string;
+  serious: string[];
+  warnings: string[];
+  evidence: string;
+  high_estimate_note: string | null;
+  records_entered: boolean;
+  ratios: {
+    instalment_to_income: number;
+    loan_to_income: number;
+    typical_instalment_to_income: number;
+    typical_loan_to_income: number;
+  };
+  reasons: {
+    typical: number;
+    change: number;
+    raises: Reason[];
+    lowers: Reason[];
+    by_type: { type: string; points: number }[];
+    all: Reason[];
+    personal_note: boolean;
+  } | null;
+  reason_error: string | null;
+  options: LoanOption[];
+  is_higher: boolean;
+  checks: string[];
+  summary_rows: Record<string, unknown>[];
+  case_summary: {
+    probability: number;
+    threshold: number;
+    recommendation: string;
+    riskCategory: string;
+    requestedCredit: number;
+    income: number;
+    annuity: number;
+    affordabilityConcerns: string[];
+  };
+}
+
+interface SimulationResult {
+  original_probability: number;
+  simulated_probability: number;
+  change_points: number;
+  simulated_level: string;
+}
+
+// ----------------------------------------------------------------- Form state
+
+interface RecordState {
+  has: boolean;
+  values: Record<string, string>;
 }
 
 interface FormState {
   applicant_reference: string;
-  income: string;
+  loan_type: string;
   requested_credit: string;
-  annuity: string;
-  children: string;
-  household: string;
-  years_employed: string;
-  contract: string;
+  instalment: string;
+  term: string;
+  goods_price: string;
+  down_payment: string;
+  interest_rate: string;
+  pre_offered: boolean;
+  income: string;
   income_type: string;
-  education: string;
   family: string;
-  housing: string;
-  occupation: string;
-  car: string;
-  property_owner: string;
-  additional_information_provided: boolean;
-  monthly_debt: string;
+  employment_known: boolean;
+  years_employed: string;
+  records: Record<string, RecordState>;
+  debts_provided: boolean;
+  repayments: string;
   outstanding_balance: string;
   missed_payments: string;
   credit_history: string;
-  credit_utilisation: string;
 }
 
-const INITIAL_FORM: FormState = {
-  applicant_reference: "",
-  income: "",
-  requested_credit: "",
-  annuity: "",
-  children: "0",
-  household: "1",
-  years_employed: "",
-  contract: "",
-  income_type: "",
-  education: "",
-  family: "",
-  housing: "",
-  occupation: "",
-  car: "",
-  property_owner: "",
-  additional_information_provided: false,
-  monthly_debt: "",
-  outstanding_balance: "",
-  missed_payments: "",
-  credit_history: "",
-  credit_utilisation: "",
-};
+function initialForm(schema: Schema, reference: string): FormState {
+  const d = schema.defaults;
+  const loan = schema.loan_types[0];
+  return {
+    applicant_reference: reference || "Applicant 001",
+    loan_type: loan.label,
+    requested_credit: String(d.requested_credit),
+    instalment: String(d.instalment),
+    term: String(d.term),
+    goods_price: String(d.goods_price),
+    down_payment: String(d.down_payment),
+    interest_rate: String(loan.default_rate),
+    pre_offered: false,
+    income: String(d.income),
+    income_type: schema.income_types[0],
+    family: schema.family_states[0],
+    employment_known: true,
+    years_employed: String(d.years_employed),
+    records: Object.fromEntries(
+      schema.records.map((r) => [
+        r.data_type,
+        {
+          has: false,
+          values: Object.fromEntries(r.fields.map((f) => [f.column, String(f.default)])),
+        },
+      ])
+    ),
+    debts_provided: false,
+    repayments: "0",
+    outstanding_balance: "0",
+    missed_payments: "0",
+    credit_history: schema.credit_history[0],
+  };
+}
+
+function number(value: string): number {
+  return value.trim() === "" ? NaN : Number(value);
+}
+
+function buildPayload(form: FormState, schema: Schema) {
+  const loan = schema.loan_types.find((l) => l.label === form.loan_type) || schema.loan_types[0];
+  return {
+    applicant_reference: form.applicant_reference.trim() || "Applicant",
+    loan_type: form.loan_type,
+    requested_credit: number(form.requested_credit),
+    instalment: number(form.instalment),
+    term: Math.round(number(form.term)),
+    goods_price: loan.has_goods_price ? number(form.goods_price) : null,
+    down_payment: number(form.down_payment),
+    interest_rate: loan.has_interest_rate ? number(form.interest_rate) : null,
+    pre_offered: form.pre_offered,
+    income: number(form.income),
+    income_type: form.income_type,
+    family: form.family,
+    employment_known: form.employment_known,
+    years_employed: number(form.years_employed),
+    records: Object.fromEntries(
+      Object.entries(form.records).map(([type, record]) => [
+        type,
+        {
+          has_record: record.has,
+          values: record.has
+            ? Object.fromEntries(Object.entries(record.values).map(([k, v]) => [k, number(v)]))
+            : {},
+        },
+      ])
+    ),
+    debts: {
+      provided: form.debts_provided,
+      repayments: number(form.repayments) || 0,
+      outstanding_balance: number(form.outstanding_balance) || 0,
+      missed_payments: Math.round(number(form.missed_payments) || 0),
+      credit_history: form.credit_history,
+    },
+  };
+}
+
+/** The first blank or non-numeric required amount, or null if all are fine. */
+function missingNumber(form: FormState, schema: Schema): string | null {
+  const loan = schema.loan_types.find((l) => l.label === form.loan_type) || schema.loan_types[0];
+  const required: [string, string][] = [
+    ["Requested loan amount", form.requested_credit],
+    ["Monthly instalment", form.instalment],
+    ["Number of instalments", form.term],
+    ["Down payment", form.down_payment],
+    ["Monthly income", form.income],
+  ];
+  if (loan.has_goods_price) required.push(["Price of the goods", form.goods_price]);
+  if (loan.has_interest_rate) required.push(["Interest rate", form.interest_rate]);
+  if (form.employment_known) required.push(["Years with the current employer", form.years_employed]);
+  for (const record of schema.records) {
+    const state = form.records[record.data_type];
+    if (!state?.has) continue;
+    for (const field of record.fields) {
+      required.push([`${record.name}: ${field.label}`, state.values[field.column] ?? ""]);
+    }
+  }
+  const bad = required.find(([, value]) => Number.isNaN(number(value)) || number(value) < 0);
+  return bad ? bad[0] : null;
+}
+
+// ----------------------------------------------------------------- Small pieces
+
+const INPUT =
+  "w-full rounded-xl border border-sky-200 bg-sky-50/30 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none disabled:opacity-50";
+const CARD = "rounded-3xl border border-sky-100 bg-white p-6 shadow-sm";
+
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-xs font-semibold text-slate-700" title={hint}>
+        {label}
+        {hint && <Info className="ml-1 inline h-3 w-3 text-slate-400" />}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+function NumberInput({
+  value,
+  onChange,
+  step = 1,
+  max,
+  disabled,
+  label,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  step?: number;
+  max?: number;
+  disabled?: boolean;
+  label: string;
+}) {
+  return (
+    <input
+      type="number"
+      min={0}
+      max={max}
+      step={step}
+      value={value}
+      disabled={disabled}
+      aria-label={label}
+      onChange={(e) => onChange(e.target.value)}
+      className={INPUT}
+    />
+  );
+}
+
+function percent(value: number, digits = 1): string {
+  return `${(value * 100).toFixed(digits)}%`;
+}
+
+function amount(value: number): string {
+  return Math.round(value).toLocaleString();
+}
+
+function signed(value: number, digits = 1): string {
+  return `${value >= 0 ? "+" : ""}${value.toFixed(digits)}`;
+}
+
+function levelTone(level: string): "emerald" | "amber" | "rose" {
+  return level === "Lower" ? "emerald" : level === "Average" ? "amber" : "rose";
+}
+
+function suggestionStyle(suggestion: string) {
+  if (suggestion === SUGGESTION_GIVE) {
+    return {
+      box: "border-emerald-200 bg-emerald-50 text-emerald-900",
+      icon: <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />,
+    };
+  }
+  if (suggestion === SUGGESTION_DECLINE) {
+    return {
+      box: "border-rose-200 bg-rose-50 text-rose-900",
+      icon: <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />,
+    };
+  }
+  return {
+    box: "border-amber-200 bg-amber-50 text-amber-900",
+    icon: <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />,
+  };
+}
+
+function PointsChart({
+  rows,
+  labelKey,
+  height,
+  labelWidth,
+}: {
+  rows: { label: string; points: number }[];
+  labelKey: string;
+  height: number;
+  labelWidth: number;
+}) {
+  const limit = Math.max(0.1, ...rows.map((r) => Math.abs(r.points))) * 1.3;
+  return (
+    <div style={{ height }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={rows} layout="vertical" margin={{ left: 8, right: 40, top: 4, bottom: 4 }}>
+          <CartesianGrid horizontal={false} stroke="#e2e8f0" />
+          <XAxis
+            type="number"
+            domain={[-limit, limit]}
+            tickFormatter={(v: number) => signed(v)}
+            tick={{ fontSize: 11 }}
+          />
+          <YAxis type="category" dataKey="label" width={labelWidth} tick={{ fontSize: 11 }} />
+          <ReferenceLine x={0} stroke="#94a3b8" />
+          <Tooltip
+            formatter={(v: number) => [`${signed(v, 2)} points`, labelKey]}
+            cursor={{ fill: "rgba(148,163,184,0.12)" }}
+          />
+          <Bar dataKey="points" radius={4} barSize={14}>
+            {rows.map((r, i) => (
+              <Cell key={i} fill={r.points > 0 ? RAISES : LOWERS} />
+            ))}
+            <LabelList
+              dataKey="points"
+              position="right"
+              formatter={(v: number) => signed(v)}
+              style={{ fontSize: 11, fill: "#172b4d" }}
+            />
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------- Page
 
 export default function ApplicantCreditPage() {
   const { loanCase, recordCreditRisk } = useLoanCase();
-  const [schema, setSchema] = useState<SchemaOptions["options"] | null>(null);
-  const [form, setForm] = useState<FormState>(() => ({
-    ...INITIAL_FORM,
-    applicant_reference: loanCase.applicantReference || "",
-  }));
+  const [schema, setSchema] = useState<Schema | null>(null);
+  const [form, setForm] = useState<FormState | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<any | null>(null);
+  const [result, setResult] = useState<AssessmentResult | null>(null);
+  const [assessedPayload, setAssessedPayload] = useState<ReturnType<typeof buildPayload> | null>(null);
+  const [formUpdated, setFormUpdated] = useState(false);
   const [showNextReminder, setShowNextReminder] = useState(false);
-
-  // Simulator state
-  const [simCredit, setSimCredit] = useState<number>(0);
-  const [simAnnuity, setSimAnnuity] = useState<number>(0);
-  const [simIncome, setSimIncome] = useState<number>(0);
-  const [simProperty, setSimProperty] = useState<string>("No");
-  const [simResult, setSimResult] = useState<any | null>(null);
+  const [showAllFactors, setShowAllFactors] = useState(false);
+  const [showReport, setShowReport] = useState(false);
+  const [decision, setDecision] = useState("");
+  const [notes, setNotes] = useState("");
+  const [sim, setSim] = useState({ requested_credit: "", instalment: "", income: "" });
+  const [simResult, setSimResult] = useState<SimulationResult | null>(null);
   const [simLoading, setSimLoading] = useState(false);
 
   useEffect(() => {
-    apiGet<SchemaOptions>("/api/credit-risk/applicant/schema")
-      .then((d) => setSchema(d.options))
+    apiGet<Schema>("/api/credit-risk/applicant/schema")
+      .then((s) => {
+        setSchema(s);
+        setForm(initialForm(s, loanCase.applicantReference));
+        setDecision(s.decisions[0]);
+      })
       .catch((e) => setError(e.message));
+    // The schema is loaded once; the loan case reference only sets the first value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function updateField<K extends keyof FormState>(key: K, val: FormState[K]) {
-    setForm((prev) => ({ ...prev, [key]: val }));
+  if (!schema || !form) {
+    return (
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+        <AssessmentProgressBar currentStep={1} />
+        {error ? (
+          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            {error}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-sky-100 bg-white p-8 text-center text-sm text-slate-500">
+            Loading the assessment form…
+          </div>
+        )}
+      </div>
+    );
   }
 
-  function fillSampleApplicant() {
-    setForm({
-      applicant_reference: "APP-2026-0418",
-      income: "180000",
-      requested_credit: "450000",
-      annuity: "24000",
-      children: "1",
-      household: "3",
-      years_employed: "4",
-      contract: "Cash loans",
-      income_type: "Working",
-      education: "Higher education",
-      family: "Married",
-      housing: "House / apartment",
-      occupation: "Core staff",
-      car: "Yes",
-      property_owner: "Yes",
-      additional_information_provided: false,
-      monthly_debt: "",
-      outstanding_balance: "",
-      missed_payments: "",
-      credit_history: "",
-      credit_utilisation: "",
-    });
+  const loan = schema.loan_types.find((l) => l.label === form.loan_type) || schema.loan_types[0];
+  const notEmployed = schema.not_employed.includes(form.income_type);
+
+  function update<K extends keyof FormState>(key: K, value: FormState[K]) {
+    setForm((prev) => (prev ? { ...prev, [key]: value } : prev));
+  }
+
+  function updateRecord(type: string, change: Partial<RecordState>) {
+    setForm((prev) =>
+      prev
+        ? { ...prev, records: { ...prev.records, [type]: { ...prev.records[type], ...change } } }
+        : prev
+    );
+  }
+
+  function chooseLoanType(label: string) {
+    const chosen = schema!.loan_types.find((l) => l.label === label)!;
+    setForm((prev) =>
+      prev ? { ...prev, loan_type: label, interest_rate: String(chosen.default_rate) } : prev
+    );
+  }
+
+  function loadExample(withRecords: boolean) {
+    const base = initialForm(schema!, form!.applicant_reference);
+    if (withRecords) {
+      for (const type of ["credit bureau records", "previous applications", "instalment payments"]) {
+        if (base.records[type]) base.records[type].has = true;
+      }
+    }
+    setForm(base);
+    setResult(null);
     setError(null);
-  }
-
-  function buildPayload(customForm: FormState = form) {
-    return {
-      applicant_reference: customForm.applicant_reference || "Applicant",
-      income: Number(customForm.income),
-      requested_credit: Number(customForm.requested_credit),
-      annuity: Number(customForm.annuity),
-      children: Number(customForm.children),
-      household: Number(customForm.household),
-      years_employed: Number(customForm.years_employed),
-      contract: customForm.contract,
-      income_type: customForm.income_type,
-      education: customForm.education,
-      family: customForm.family,
-      housing: customForm.housing,
-      occupation: customForm.occupation,
-      car: customForm.car,
-      property_owner: customForm.property_owner,
-      additional_information_provided: customForm.additional_information_provided,
-      monthly_debt: customForm.monthly_debt ? Number(customForm.monthly_debt) : null,
-      outstanding_balance: customForm.outstanding_balance
-        ? Number(customForm.outstanding_balance)
-        : null,
-      missed_payments: customForm.missed_payments ? Number(customForm.missed_payments) : null,
-      credit_history: customForm.credit_history || null,
-      credit_utilisation: customForm.credit_utilisation
-        ? Number(customForm.credit_utilisation)
-        : null,
-    };
   }
 
   async function handleAssess(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-
-    const requiredNums = [
-      ["Annual income", form.income],
-      ["Requested loan amount", form.requested_credit],
-      ["Estimated annual installment", form.annuity],
-      ["Children", form.children],
-      ["Household size", form.household],
-      ["Years employed", form.years_employed],
-    ];
-    for (const [label, val] of requiredNums) {
-      if (val === "" || Number.isNaN(Number(val))) {
-        setError(`Please enter a valid number for ${label}.`);
-        return;
-      }
+    const bad = missingNumber(form!, schema!);
+    if (bad) {
+      setError(`Please enter a valid number for ${bad}.`);
+      return;
     }
-    const requiredSelects = [
-      ["Loan type", form.contract],
-      ["Income source", form.income_type],
-      ["Education level", form.education],
-      ["Family status", form.family],
-      ["Housing type", form.housing],
-      ["Occupation", form.occupation],
-      ["Car ownership", form.car],
-      ["Property ownership", form.property_owner],
-    ];
-    for (const [label, val] of requiredSelects) {
-      if (!val) {
-        setError(`Please select an option for ${label}.`);
-        return;
-      }
-    }
-
+    const payload = buildPayload(form!, schema!);
     setLoading(true);
     try {
-      const data = await apiPost<any>("/api/credit-risk/applicant/assess", buildPayload());
+      const data = await apiPost<AssessmentResult>("/api/credit-risk/applicant/assess", payload);
       setResult(data);
-      recordCreditRisk(
-        {
-          probability: data.probability,
-          threshold: data.threshold,
-          recommendation: data.recommendation,
-          riskCategory: data.risk_category,
-          requestedCredit: Number(form.requested_credit),
-          income: Number(form.income),
-          annuity: Number(form.annuity),
-          affordabilityConcerns: data.affordability?.concerns || [],
-        },
-        form.applicant_reference || loanCase.applicantReference
-      );
-      setSimCredit(Number(form.requested_credit));
-      setSimAnnuity(Number(form.annuity));
-      setSimIncome(Number(form.income));
-      setSimProperty(form.property_owner);
+      setAssessedPayload(payload);
+      setFormUpdated(false);
+      setShowAllFactors(false);
+      setShowReport(false);
+      setDecision(schema!.decisions[0]);
+      setNotes("");
+      setSim({
+        requested_credit: form!.requested_credit,
+        instalment: form!.instalment,
+        income: form!.income,
+      });
       setSimResult(null);
+      recordCreditRisk(data.case_summary, payload.applicant_reference || loanCase.applicantReference);
       if (!loanCase.financialInclusion || !loanCase.financialWellbeing) {
         setShowNextReminder(true);
       }
     } catch (err: any) {
-      setError(err.message || "Assessment failed.");
+      setError(err.message || "The assessment failed.");
     } finally {
       setLoading(false);
     }
   }
 
   async function handleSimulate() {
+    if (!assessedPayload) return;
     setSimLoading(true);
     try {
-      const data = await apiPost<any>("/api/credit-risk/applicant/simulate", {
-        ...buildPayload(),
-        sim_credit: simCredit,
-        sim_annuity: simAnnuity,
-        sim_income: simIncome,
-        sim_property: simProperty,
+      const data = await apiPost<SimulationResult>("/api/credit-risk/applicant/simulate", {
+        ...assessedPayload,
+        sim_requested_credit: number(sim.requested_credit),
+        sim_instalment: number(sim.instalment),
+        sim_income: number(sim.income),
       });
       setSimResult(data);
     } catch (err: any) {
@@ -252,25 +560,33 @@ export default function ApplicantCreditPage() {
     }
   }
 
-  // Mirrors _apply_counterfactual_target() from the original Streamlit page.
-  function applyCounterfactual(cf: Record<string, any>) {
-    const updated = { ...form };
-    const target = Number(cf.suggested_value);
-    if (cf.feature_name === "AMT_ANNUITY") {
-      updated.annuity = String(target);
-    } else if (cf.feature_name === "AMT_CREDIT") {
-      const currentCredit = Number(form.requested_credit);
-      updated.requested_credit = String(target);
-      if (currentCredit > 0) {
-        updated.annuity = String(
-          Math.round((Number(form.annuity) * (target / currentCredit)) / 100) * 100
-        );
+  function applyOption(option: LoanOption) {
+    setForm((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev };
+      for (const [field, value] of Object.entries(option.form_changes)) {
+        next[field as "requested_credit" | "instalment" | "income"] = String(value);
       }
-    } else if (cf.feature_name === "AMT_INCOME_TOTAL") {
-      updated.income = String(target);
-    }
-    setForm(updated);
+      return next;
+    });
+    setFormUpdated(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  async function download(kind: "csv" | "pdf") {
+    if (!assessedPayload) return;
+    try {
+      await apiDownload(
+        `/api/credit-risk/applicant/export/${kind}`,
+        { ...assessedPayload, decision, notes },
+        `credit_assessment.${kind}`
+      );
+    } catch (err: any) {
+      setError(err.message);
+    }
+  }
+
+  const style = result ? suggestionStyle(result.suggestion) : null;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -306,17 +622,26 @@ export default function ApplicantCreditPage() {
       />
       <AssessmentProgressBar currentStep={1} />
       <PageHeader
-        eyebrow="Step 1 of 3 · Component 01 · Primary Loan Approval Driver"
+        eyebrow="Step 1 of 3 · Component 01 · Credit Risk"
         title="Applicant Credit Risk Assessment"
-        subtitle="Evaluate payment-difficulty probability, affordability ratios, SHAP feature drivers, counterfactual recourse, and what-if loan terms for bank officer review."
+        subtitle="For applicants with little or no credit history. Enter the application to see how risky it looks, why, and what to check. You make the lending decision."
         actions={
-          <button
-            type="button"
-            onClick={fillSampleApplicant}
-            className="rounded-xl border border-sky-200 bg-white px-4 py-2 text-xs font-semibold text-blue-700 shadow-sm transition hover:bg-sky-50"
-          >
-            Load Sample Applicant
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => loadExample(false)}
+              className="rounded-xl border border-sky-200 bg-white px-4 py-2 text-xs font-semibold text-blue-700 shadow-sm transition hover:bg-sky-50"
+            >
+              Thin-file example
+            </button>
+            <button
+              type="button"
+              onClick={() => loadExample(true)}
+              className="rounded-xl border border-sky-200 bg-white px-4 py-2 text-xs font-semibold text-blue-700 shadow-sm transition hover:bg-sky-50"
+            >
+              Example with records
+            </button>
+          </div>
         }
       />
 
@@ -326,331 +651,691 @@ export default function ApplicantCreditPage() {
           <span>{error}</span>
         </div>
       )}
+      {formUpdated && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-slate-800">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+          <span>
+            The form now has the new value. Select <strong>Assess application</strong> again to update
+            the result.
+          </span>
+        </div>
+      )}
 
-      {/* APPLICATION FORM */}
-      <form
-        onSubmit={handleAssess}
-        className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm sm:p-8 space-y-6"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sky-100 pb-4">
+      {/* ------------------------------------------------------------ FORM */}
+      <form onSubmit={handleAssess} className={`${CARD} space-y-6 sm:p-8`}>
+        <div className="flex flex-wrap items-start justify-between gap-2 border-b border-sky-100 pb-4">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Applicant &amp; Loan Details</h2>
+            <h2 className="text-lg font-bold text-slate-900">Application</h2>
             <p className="text-xs text-slate-500">
-              Complete all core fields below to run first-line Home Credit screening.
+              No credit history is needed: past records are optional. {schema.hints.amounts}
             </p>
           </div>
           <button
             type="button"
             onClick={() => {
-              setForm(INITIAL_FORM);
+              setForm(initialForm(schema, ""));
               setResult(null);
               setError(null);
+              setFormUpdated(false);
             }}
             className="text-xs font-semibold text-blue-600 hover:underline"
           >
-            Reset Form
+            Reset form
           </button>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Applicant Reference
-            </label>
+        <div className="max-w-sm">
+          <Field label="Applicant reference">
             <input
               type="text"
               value={form.applicant_reference}
-              onChange={(e) => updateField("applicant_reference", e.target.value)}
-              placeholder="e.g. APP-2026-001"
-              className="w-full rounded-xl border border-sky-200 bg-sky-50/30 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              onChange={(e) => update("applicant_reference", e.target.value)}
+              className={INPUT}
             />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Annual Income *
-            </label>
-            <input
-              type="number"
-              min="0"
-              step="1000"
-              value={form.income}
-              onChange={(e) => updateField("income", e.target.value)}
-              className="w-full rounded-xl border border-sky-200 bg-sky-50/30 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Requested Loan Amount *
-            </label>
-            <input
-              type="number"
-              min="0"
-              step="1000"
-              value={form.requested_credit}
-              onChange={(e) => updateField("requested_credit", e.target.value)}
-              className="w-full rounded-xl border border-sky-200 bg-sky-50/30 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Estimated Annual Installment *
-            </label>
-            <input
-              type="number"
-              min="0"
-              step="500"
-              value={form.annuity}
-              onChange={(e) => updateField("annuity", e.target.value)}
-              className="w-full rounded-xl border border-sky-200 bg-sky-50/30 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Children *</label>
-            <input
-              type="number"
-              min="0"
-              step="1"
-              value={form.children}
-              onChange={(e) => updateField("children", e.target.value)}
-              className="w-full rounded-xl border border-sky-200 bg-sky-50/30 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Household Size *
-            </label>
-            <input
-              type="number"
-              min="1"
-              step="1"
-              value={form.household}
-              onChange={(e) => updateField("household", e.target.value)}
-              className="w-full rounded-xl border border-sky-200 bg-sky-50/30 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Years Employed *
-            </label>
-            <input
-              type="number"
-              min="0"
-              step="0.5"
-              value={form.years_employed}
-              onChange={(e) => updateField("years_employed", e.target.value)}
-              className="w-full rounded-xl border border-sky-200 bg-sky-50/30 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-
-          {schema && (
-            <>
-              {(
-                [
-                  ["contract", "Loan Type *"],
-                  ["income_type", "Income Source *"],
-                  ["education", "Education Level *"],
-                  ["family", "Family Status *"],
-                  ["housing", "Housing Type *"],
-                  ["occupation", "Occupation *"],
-                  ["car", "Car Ownership *", "yes_no"],
-                  ["property_owner", "Property Ownership *", "yes_no"],
-                ] as const
-              ).map(([fieldKey, label, optKey]) => {
-                const opts = schema[optKey || fieldKey] || [];
-                return (
-                  <div key={fieldKey}>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      {label}
-                    </label>
-                    <select
-                      value={form[fieldKey]}
-                      onChange={(e) => updateField(fieldKey, e.target.value)}
-                      className="w-full rounded-xl border border-sky-200 bg-sky-50/30 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                    >
-                      <option value="">Select...</option>
-                      {opts.map((o) => (
-                        <option key={o} value={o}>
-                          {o}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                );
-              })}
-            </>
-          )}
+          </Field>
         </div>
 
-        <div className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4">
-          <label className="flex items-center gap-2.5 text-sm font-semibold text-slate-800 cursor-pointer">
+        {/* Loan */}
+        <section className="space-y-4">
+          <h3 className="text-sm font-bold text-slate-900">Loan</h3>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Loan type">
+            {schema.loan_types.map((l) => (
+              <button
+                key={l.label}
+                type="button"
+                role="radio"
+                aria-checked={form.loan_type === l.label}
+                onClick={() => chooseLoanType(l.label)}
+                className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                  form.loan_type === l.label
+                    ? "bg-gradient-to-r from-blue-700 to-sky-500 text-white shadow-sm"
+                    : "border border-sky-200 bg-white text-slate-700 hover:bg-sky-50"
+                }`}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Requested loan amount" hint={schema.hints.requested_credit}>
+              <NumberInput
+                label="Requested loan amount"
+                value={form.requested_credit}
+                onChange={(v) => update("requested_credit", v)}
+                step={1000}
+              />
+            </Field>
+            <Field label="Monthly instalment" hint={schema.hints.instalment}>
+              <NumberInput
+                label="Monthly instalment"
+                value={form.instalment}
+                onChange={(v) => update("instalment", v)}
+                step={100}
+              />
+            </Field>
+            <Field label="Number of instalments">
+              <NumberInput label="Number of instalments" value={form.term} onChange={(v) => update("term", v)} />
+            </Field>
+            <Field label="Price of the goods">
+              {loan.has_goods_price ? (
+                <NumberInput
+                  label="Price of the goods"
+                  value={form.goods_price}
+                  onChange={(v) => update("goods_price", v)}
+                  step={1000}
+                />
+              ) : (
+                <p className="py-2 text-xs text-slate-500">Cash loans have no goods price.</p>
+              )}
+            </Field>
+            <Field label="Down payment">
+              <NumberInput
+                label="Down payment"
+                value={form.down_payment}
+                onChange={(v) => update("down_payment", v)}
+                step={1000}
+              />
+            </Field>
+            <Field label="Interest rate (% a year)" hint={schema.hints.interest_rate}>
+              {loan.has_interest_rate ? (
+                <NumberInput
+                  label="Interest rate (% a year)"
+                  value={form.interest_rate}
+                  onChange={(v) => update("interest_rate", v)}
+                  max={100}
+                />
+              ) : (
+                <p className="py-2 text-xs text-slate-500">
+                  Revolving loans have no fixed interest rate in the data.
+                </p>
+              )}
+            </Field>
+          </div>
+          <label className="flex items-center gap-2.5 text-sm text-slate-800" title={schema.hints.pre_offered}>
             <input
               type="checkbox"
-              checked={form.additional_information_provided}
-              onChange={(e) => updateField("additional_information_provided", e.target.checked)}
+              checked={form.pre_offered}
+              onChange={(e) => update("pre_offered", e.target.checked)}
               className="h-4 w-4 rounded border-sky-300 text-blue-600"
             />
-            Include existing debts, repayments, and bureau history disclosures
+            The lender offered this loan to the applicant first (pre-offered)
           </label>
-          {form.additional_information_provided && (
-            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Monthly Debt
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={form.monthly_debt}
-                  onChange={(e) => updateField("monthly_debt", e.target.value)}
-                  className="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm"
+        </section>
+
+        {/* Applicant */}
+        <section className="space-y-4 border-t border-sky-100 pt-5">
+          <h3 className="text-sm font-bold text-slate-900">Applicant</h3>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Monthly income" hint={schema.hints.income}>
+              <NumberInput
+                label="Monthly income"
+                value={form.income}
+                onChange={(v) => update("income", v)}
+                step={1000}
+              />
+            </Field>
+            <Field label="Income type">
+              <select
+                value={form.income_type}
+                onChange={(e) => update("income_type", e.target.value)}
+                className={INPUT}
+              >
+                {schema.income_types.map((o) => (
+                  <option key={o}>{o}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Family status">
+              <select value={form.family} onChange={(e) => update("family", e.target.value)} className={INPUT}>
+                {schema.family_states.map((o) => (
+                  <option key={o}>{o}</option>
+                ))}
+              </select>
+            </Field>
+            <label className="flex items-center gap-2.5 self-end pb-2 text-sm text-slate-800">
+              <input
+                type="checkbox"
+                checked={form.employment_known && !notEmployed}
+                disabled={notEmployed}
+                onChange={(e) => update("employment_known", e.target.checked)}
+                className="h-4 w-4 rounded border-sky-300 text-blue-600"
+              />
+              Employment start is known
+            </label>
+            <Field label="Years with the current employer">
+              <NumberInput
+                label="Years with the current employer"
+                value={form.years_employed}
+                onChange={(v) => update("years_employed", v)}
+                disabled={!form.employment_known || notEmployed}
+              />
+            </Field>
+          </div>
+        </section>
+
+        {/* Past records */}
+        <section className="space-y-3 border-t border-sky-100 pt-5">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">Past records (optional)</h3>
+            <p className="text-xs text-slate-500">
+              Tick each type of record the applicant has and fill it in. A type that is not ticked counts
+              as <strong>no record</strong>, not as zero.
+            </p>
+          </div>
+          <div className="grid gap-3 lg:grid-cols-2">
+            {schema.records.map((record) => {
+              const state = form.records[record.data_type];
+              return (
+                <div key={record.data_type} className="rounded-2xl border border-sky-100 bg-sky-50/40 p-4">
+                  <label className="flex items-start gap-2.5 text-sm font-semibold text-slate-800">
+                    <input
+                      type="checkbox"
+                      checked={state.has}
+                      onChange={(e) => updateRecord(record.data_type, { has: e.target.checked })}
+                      className="mt-0.5 h-4 w-4 rounded border-sky-300 text-blue-600"
+                    />
+                    <span>
+                      {record.name}: the applicant has a record
+                      <span className="block text-xs font-normal text-slate-500">{record.help}</span>
+                    </span>
+                  </label>
+                  {state.has && (
+                    <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                      {record.fields.map((f) => (
+                        <Field key={f.column} label={f.label}>
+                          <NumberInput
+                            label={f.label}
+                            value={state.values[f.column]}
+                            max={f.kind === "percent" ? 100 : undefined}
+                            step={f.kind === "amount" ? 1000 : 1}
+                            onChange={(v) =>
+                              updateRecord(record.data_type, {
+                                values: { ...state.values, [f.column]: v },
+                              })
+                            }
+                          />
+                        </Field>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Existing debts */}
+        <section className="rounded-2xl border border-sky-100 bg-sky-50/50 p-4">
+          <label className="flex items-start gap-2.5 text-sm font-semibold text-slate-800">
+            <input
+              type="checkbox"
+              checked={form.debts_provided}
+              onChange={(e) => update("debts_provided", e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-sky-300 text-blue-600"
+            />
+            <span>
+              Existing debts and repayment record (optional)
+              <span className="block text-xs font-normal text-slate-500">
+                The model does not use these. They are added to your checks, your warnings, and the
+                report.
+              </span>
+            </span>
+          </label>
+          {form.debts_provided && (
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Field label="Other monthly debt repayments">
+                <NumberInput
+                  label="Other monthly debt repayments"
+                  value={form.repayments}
+                  onChange={(v) => update("repayments", v)}
+                  step={100}
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Outstanding Balance
-                </label>
-                <input
-                  type="number"
-                  min="0"
+              </Field>
+              <Field label="Outstanding loan balances">
+                <NumberInput
+                  label="Outstanding loan balances"
                   value={form.outstanding_balance}
-                  onChange={(e) => updateField("outstanding_balance", e.target.value)}
-                  className="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm"
+                  onChange={(v) => update("outstanding_balance", v)}
+                  step={1000}
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Missed Payments
-                </label>
-                <input
-                  type="number"
-                  min="0"
+              </Field>
+              <Field label="Missed payments">
+                <NumberInput
+                  label="Missed payments"
                   value={form.missed_payments}
-                  onChange={(e) => updateField("missed_payments", e.target.value)}
-                  className="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm"
+                  onChange={(v) => update("missed_payments", v)}
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Credit History
-                </label>
+              </Field>
+              <Field label="Known credit record">
                 <select
                   value={form.credit_history}
-                  onChange={(e) => updateField("credit_history", e.target.value)}
-                  className="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm"
+                  onChange={(e) => update("credit_history", e.target.value)}
+                  className={INPUT}
                 >
-                  <option value="">Select...</option>
-                  {(schema?.credit_history || []).map((o) => (
-                    <option key={o} value={o}>
-                      {o}
-                    </option>
+                  {schema.credit_history.map((o) => (
+                    <option key={o}>{o}</option>
                   ))}
                 </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Credit Utilisation (%)
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  value={form.credit_utilisation}
-                  onChange={(e) => updateField("credit_utilisation", e.target.value)}
-                  className="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-sm"
-                />
-              </div>
+              </Field>
             </div>
           )}
-        </div>
+        </section>
 
-        <div className="flex flex-wrap items-center justify-end gap-3">
+        <div className="flex justify-end">
           <button
             type="submit"
             disabled={loading}
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-700 to-sky-500 px-6 py-3 text-sm font-bold text-white shadow-md shadow-blue-600/25 transition hover:from-blue-800 hover:to-sky-600 disabled:opacity-60"
           >
-            {loading ? "Running Assessment..." : "Run Credit Assessment"}
+            {loading ? "Assessing… the first time takes a minute" : "Assess application"}
           </button>
         </div>
       </form>
 
-      {/* RESULTS */}
-      {result && (
+      {!result && !loading && (
+        <p className="text-sm text-slate-500">
+          Fill in the form and select <strong>Assess application</strong>.
+        </p>
+      )}
+
+      {/* ------------------------------------------------------------ RESULT */}
+      {result && style && (
         <div className="space-y-6">
-          {result.warnings?.length > 0 && (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 space-y-1">
-              <div className="flex items-center gap-2 font-bold">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
-                Affordability &amp; Benchmark Range Notices
-              </div>
-              {result.warnings.map((w: string, i: number) => (
-                <p key={i}>• {w}</p>
-              ))}
+          <h2 className="text-xl font-bold text-slate-900">Result: {result.applicant_reference}</h2>
+
+          <div className={`flex items-start gap-3 rounded-2xl border p-5 ${style.box}`}>
+            {style.icon}
+            <div className="space-y-2 text-sm">
+              <p>
+                <strong>Suggestion: {result.suggestion}.</strong> {result.suggestion_advice}
+              </p>
+              {result.serious.length + result.warnings.length > 0 ? (
+                <div>
+                  <p className="font-semibold">Why this suggestion:</p>
+                  <ul className="ml-5 list-disc space-y-0.5">
+                    {result.serious.map((text, i) => (
+                      <li key={`s${i}`}>
+                        <strong>Serious:</strong> {text}
+                      </li>
+                    ))}
+                    {result.warnings.map((text, i) => (
+                      <li key={`w${i}`}>{text}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p>
+                  <strong>Why this suggestion:</strong> {result.level} risk and no warnings.
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <MetricCard
+              label="Estimated risk"
+              value={percent(result.probability)}
+              subtext="Chance of payment difficulty"
+              tone={levelTone(result.level)}
+            />
+            <MetricCard
+              label="Risk level"
+              value={result.level}
+              subtext={`Lower < ${percent(result.average_from)} · Higher ≥ ${percent(result.threshold, 0)}`}
+              tone={levelTone(result.level)}
+            />
+            <MetricCard
+              label="Instalment / income"
+              value={percent(result.ratios.instalment_to_income, 0)}
+              subtext={`Typical: ${percent(result.ratios.typical_instalment_to_income, 0)}`}
+              tone="blue"
+            />
+            <MetricCard
+              label="Loan / monthly income"
+              value={`${result.ratios.loan_to_income.toFixed(1)}×`}
+              subtext={`Typical: ${result.ratios.typical_loan_to_income.toFixed(1)}×`}
+              tone="sky"
+            />
+          </div>
+          <p className="text-sm text-slate-700">
+            <strong>What this means:</strong> {result.evidence}. The levels are research levels, not your
+            bank's lending policy.
+          </p>
+          {result.high_estimate_note && (
+            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+              {result.high_estimate_note}
             </div>
           )}
 
-          {/* KPI Strip */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <MetricCard label="Applicant" value={result.applicant_reference} tone="blue" />
-            <MetricCard
-              label="Default Risk (PD)"
-              value={`${(result.probability * 100).toFixed(1)}%`}
-              tone={result.recommendation === "YES" ? "emerald" : "rose"}
+          {/* With and without past records */}
+          <div className={`${CARD} space-y-3`}>
+            <h3 className="text-base font-bold text-slate-900">With and without past records</h3>
+            <DataTable
+              rows={[
+                {
+                  Model: "Application details only",
+                  "Estimated risk": percent(result.probability_without),
+                  "Risk level": result.level_without,
+                  Suggestion: result.suggestion_without,
+                },
+                {
+                  Model: "With past records",
+                  "Estimated risk": percent(result.probability),
+                  "Risk level": result.level,
+                  Suggestion: result.suggestion,
+                },
+              ]}
             />
-            <MetricCard
-              label="Risk Category"
-              value={result.risk_category}
-              tone={
-                result.risk_category === "Low Risk"
-                  ? "emerald"
-                  : result.risk_category === "Moderate Risk"
-                  ? "amber"
-                  : "rose"
-              }
-            />
-            <MetricCard
-              label="Model Cutoff"
-              value={`${(result.threshold * 100).toFixed(1)}%`}
-              tone="sky"
-            />
-            <MetricCard
-              label="Recommendation"
-              value={result.recommendation}
-              tone={result.recommendation === "YES" ? "emerald" : "rose"}
-            />
+            <p className="text-xs text-slate-500">
+              Both models were trained on the same applicants. The second one also uses the past records
+              entered above; a type that is not ticked counts as no record.
+            </p>
           </div>
 
-          <div
-            className={`flex items-start gap-3 rounded-2xl border p-5 ${
-              result.recommendation === "YES"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                : "border-rose-200 bg-rose-50 text-rose-900"
-            }`}
-          >
-            {result.recommendation === "YES" ? (
-              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-            ) : (
-              <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
+          {/* Why this result */}
+          <div className={`${CARD} space-y-4`}>
+            <h3 className="text-base font-bold text-slate-900">Why this result?</h3>
+            {result.reason_error && (
+              <p className="text-sm text-rose-700">The reasons could not be calculated: {result.reason_error}</p>
             )}
-            <div>
-              <p className="text-sm font-bold">
-                First-Line Screening: {result.recommendation === "YES" ? "Recommended" : "Not Recommended"}
+            {result.reasons && (
+              <>
+                <p className="text-sm text-slate-700">
+                  A typical applicant scores about <strong>{result.reasons.typical.toFixed(1)}%</strong>.
+                  This applicant's details change that by{" "}
+                  <strong>{signed(result.reasons.change)} points</strong>, to{" "}
+                  <strong>{percent(result.probability)}</strong>.
+                </p>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {(
+                    [
+                      ["▲ Raises the risk", result.reasons.raises],
+                      ["▼ Lowers the risk", result.reasons.lowers],
+                    ] as const
+                  ).map(([title, rows]) => (
+                    <div key={title} className="rounded-2xl border border-sky-100 bg-sky-50/40 p-4">
+                      <p className="mb-2 text-sm font-bold text-slate-900">{title}</p>
+                      {rows.length === 0 ? (
+                        <p className="text-sm text-slate-500">Nothing important</p>
+                      ) : (
+                        <ul className="space-y-2">
+                          {rows.map((r) => (
+                            <li key={r.feature} className="text-sm text-slate-800">
+                              {r.reason} ({signed(r.points)} points)
+                              <span className="block text-xs text-slate-500">
+                                {r.type} ·{" "}
+                                <span
+                                  className={
+                                    r.stability.toLowerCase().startsWith("check")
+                                      ? "font-semibold text-amber-700"
+                                      : ""
+                                  }
+                                >
+                                  {r.stability}
+                                </span>
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                {result.reasons.personal_note && (
+                  <p className="text-xs text-slate-500">
+                    Personal details such as family status or education can appear here because the model
+                    uses them. They are not a fair reason to decline.
+                  </p>
+                )}
+                {result.reasons.by_type.length > 0 && (
+                  <div>
+                    <p className="mb-1 text-sm font-semibold text-slate-900">
+                      Which data types drove the result?
+                    </p>
+                    <PointsChart
+                      rows={result.reasons.by_type.map((r) => ({ label: r.type, points: r.points }))}
+                      labelKey="Total effect"
+                      height={60 + 34 * result.reasons.by_type.length}
+                      labelWidth={190}
+                    />
+                  </div>
+                )}
+                <p className="text-xs text-slate-500">
+                  Stable means all five models trained on other samples also put this reason in their top
+                  10. Check by hand means two or fewer did. These cut-offs are our choice.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowAllFactors((v) => !v)}
+                  className="text-xs font-semibold text-blue-600 hover:underline"
+                >
+                  {showAllFactors ? "Hide every factor" : "See every factor"}
+                </button>
+                {showAllFactors && (
+                  <div>
+                    <PointsChart
+                      rows={result.reasons.all.map((r) => ({ label: r.reason, points: r.points }))}
+                      labelKey="Effect"
+                      height={50 + 28 * result.reasons.all.length}
+                      labelWidth={300}
+                    />
+                    <p className="text-xs text-slate-500">
+                      Orange raises the estimate and blue lowers it, compared with a typical applicant (SHAP
+                      values). This explains the model, not what causes difficulty.
+                    </p>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* What could change it */}
+          <div className={`${CARD} space-y-4`}>
+            <h3 className="text-base font-bold text-slate-900">What could change it?</h3>
+            {result.is_higher && !result.options.some((o) => !o.removes_serious) && (
+              <p className="text-sm text-slate-700">
+                No single change that was tried moves the estimate out of the Higher level. Try a
+                combination below.
               </p>
-              <p className="mt-1 text-sm">{result.recommendation_text}</p>
+            )}
+            {result.is_higher && result.options.some((o) => !o.removes_serious) && (
+              <p className="text-sm text-slate-700">
+                Any one of these changes would move the estimate out of the Higher level:
+              </p>
+            )}
+            {!result.is_higher && result.options.length === 0 && (
+              <p className="text-sm text-slate-700">
+                The risk is not Higher, so no change is needed. You can try other amounts below.
+              </p>
+            )}
+            {result.options.length > 0 && (
+              <ul className="space-y-2">
+                {result.options.map((o) => (
+                  <li
+                    key={o.parameter}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-100 bg-sky-50/40 px-4 py-3"
+                  >
+                    <span className="text-sm text-slate-800">
+                      <strong>{o.parameter}:</strong> {amount(o.current_value)} →{" "}
+                      <strong>{amount(o.suggested_value)}</strong> (new estimate{" "}
+                      {percent(o.new_probability)}, {o.new_level})
+                      {o.removes_serious && ". This removes the serious warning."}
+                    </span>
+                    {Object.keys(o.form_changes).length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => applyOption(o)}
+                        className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                      >
+                        Use in form
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {(result.is_higher || result.options.length > 0) && (
+              <p className="text-xs text-slate-500">
+                A longer repayment period lowers each instalment but usually raises total interest. Income
+                can include a co-borrower if it can be verified. These changes lower the model's estimate;
+                they do not guarantee repayment.
+              </p>
+            )}
+
+            <div className="space-y-3 rounded-2xl border border-sky-100 p-4">
+              <div className="flex items-center gap-2">
+                <Sliders className="h-4 w-4 text-blue-600" />
+                <p className="text-sm font-bold text-slate-900">Try other amounts</p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Field label="Loan amount">
+                  <NumberInput
+                    label="Simulated loan amount"
+                    value={sim.requested_credit}
+                    onChange={(v) => setSim((s) => ({ ...s, requested_credit: v }))}
+                    step={1000}
+                  />
+                </Field>
+                <Field label="Monthly instalment">
+                  <NumberInput
+                    label="Simulated monthly instalment"
+                    value={sim.instalment}
+                    onChange={(v) => setSim((s) => ({ ...s, instalment: v }))}
+                    step={100}
+                  />
+                </Field>
+                <Field label="Monthly income (with any co-borrower)">
+                  <NumberInput
+                    label="Simulated monthly income"
+                    value={sim.income}
+                    onChange={(v) => setSim((s) => ({ ...s, income: v }))}
+                    step={1000}
+                  />
+                </Field>
+              </div>
+              <button
+                type="button"
+                onClick={handleSimulate}
+                disabled={simLoading}
+                className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-700 disabled:opacity-60"
+              >
+                {simLoading ? "Scoring…" : "Score these amounts"}
+              </button>
+              {simResult && (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <MetricCard
+                    label="New estimate"
+                    value={percent(simResult.simulated_probability)}
+                    subtext={
+                      Math.abs(simResult.change_points) >= 0.05
+                        ? `${signed(simResult.change_points)} points`
+                        : "No change"
+                    }
+                    tone={levelTone(simResult.simulated_level)}
+                  />
+                  <MetricCard
+                    label="Risk level"
+                    value={simResult.simulated_level}
+                    tone={levelTone(simResult.simulated_level)}
+                  />
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Connected Loan Case Workflow Banner */}
+          {/* Checks */}
+          <div className={`${CARD} space-y-3`}>
+            <h3 className="text-base font-bold text-slate-900">Check before you decide</h3>
+            <ul className="ml-5 list-disc space-y-1 text-sm text-slate-800">
+              {result.checks.map((check, i) => (
+                <li key={i}>{check}</li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Decision and report */}
+          <div className={`${CARD} space-y-4`}>
+            <h3 className="text-base font-bold text-slate-900">Your decision</h3>
+            <div className="grid gap-4 md:grid-cols-3">
+              <Field label="Decision">
+                <select value={decision} onChange={(e) => setDecision(e.target.value)} className={INPUT}>
+                  {schema.decisions.map((o) => (
+                    <option key={o}>{o}</option>
+                  ))}
+                </select>
+              </Field>
+              <div className="md:col-span-2">
+                <Field label="Reason for your decision">
+                  <textarea
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    rows={2}
+                    placeholder="For example: payslips checked, longer repayment period agreed"
+                    className={INPUT}
+                  />
+                </Field>
+              </div>
+            </div>
+            <p className="text-xs text-slate-500">
+              The decision and reason are only added to the report you download.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => download("pdf")}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                Download report (PDF)
+              </button>
+              <button
+                type="button"
+                onClick={() => download("csv")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-sky-100"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download report (CSV)
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowReport((v) => !v)}
+                className="text-xs font-semibold text-blue-600 hover:underline"
+              >
+                {showReport ? "Hide the full report" : "See the full report"}
+              </button>
+            </div>
+            {showReport && <DataTable rows={result.summary_rows} />}
+          </div>
+
+          {/* Loan case */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-5 py-4 text-xs">
             <div className="space-y-0.5 text-slate-800">
               <div className="font-bold text-emerald-800">
-                Step 1 Complete · Primary Credit Risk saved to Loan Case{" "}
-                <strong>{result.applicant_reference}</strong>
+                Step 1 complete · Credit risk saved to loan case <strong>{result.applicant_reference}</strong>
               </div>
               <p className="text-slate-600">
-                Next: run Step 2 (Financial Inclusion Profiling &amp; Gap Analytics) and Step 3
-                (Financial Well-being) for additional lending support.
+                Next: run Step 2 (Financial Inclusion) and Step 3 (Financial Well-being) for additional
+                lending support.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -662,263 +1347,18 @@ export default function ApplicantCreditPage() {
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link
-                to="/dashboard#decision"
+                to="/credit-risk"
                 className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-white px-3.5 py-2 font-semibold text-blue-700 hover:bg-sky-100"
               >
-                View Dossier
+                See the research results
               </Link>
             </div>
           </div>
 
-          {/* Affordability & SHAP Grid */}
-          <div className="grid gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-5 rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-4">
-              <h3 className="text-base font-bold text-slate-900">Financial Affordability Analysis</h3>
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                <div className="rounded-xl bg-sky-50/70 p-3">
-                  <div className="text-xs text-slate-500">Monthly Income</div>
-                  <div className="font-bold text-slate-900">
-                    {result.affordability.monthly_income.toLocaleString()}
-                  </div>
-                </div>
-                <div className="rounded-xl bg-sky-50/70 p-3">
-                  <div className="text-xs text-slate-500">Monthly Installment</div>
-                  <div className="font-bold text-slate-900">
-                    {result.affordability.monthly_installment.toLocaleString()}
-                  </div>
-                </div>
-                <div className="rounded-xl bg-sky-50/70 p-3">
-                  <div className="text-xs text-slate-500">Loan-to-Income</div>
-                  <div className="font-bold text-slate-900">
-                    {result.affordability.loan_to_income_ratio.toFixed(2)}x
-                  </div>
-                </div>
-                <div className="rounded-xl bg-sky-50/70 p-3">
-                  <div className="text-xs text-slate-500">Installment Share</div>
-                  <div className="font-bold text-slate-900">
-                    {(result.affordability.monthly_installment_share * 100).toFixed(1)}%
-                  </div>
-                </div>
-              </div>
-              {result.affordability.concerns?.length > 0 && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 space-y-1">
-                  {result.affordability.concerns.map((c: string, idx: number) => (
-                    <p key={idx}>• {c}</p>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="lg:col-span-7 rounded-3xl border border-sky-100 bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="h-4 w-4 text-blue-600" />
-                <h3 className="text-base font-bold text-slate-900">
-                  Local SHAP Feature Attributions
-                </h3>
-              </div>
-              {result.shap_factors?.length > 0 ? (
-                <div className="h-72">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={result.shap_factors.slice(0, 8)}
-                      layout="vertical"
-                      margin={{ left: 90, right: 20 }}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis type="number" tick={{ fontSize: 11 }} />
-                      <YAxis
-                        type="category"
-                        dataKey="feature"
-                        width={130}
-                        tick={{ fontSize: 11 }}
-                      />
-                      <Tooltip />
-                      <Bar dataKey="shap_value" radius={[0, 4, 4, 0]}>
-                        {result.shap_factors.slice(0, 8).map((entry: any, i: number) => (
-                          <Cell
-                            key={i}
-                            fill={entry.shap_value >= 0 ? "#e11d48" : "#0284c7"}
-                          />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : (
-                <p className="text-sm text-slate-500">SHAP values unavailable for this request.</p>
-              )}
-            </div>
-          </div>
-
-          {/* Counterfactuals */}
-          {result.counterfactuals?.length > 0 && (
-            <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-4">
-              <h3 className="text-base font-bold text-slate-900">
-                Counterfactual Recourse Options
-              </h3>
-              <div className="grid gap-3 md:grid-cols-3">
-                {result.counterfactuals.slice(0, 3).map((cf: any, idx: number) => (
-                  <div
-                    key={idx}
-                    className="bg-card-ice rounded-2xl border border-sky-200 p-4 space-y-2"
-                  >
-                    <div className="text-xs font-bold text-blue-700">
-                      Option {idx + 1}: {cf.parameter}
-                    </div>
-                    <div className="text-sm text-slate-800">
-                      {Number(cf.current_value).toLocaleString()} →{" "}
-                      <strong>{Number(cf.suggested_value).toLocaleString()}</strong>
-                      {typeof cf.change_percent === "number" && cf.change_percent !== 0 && (
-                        <span className="ml-1 text-xs text-slate-500">
-                          ({cf.change_percent > 0 ? "+" : ""}
-                          {cf.change_percent.toFixed(0)}%)
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-xs font-semibold text-emerald-700">
-                      New default risk: {(Number(cf.new_probability) * 100).toFixed(1)}% (YES)
-                    </div>
-                    <p className="text-xs text-slate-600">{cf.action}</p>
-                    {["AMT_ANNUITY", "AMT_CREDIT", "AMT_INCOME_TOTAL"].includes(cf.feature_name) && (
-                      <button
-                        type="button"
-                        onClick={() => applyCounterfactual(cf)}
-                        className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
-                      >
-                        Apply Target to Form
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Interactive What-If Simulator */}
-          <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-4">
-            <div className="flex items-center gap-2">
-              <Sliders className="h-4 w-4 text-blue-600" />
-              <h3 className="text-base font-bold text-slate-900">Interactive What-If Simulator</h3>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Loan Amount
-                </label>
-                <input
-                  type="number"
-                  value={simCredit}
-                  onChange={(e) => setSimCredit(Number(e.target.value))}
-                  className="w-full rounded-xl border border-sky-200 px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Annual Installment
-                </label>
-                <input
-                  type="number"
-                  value={simAnnuity}
-                  onChange={(e) => setSimAnnuity(Number(e.target.value))}
-                  className="w-full rounded-xl border border-sky-200 px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Annual Income
-                </label>
-                <input
-                  type="number"
-                  value={simIncome}
-                  onChange={(e) => setSimIncome(Number(e.target.value))}
-                  className="w-full rounded-xl border border-sky-200 px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Property Owner
-                </label>
-                <select
-                  value={simProperty}
-                  onChange={(e) => setSimProperty(e.target.value)}
-                  className="w-full rounded-xl border border-sky-200 px-3 py-2 text-sm"
-                >
-                  <option value="No">No</option>
-                  <option value="Yes">Yes</option>
-                </select>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleSimulate}
-              disabled={simLoading}
-              className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-bold text-white hover:bg-sky-700 disabled:opacity-60"
-            >
-              {simLoading ? "Simulating..." : "Run What-If Simulation"}
-            </button>
-
-            {simResult && (
-              <div className="grid gap-4 sm:grid-cols-3 pt-2">
-                <MetricCard
-                  label="Original PD"
-                  value={`${(simResult.original_probability * 100).toFixed(1)}%`}
-                  tone="blue"
-                />
-                <MetricCard
-                  label="Simulated PD"
-                  value={`${(simResult.simulated_probability * 100).toFixed(1)}%`}
-                  subtext={`Delta: ${(simResult.probability_delta * 100).toFixed(2)} pp`}
-                  tone={simResult.simulated_recommendation === "YES" ? "emerald" : "rose"}
-                />
-                <MetricCard
-                  label="Simulated Decision"
-                  value={simResult.simulated_recommendation}
-                  subtext={simResult.simulated_risk_category}
-                  tone={simResult.simulated_recommendation === "YES" ? "emerald" : "rose"}
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Summary & Exports */}
-          <div className="rounded-3xl border border-sky-100 bg-white p-6 shadow-sm space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-base font-bold text-slate-900">
-                Bank Officer Assessment Summary
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    apiDownload(
-                      "/api/credit-risk/applicant/export/csv",
-                      buildPayload(),
-                      "credit_assessment.csv"
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs font-semibold text-blue-700 hover:bg-sky-100"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Download CSV
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    apiDownload(
-                      "/api/credit-risk/applicant/export/pdf",
-                      buildPayload(),
-                      "credit_assessment.pdf"
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                  Download PDF
-                </button>
-              </div>
-            </div>
-            <DataTable rows={result.summary_rows || []} />
-          </div>
+          <p className="text-xs text-slate-500">
+            Research prototype trained on public Home Credit data from one consumer lender. It does not
+            approve or reject loans and has not been validated for borrowers in any particular country.
+          </p>
         </div>
       )}
     </div>

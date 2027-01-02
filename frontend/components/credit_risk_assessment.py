@@ -83,9 +83,19 @@ def _fit_form_models() -> dict[str, dict[str, Any]]:
     }
 
 
-@st.cache_resource(show_spinner="Preparing the assessment models. The first time takes a few minutes…")
-def _load_form_models(signature: tuple[int, ...]) -> dict[str, dict[str, Any]]:
-    """Load the two form models, fitting and saving them if the data changed."""
+def form_data_signature() -> tuple[int, ...] | None:
+    """Return the change times of the processed splits, or None if one is missing."""
+    paths = [PROCESSED_DIR / name for name in SPLIT_FILES]
+    if not all(path.is_file() for path in paths):
+        return None
+    return tuple(path.stat().st_mtime_ns for path in paths)
+
+
+def read_form_models(signature: tuple[int, ...]) -> dict[str, dict[str, Any]]:
+    """Load the two form models, fitting and saving them if the data changed.
+
+    Used by this page and by the web API, so both score with the same models.
+    """
     import joblib
 
     if MODEL_FILE.is_file():
@@ -95,6 +105,11 @@ def _load_form_models(signature: tuple[int, ...]) -> dict[str, dict[str, Any]]:
     models = _fit_form_models()
     joblib.dump({"signature": signature, "models": models}, MODEL_FILE)
     return models
+
+
+@st.cache_resource(show_spinner="Preparing the assessment models. The first time takes a few minutes…")
+def _load_form_models(signature: tuple[int, ...]) -> dict[str, dict[str, Any]]:
+    return read_form_models(signature)
 
 
 def _show_missing() -> None:
@@ -234,6 +249,50 @@ DATA_TYPE_NAMES = {
 LOAN_TYPE_NAMES = {code: name for name, (code, _, _) in LOAN_TYPES.items()}
 INCOME_TYPE_NAMES = {code: name for name, code in INCOME_TYPES.items()}
 FAMILY_NAMES = {code: name for name, code in FAMILY_STATES.items() if code}
+
+
+def application_raw(
+    *,
+    loan_type: str,
+    requested_credit: float,
+    instalment: float,
+    term: float,
+    goods_price: float,
+    down_payment: float,
+    rate: float,
+    offered: bool,
+    income: float,
+    income_type: str,
+    family: str,
+    employment_known: bool,
+    years_employed: float,
+    behaviour: dict[str, Any],
+) -> dict[str, Any]:
+    """Turn the form's answers into the model inputs.
+
+    loan_type, income_type and family are the labels shown in the form. rate
+    is a fraction a year. Cash loans have no goods price and revolving loans no
+    interest rate, so those are missing whatever was entered.
+    """
+    code = LOAN_TYPES[loan_type][0]
+    employed = employment_known and INCOME_TYPES[income_type] not in NOT_EMPLOYED
+    return {
+        "loan_type": loan_type,
+        LOAN: float(requested_credit),
+        INSTALMENT: float(instalment),
+        TERM: float(term),
+        PRICE: np.nan if code == "CAL" else float(goods_price),
+        DOWN_PAYMENT: float(down_payment),
+        RATE: np.nan if code == "REL" else float(rate),
+        OFFER: float(offered),
+        # One income answer fills both income fields of the data.
+        INCOME: float(income),
+        OCCUPATION_INCOME: float(income),
+        INCOME_TYPE: INCOME_TYPES[income_type],
+        FAMILY: FAMILY_STATES[family],
+        EMPLOYED_FROM: -float(years_employed) * 365.25 if employed else np.nan,
+        **behaviour,
+    }
 
 
 def _amount(value: Any) -> str:
@@ -891,7 +950,6 @@ def _render_applicant_assessment() -> None:
     if submitted:
         st.session_state.pop("cr_form_updated", None)
         previous = st.session_state.get("cr_submission")
-        employed = employment_known and INCOME_TYPES[income_type] not in NOT_EMPLOYED
         # Keep the application so its result stays visible when the simulator
         # or another control on the page triggers a rerun.
         st.session_state["cr_submission"] = {
@@ -900,23 +958,22 @@ def _render_applicant_assessment() -> None:
             "reference": applicant_reference,
             "assessed_at": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"),
             "additional_information": debts,
-            "raw": {
-                "loan_type": loan_type,
-                LOAN: requested_credit,
-                INSTALMENT: annuity,
-                TERM: float(term),
-                PRICE: goods_price,
-                DOWN_PAYMENT: down_payment,
-                RATE: rate,
-                OFFER: float(offered),
-                # One income answer fills both income fields of the data.
-                INCOME: income,
-                OCCUPATION_INCOME: income,
-                INCOME_TYPE: INCOME_TYPES[income_type],
-                FAMILY: FAMILY_STATES[family],
-                EMPLOYED_FROM: -years_employed * 365.25 if employed else np.nan,
-                **behaviour,
-            },
+            "raw": application_raw(
+                loan_type=loan_type,
+                requested_credit=requested_credit,
+                instalment=annuity,
+                term=term,
+                goods_price=goods_price,
+                down_payment=down_payment,
+                rate=rate,
+                offered=offered,
+                income=income,
+                income_type=income_type,
+                family=family,
+                employment_known=employment_known,
+                years_employed=years_employed,
+                behaviour=behaviour,
+            ),
         }
     submission = st.session_state.get("cr_submission")
     if submission is None:
@@ -936,28 +993,26 @@ def _high_estimate_note(bundle: dict[str, Any]) -> str:
     )
 
 
-def _render_assessment_result(submission: dict[str, Any], split_paths: tuple[Path, ...]) -> None:
-    """Score a submitted application and present it to the bank officer."""
-    raw = submission["raw"]
-    debts = submission["additional_information"]
-    cache = submission["cache"]
-    signature = tuple(path.stat().st_mtime_ns for path in split_paths)
-    validation_errors, validation_warnings = _validate_application(raw)
-    if validation_errors:
-        st.error("Please correct the following before assessment:")
-        for error in validation_errors:
-            st.write(f"- {error}")
-        return
-    try:
-        models = _load_form_models(signature)
-        bundle, without = models["with"], models["without"]
-        notices = validation_warnings + _out_of_training_range(raw, bundle)
-        applicant = cr24_prepare_application(raw, bundle)
-        probability = cr24_predict(bundle, applicant)
-        probability_without = cr24_predict(without, cr24_prepare_application(raw, without))
-    except (ValueError, KeyError, OSError) as exc:
-        st.error(f"Could not assess this application: {exc}")
-        return
+def assess_application(
+    raw: dict[str, Any],
+    debts: dict[str, Any],
+    models: dict[str, dict[str, Any]],
+    cache: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Score one application and collect everything the officer is shown.
+
+    Used by this page and by the web API, so both give the same result. Run
+    _validate_application first. Scoring errors (ValueError, KeyError, OSError)
+    are raised; an error while finding the reasons is returned as reason_error.
+    ``cache`` keeps the slow parts (reasons, the 30% option) between reruns.
+    """
+    cache = {} if cache is None else cache
+    bundle, without = models["with"], models["without"]
+    _, validation_warnings = _validate_application(raw)
+    notices = validation_warnings + _out_of_training_range(raw, bundle)
+    applicant = cr24_prepare_application(raw, bundle)
+    probability = cr24_predict(bundle, applicant)
+    probability_without = cr24_predict(without, cr24_prepare_application(raw, without))
 
     threshold = float(bundle["threshold"])
     level = cr_risk_level(probability, threshold)
@@ -970,13 +1025,11 @@ def _render_assessment_result(submission: dict[str, Any], split_paths: tuple[Pat
     # Reasons come first, because an unstable main reason is a warning.
     reasons, reason_error = None, None
     try:
-        # Reuse the result when the page reruns for the same application.
         if "reasons" not in cache:
-            with st.spinner("Finding the main reasons…"):
-                points, _ = cr24_reason_points(bundle, applicant)
-                cache["reasons"] = _build_reasons(
-                    points, raw, applicant, cr24_reason_stability(bundle, applicant)
-                )
+            points, _ = cr24_reason_points(bundle, applicant)
+            cache["reasons"] = _build_reasons(
+                points, raw, applicant, cr24_reason_stability(bundle, applicant)
+            )
         reasons = cache["reasons"]
     except (KeyError, OSError, ValueError, RuntimeError) as exc:
         reason_error = exc
@@ -1017,6 +1070,84 @@ def _render_assessment_result(submission: dict[str, Any], split_paths: tuple[Pat
     suggestion_without = cr_loan_suggestion(level_without, serious, without_other)
     if "burden_option" not in cache:
         cache["burden_option"] = _burden_option(bundle, raw, repayments)
+    return {
+        "bundle": bundle,
+        "applicant": applicant,
+        "probability": probability,
+        "probability_without": probability_without,
+        "threshold": threshold,
+        "level": level,
+        "level_without": level_without,
+        "evidence": (
+            f"{in_level:.1f} of every 100 test applicants at this level had payment "
+            f"difficulty, against {overall:.1f} of every 100 overall"
+        ),
+        "entered": entered,
+        "reasons": reasons,
+        "reason_error": reason_error,
+        "serious": serious,
+        "other": other,
+        "suggestion": suggestion,
+        "suggestion_without": suggestion_without,
+        "burden_option": cache["burden_option"],
+        "instalment_ratio": float(raw[INSTALMENT]) / float(raw[INCOME]),
+        "loan_ratio": float(raw[LOAN]) / float(raw[INCOME]),
+        "checks": _build_checks(raw, bundle, level, debts, entered),
+    }
+
+
+def result_rows(result: dict[str, Any]) -> list[tuple[str, str]]:
+    """The assessment lines at the top of the downloadable report."""
+    return (
+        [
+            ("Suggestion", result["suggestion"]),
+            ("Risk level", result["level"]),
+            ("Estimated risk", f"{result['probability']:.1%}"),
+            ("Meaning", result["evidence"]),
+            (
+                "Without past records",
+                f"{result['probability_without']:.1%}, {result['level_without']} risk, "
+                f"{result['suggestion_without']}",
+            ),
+            ("Instalment / income", f"{result['instalment_ratio']:.1%}"),
+            ("Loan / monthly income", f"{result['loan_ratio']:.2f} times"),
+        ]
+        + [("Serious warning", text) for text in result["serious"]]
+        + [("Warning", text) for text in result["other"]]
+    )
+
+
+def _render_assessment_result(submission: dict[str, Any], split_paths: tuple[Path, ...]) -> None:
+    """Score a submitted application and present it to the bank officer."""
+    raw = submission["raw"]
+    debts = submission["additional_information"]
+    cache = submission["cache"]
+    signature = tuple(path.stat().st_mtime_ns for path in split_paths)
+    validation_errors, _ = _validate_application(raw)
+    if validation_errors:
+        st.error("Please correct the following before assessment:")
+        for error in validation_errors:
+            st.write(f"- {error}")
+        return
+    try:
+        models = _load_form_models(signature)
+        # Reuse the reasons when the page reruns for the same application.
+        if "reasons" in cache:
+            result = assess_application(raw, debts, models, cache)
+        else:
+            with st.spinner("Finding the main reasons…"):
+                result = assess_application(raw, debts, models, cache)
+    except (ValueError, KeyError, OSError) as exc:
+        st.error(f"Could not assess this application: {exc}")
+        return
+
+    bundle = result["bundle"]
+    probability, probability_without = result["probability"], result["probability_without"]
+    threshold, level, level_without = result["threshold"], result["level"], result["level_without"]
+    reasons, reason_error = result["reasons"], result["reason_error"]
+    serious, other = result["serious"], result["other"]
+    suggestion, suggestion_without = result["suggestion"], result["suggestion_without"]
+    evidence, checks = result["evidence"], result["checks"]
 
     st.subheader(f"Result: {submission['reference']}")
     banner = {
@@ -1030,8 +1161,7 @@ def _render_assessment_result(submission: dict[str, Any], split_paths: tuple[Pat
         st.markdown("**Why this suggestion:**\n" + "\n".join(lines))
     else:
         st.markdown(f"**Why this suggestion:** {level} risk and no warnings.")
-    instalment_ratio = float(raw[INSTALMENT]) / float(raw[INCOME])
-    loan_ratio = float(raw[LOAN]) / float(raw[INCOME])
+    instalment_ratio, loan_ratio = result["instalment_ratio"], result["loan_ratio"]
     typical = bundle["ratios"]
     tiles = st.columns(4)
     tiles[0].metric(
@@ -1057,10 +1187,6 @@ def _render_assessment_result(submission: dict[str, Any], split_paths: tuple[Pat
         "Loan / monthly income",
         f"{loan_ratio:.1f}×",
         help=f"The typical applicant in the data borrows {typical['loan_to_income'][0]:.1f} times monthly income.",
-    )
-    evidence = (
-        f"{in_level:.1f} of every 100 test applicants at this level had payment difficulty, "
-        f"against {overall:.1f} of every 100 overall"
     )
     st.markdown(f"**What this means:** {evidence}.")
     if probability >= RELIABLE_UP_TO:
@@ -1091,7 +1217,6 @@ def _render_assessment_result(submission: dict[str, Any], split_paths: tuple[Pat
     _render_options(bundle, raw, probability, threshold, submission)
 
     st.subheader("Check before you decide")
-    checks = _build_checks(raw, bundle, level, debts, entered)
     st.markdown("\n".join(f"- {check}" for check in checks))
 
     st.subheader("Your decision")
@@ -1103,28 +1228,7 @@ def _render_assessment_result(submission: dict[str, Any], split_paths: tuple[Pat
         placeholder="For example: payslips checked, longer repayment period agreed",
     )
     st.caption("This is only added to the report you download. The app does not store it.")
-    summary = _build_summary(
-        raw,
-        submission,
-        [
-            ("Suggestion", suggestion),
-            ("Risk level", level),
-            ("Estimated risk", f"{probability:.1%}"),
-            ("Meaning", evidence),
-            (
-                "Without past records",
-                f"{probability_without:.1%}, {level_without} risk, {suggestion_without}",
-            ),
-            ("Instalment / income", f"{instalment_ratio:.1%}"),
-            ("Loan / monthly income", f"{loan_ratio:.2f} times"),
-        ]
-        + [("Serious warning", text) for text in serious]
-        + [("Warning", text) for text in other],
-        reasons,
-        checks,
-        decision,
-        notes,
-    )
+    summary = _build_summary(raw, submission, result_rows(result), reasons, checks, decision, notes)
     file_name = re.sub(r"[^\w-]+", "_", submission["reference"]).strip("_") or "applicant"
     left, right = st.columns(2)
     pdf_summary = _build_pdf(summary)
